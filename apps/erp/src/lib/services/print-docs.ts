@@ -4,6 +4,53 @@ import { campusLetterhead } from "@/lib/letterhead";
 import { buildCertificatePdf, buildIdCardPdf } from "@/lib/pdf/id-card";
 import { renderTemplate } from "@/lib/templates";
 
+function dayText(value: Date | null | undefined) {
+  return value ? value.toISOString().slice(0, 10) : "";
+}
+
+/** Fields a certificate template can print. Values come from the student row. Empty stays empty. */
+export function studentCertificateVars(input: {
+  name: string;
+  admissionNo: string;
+  className: string;
+  section: string;
+  campus: string;
+  dob?: Date | null;
+  admissionDate?: Date | null;
+  gender?: string | null;
+  category?: string | null;
+  pen?: string | null;
+  apaarId?: string | null;
+  religion?: string | null;
+  nationality?: string | null;
+  admittedClass?: string | null;
+  minority?: string | null;
+  rte?: boolean;
+  father?: string | null;
+  mother?: string | null;
+}) {
+  return {
+    name: input.name,
+    admissionNo: input.admissionNo,
+    class: input.className,
+    section: input.section,
+    campus: input.campus,
+    dob: dayText(input.dob),
+    admissionDate: dayText(input.admissionDate),
+    gender: input.gender ?? "",
+    category: input.category ?? "",
+    pen: input.pen ?? "",
+    apaarId: input.apaarId ?? "",
+    religion: input.religion ?? "",
+    nationality: input.nationality ?? "",
+    admittedClass: input.admittedClass ?? "",
+    minority: input.minority ?? "",
+    rte: input.rte ? "yes" : "no",
+    father: input.father ?? "",
+    mother: input.mother ?? "",
+  };
+}
+
 export async function upsertPrintTemplate(
   campusId: string,
   input: { kind: string; name: string; body: string },
@@ -94,6 +141,8 @@ export async function studentCertificatePdf(
         include: { class: true, section: true },
         take: 1,
       },
+      category: { select: { name: true } },
+      guardians: { select: { relation: true, guardian: { select: { name: true } } } },
     },
   });
   if (!student) throw notFound("student");
@@ -107,13 +156,28 @@ export async function studentCertificatePdf(
       });
   const letter = await campusLetterhead(campusId);
   const enrollment = student.enrollments[0];
-  const vars = {
+  const guardian = (relation: string) =>
+    student.guardians.find((link) => link.relation.trim().toLowerCase() === relation)?.guardian.name ?? "";
+  const vars = studentCertificateVars({
     name: [student.firstName, student.lastName].filter(Boolean).join(" "),
     admissionNo: student.admissionNo,
-    class: enrollment?.class.name ?? "",
+    className: enrollment?.class.name ?? "",
     section: enrollment?.section.name ?? "",
     campus: letter.campusName,
-  };
+    dob: student.dob,
+    admissionDate: student.admissionDate,
+    gender: student.gender,
+    category: student.category?.name,
+    pen: student.pen,
+    apaarId: student.apaarId,
+    religion: student.religion,
+    nationality: student.nationality,
+    admittedClass: student.admittedClass,
+    minority: student.minority,
+    rte: student.isRte,
+    father: guardian("father"),
+    mother: guardian("mother"),
+  });
   const body = template
     ? renderTemplate(template.body, vars)
     : `This is to certify that ${vars.name} (${vars.admissionNo}) is a bona fide student of ${vars.campus}.`;

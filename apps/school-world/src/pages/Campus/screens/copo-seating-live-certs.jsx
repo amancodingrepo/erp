@@ -492,7 +492,7 @@ export function LiveClassSettings() {
 
 /* ============================================================= Certificates */
 
-const MERGE = ["{{name}}", "{{admissionNo}}", "{{class}}", "{{section}}", "{{campus}}"];
+const MERGE = ["{{name}}", "{{admissionNo}}", "{{class}}", "{{section}}", "{{campus}}", "{{dob}}", "{{admissionDate}}", "{{gender}}", "{{category}}", "{{pen}}", "{{apaarId}}", "{{religion}}", "{{nationality}}", "{{admittedClass}}", "{{minority}}", "{{rte}}", "{{father}}", "{{mother}}"];
 
 export function CertificateTemplates() {
   const { data, error, reload, loaded } = useLoad(["/v1/print-templates?kind=CERTIFICATE"]);
