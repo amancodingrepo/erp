@@ -1,5 +1,5 @@
 import React from "react";
-import { FileSpreadsheet, UploadCloud, Home, ChevronRight, CheckCircle2 } from "lucide-react";
+import { FileSpreadsheet, UploadCloud, Home, ChevronRight } from "lucide-react";
 import { t } from "../../i18n.jsx";
 import ManageStudentsHeader from "./ManageStudentsHeader.jsx";
 import StudentSummaryCards from "./StudentSummaryCards.jsx";
@@ -17,7 +17,7 @@ export default function ManageStudentsPage({ context }) {
     setActiveTab, page, setPage, classFilter, setClassFilter, availableClasses, yearFilter,
     setYearFilter, availableYears, query, setQuery, showFilters, setShowFilters, sortBy,
     setSortBy, activeTab, design, setDesign, visible, filtered, safePage, pageSize,
-    setPageSize, totalPages, actions, openAction, actionLabel, toast, clearToast, modal, setModal,
+    setPageSize, totalPages, actions, openAction, actionLabel, modal, setModal,
     form, setForm, feeDetailsLoading, feeDetailRecords, submitModal, notify
   } = context;
 
@@ -69,7 +69,6 @@ export default function ManageStudentsPage({ context }) {
           setPage, actions, openAction, actionLabel, safePage, pageSize, setPageSize, totalPages, filtered
         }} />
       </main>
-      {toast && <div className="toast" role="status" aria-live="polite"><CheckCircle2 size={18}/><span>{toast}</span><button type="button" className="toast-close" onClick={clearToast} aria-label="Close notification" title="Close notification">×</button></div>}
       <StudentActionDialog context={{ t, setModal, modal, actions, actionLabel, openAction, form, setForm, feeDetailsLoading, feeDetailRecords, submitModal }} />
     </div>
   );

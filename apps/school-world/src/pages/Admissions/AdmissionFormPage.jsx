@@ -9,7 +9,6 @@ import AdmissionFormActions from "./AdmissionFormActions.jsx";
 import SavedAdmissionEnquiries from "./SavedAdmissionEnquiries.jsx";
 import { Field } from "../Students/StudentFormFields.jsx";
 import { ADMISSION_FIELD_GROUPS, createDefaultAdmissionForm, getFieldSetting } from "./admissionFormCatalog.js";
-import { CheckCircle2 } from "lucide-react";
 import { schoolToday } from "../../school-locale.js";
 
 const currentYear = () => academicYearNow();
@@ -75,7 +74,6 @@ export function AdmissionFormPage({ student, onBack, onNotify, onOpenModule, act
   }));
   const [photo, setPhoto] = useState("");
   const [documents, setDocuments] = useState([]);
-  const [localToast, setLocalToast] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [admissions, setAdmissions] = useState([]);
   const [showAdmissions, setShowAdmissions] = useState(false);
@@ -83,7 +81,7 @@ export function AdmissionFormPage({ student, onBack, onNotify, onOpenModule, act
   const change = (key, value) => setVals(previous => ({ ...previous, [key]: value }));
   const formType = vals.enquiryStatus === "Admitted" ? "admission" : "enquiry";
   const visibleSections = useMemo(() => selectedVisibleSections(formDefinition, formType), [formDefinition, formType]);
-  const notify = message => { onNotify?.(message); setLocalToast(t(message)); window.setTimeout(() => setLocalToast(""), 3200); };
+  const notify = message => { onNotify?.(message); };
 
   useEffect(() => {
     if (!visibleSections.some(item => item.id === section)) setSection(visibleSections[0]?.id || "name");
@@ -234,7 +232,6 @@ export function AdmissionFormPage({ student, onBack, onNotify, onOpenModule, act
           <SavedAdmissionEnquiries context={{ showAdmissions, admissions }} />
         </div>
       </div>
-      {localToast && <div className="legacy-local-toast"><CheckCircle2 size={17}/>{localToast}</div>}
     </main>
   </div>;
 }

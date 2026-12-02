@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { t } from "../../i18n.jsx";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "../../api.js";
 import { LegacyHeader, LegacySidebar } from "../../LegacyShell.jsx";
@@ -36,44 +36,29 @@ export function StudentEditPage({ student, savedDetails, onSave, onPhotoChange, 
   const [vaccine, setVaccine] = useState({ name: "", scheduleDate: "", administeredDate: "", remarks: "", status: "Scheduled", image: "" });
   const [editingVaccine, setEditingVaccine] = useState(-1);
   const [savedToast, setSavedToast] = useState("");
-  const savedToastTimeoutRef = useRef(null);
-  useEffect(() => () => {
-    if (savedToastTimeoutRef.current) window.clearTimeout(savedToastTimeoutRef.current);
-  }, []);
   const update = (key, value) => setData(prev => ({ ...prev, [key]: value }));
   const [feeCheckboxGuideActive, setFeeCheckboxGuideActive] = useState(false);
   const [feeCheckboxGuidanceNotification, setFeeCheckboxGuidanceNotification] = useState(false);
   const [feeTemplatePaymentGuidanceNotification, setFeeTemplatePaymentGuidanceNotification] = useState(false);
   const notify = (message, options = {}) => {
-    if (savedToastTimeoutRef.current) {
-      window.clearTimeout(savedToastTimeoutRef.current);
-      savedToastTimeoutRef.current = null;
-    }
     const text = String(message);
     const shouldGuideFeeCheckbox = text.includes("Select one or more unpaid installments using the checkbox at the start of each row before clicking Pay Now.") || text.includes("Select the installment you want to pay using the checkbox at the start of its row.");
     const shouldGuideTemplatePayments = text.includes("A fee template is already assigned and has recorded payments.");
-    setSavedToast(t(message));
-    setFeeCheckboxGuidanceNotification(shouldGuideFeeCheckbox);
-    setFeeCheckboxGuideActive(shouldGuideFeeCheckbox);
-    setFeeTemplatePaymentGuidanceNotification(shouldGuideTemplatePayments);
-    // This page renders its own notification; keep the parent-shell copy transient to avoid a stale toast after navigating back.
-    onNotify?.(message, options?.persistent ? {} : options);
-    if (!options?.persistent) {
-      savedToastTimeoutRef.current = window.setTimeout(() => {
-        setSavedToast("");
-        setFeeCheckboxGuidanceNotification(false);
-        setFeeCheckboxGuideActive(false);
-        setFeeTemplatePaymentGuidanceNotification(false);
-        savedToastTimeoutRef.current = null;
-      }, 3200);
+    if (shouldGuideFeeCheckbox || shouldGuideTemplatePayments) {
+      setSavedToast(t(message));
+      setFeeCheckboxGuidanceNotification(shouldGuideFeeCheckbox);
+      setFeeCheckboxGuideActive(shouldGuideFeeCheckbox);
+      setFeeTemplatePaymentGuidanceNotification(shouldGuideTemplatePayments);
+      return;
     }
+    setSavedToast("");
+    setFeeCheckboxGuidanceNotification(false);
+    setFeeCheckboxGuideActive(false);
+    setFeeTemplatePaymentGuidanceNotification(false);
+    onNotify?.(message, options);
   };
   const notifyPersistent = message => notify(message, { persistent: true });
   function clearSavedToast() {
-    if (savedToastTimeoutRef.current) {
-      window.clearTimeout(savedToastTimeoutRef.current);
-      savedToastTimeoutRef.current = null;
-    }
     setSavedToast("");
     setFeeCheckboxGuidanceNotification(false);
     setFeeCheckboxGuideActive(false);

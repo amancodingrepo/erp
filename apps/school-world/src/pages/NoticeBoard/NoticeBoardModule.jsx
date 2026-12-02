@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Building2, UsersRound, Bus, ChevronDown, Plus, Paperclip, FileText, X,
   Trash2, Pencil, Check, Download, Eye, MessageCircle, Search, Filter,
-  CalendarDays, Bell, AlertCircle, LayoutGrid, List, Newspaper,
+  CalendarDays, Bell, LayoutGrid, List, Newspaper,
 } from "lucide-react";
 import { useSchoolName } from "../../school-config.js";
 import { classOptions as schoolClassOptions } from "../../school-options.js";
@@ -42,7 +42,7 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
   const [newRoute, setNewRoute] = useState("");
   const [routeBeingEdited, setRouteBeingEdited] = useState("");
   const [routeNameEdit, setRouteNameEdit] = useState("");
-  const [toast, setToast] = useState("");
+
   const [openNoticeId, setOpenNoticeId] = useState("");
   const [viewFeedback, setViewFeedback] = useState("");
   const [demoViewerId, setDemoViewerId] = useState("");
@@ -201,9 +201,7 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
   }, [notices, academicYear, board, target, activeTab, feedMode, feedSearch, dateFrom, dateTo]);
 
   function notify(message) {
-    setToast(t(message));
     onNotify?.(message);
-    window.setTimeout(() => setToast(""), 3000);
   }
 
   function toggleBoard(nextBoard) {
@@ -354,6 +352,5 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
     </div>
     <NoticeOpenDialog context={{ openNoticeId, notices, setOpenNoticeId, viewFeedback }} />
 
-    {toast && <div className="notice-board-toast"><AlertCircle size={16}/>{toast}</div>}
   </div>;
 }

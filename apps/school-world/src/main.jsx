@@ -24,6 +24,8 @@ import ChangePasswordPage from "./pages/Auth/ChangePasswordPage.jsx";
 import NoticeRecipientPortal from "./pages/NoticeBoard/NoticeRecipientPortal.jsx";
 import AppThemeControl from "./AppThemeControl.jsx";
 import { DialogProvider } from "./components/dialogs/DialogProvider.jsx";
+import { Toaster } from "sileo";
+import { showToast } from "./notify.js";
 
 import { parseCsvRows, downloadCsvFile } from "./shared/csvUtils.js";
 import { getNavigationHref, getModuleNavigationTarget, readUrlNavigation } from "./navigation.js";
@@ -117,11 +119,6 @@ function SchoolDiaryApp({ user, onLogout }) {
   const [modal, setModal] = useState(null);
   const [feeDetailRecords, setFeeDetailRecords] = useState([]);
   const [feeDetailsLoading, setFeeDetailsLoading] = useState(false);
-  const [toast, setToast] = useState("");
-  const toastTimeoutRef = useRef(null);
-  useEffect(() => () => {
-    if (toastTimeoutRef.current) window.clearTimeout(toastTimeoutRef.current);
-  }, []);
   const [form, setForm] = useState({});
   const [showFilters, setShowFilters] = useState(false);
   const [currentView, setCurrentView] = useState(() => {
@@ -255,7 +252,7 @@ function SchoolDiaryApp({ user, onLogout }) {
         ]);
         if (cancelled) return;
         if (detailResult?.detailsById && typeof detailResult.detailsById === "object") setDetailsById(detailResult.detailsById);
-        else setToast(t("Student details (parents, transport, fees and more) could not be loaded. Reload the page to try again."));
+        else showToast(t("Student details (parents, transport, fees and more) could not be loaded. Reload the page to try again."), { tone: "error" });
         if (bootstrap?.school) {
           window.SCHOOL_DIARY_CONFIG = { ...(window.SCHOOL_DIARY_CONFIG || {}), ...bootstrap.school.config, schoolId: bootstrap.school.id, schoolCode: bootstrap.school.code, schoolName: bootstrap.school.name, ...optionsFromBootstrap(bootstrap) };
           window.dispatchEvent(new Event("schooldiary:tenant-updated"));
@@ -293,24 +290,9 @@ function SchoolDiaryApp({ user, onLogout }) {
   const visible = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   function notify(message, options = {}) {
-    if (toastTimeoutRef.current) {
-      window.clearTimeout(toastTimeoutRef.current);
-      toastTimeoutRef.current = null;
-    }
-    setToast(options?.exact ? String(message) : t(message));
-    if (!options?.persistent) {
-      toastTimeoutRef.current = window.setTimeout(() => {
-        setToast("");
-        toastTimeoutRef.current = null;
-      }, 3200);
-    }
-  }
-  function clearToast() {
-    if (toastTimeoutRef.current) {
-      window.clearTimeout(toastTimeoutRef.current);
-      toastTimeoutRef.current = null;
-    }
-    setToast("");
+    showToast(options?.exact ? String(message) : t(message), {
+      persistent: Boolean(options?.persistent),
+    });
   }
   async function handleStudentCsvImport(event) {
     const file=event.target.files?.[0];
@@ -742,8 +724,6 @@ function SchoolDiaryApp({ user, onLogout }) {
     actions,
     openAction,
     actionLabel,
-    toast,
-    clearToast,
     modal,
     setModal,
     form,
@@ -766,4 +746,4 @@ function ApplicationRoot() {
   return <SchoolDiaryApp user={user} onLogout={logout} />;
 }
 
-createRoot(document.getElementById("root")).render(<LanguageProvider><DatabaseSessionProvider><SchoolTabIcon /><DialogProvider><ApplicationRoot /></DialogProvider></DatabaseSessionProvider></LanguageProvider>);
+createRoot(document.getElementById("root")).render(<LanguageProvider><DatabaseSessionProvider><SchoolTabIcon /><DialogProvider><ApplicationRoot /><Toaster position="top-right" offset={{ top: 76, right: 16 }} options={{ duration: 4500 }} /></DialogProvider></DatabaseSessionProvider></LanguageProvider>);
