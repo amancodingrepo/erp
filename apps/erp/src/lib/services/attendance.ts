@@ -1,5 +1,6 @@
 import { AttendanceStatus } from "@prisma/client";
 import { parseDateOnly } from "@/lib/campus";
+import { reportDayBounds } from "@/lib/reports/schema";
 import { prisma } from "@/lib/db";
 import { forbidden, notFound, validationError } from "@/lib/errors";
 import type { AuthPrincipal } from "@/lib/permissions";
@@ -244,6 +245,7 @@ export async function roster(input: {
 
 export async function monthlyReport(input: {
   campusId: string;
+  classId?: string;
   sectionId?: string;
   from?: string;
   to?: string;
@@ -251,17 +253,13 @@ export async function monthlyReport(input: {
   const enrollments = await prisma.studentEnrollment.findMany({
     where: {
       isCurrent: true,
+      ...(input.classId ? { classId: input.classId } : {}),
       ...(input.sectionId ? { sectionId: input.sectionId } : {}),
       student: { campusId: input.campusId },
     },
     include: { student: true },
   });
-  const from = input.from ? parseDateOnly(input.from) : undefined;
-  const to = input.to ? parseDateOnly(input.to) : undefined;
-  const dateFilter = {
-    ...(from ? { gte: from } : {}),
-    ...(to ? { lte: to } : {}),
-  };
+  const dateFilter = reportDayBounds(input.from, input.to) ?? {};
   const [rows, working] = await Promise.all([
     prisma.studentAttendance.findMany({
       where: {

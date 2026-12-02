@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { fail, ok } from "@/lib/http";
 import { assertStaff, principalFromRequest } from "@/lib/principal";
 import {
+  csvFilename,
   parseReportFilters,
   pdfFilename,
-  runReport,
+  reportPdfDocument,
+  runPresentedReport,
   toCsv,
   toPdf,
   toXlsx,
@@ -20,22 +22,20 @@ export async function GET(
     assertStaff(user);
     const { key } = await context.params;
     const params = new URL(request.url).searchParams;
-    const report = await runReport(
-      key,
-      user.campusId,
-      parseReportFilters({
-        classId: params.get("classId"),
-        sectionId: params.get("sectionId"),
-        from: params.get("from"),
-        to: params.get("to"),
-        feeGroupId: params.get("feeGroupId"),
-      }),
-    );
+    const filters = parseReportFilters({
+      classId: params.get("classId"),
+      sectionId: params.get("sectionId"),
+      from: params.get("from"),
+      to: params.get("to"),
+      feeGroupId: params.get("feeGroupId"),
+      category: params.get("category"),
+    });
+    const report = await runPresentedReport(key, user.campusId, filters);
     if (params.get("format") === "csv") {
       return new NextResponse(toCsv(report), {
         headers: {
           "content-type": "text/csv; charset=utf-8",
-          "content-disposition": `attachment; filename="${key}.csv"`,
+          "content-disposition": `attachment; filename="${csvFilename(key)}"`,
         },
       });
     }
@@ -49,7 +49,13 @@ export async function GET(
       });
     }
     if (params.get("format") === "pdf") {
-      return new NextResponse(Buffer.from(toPdf(report)), {
+      const doc = await reportPdfDocument({
+        campusId: user.campusId,
+        userId: user.id,
+        title: report.title,
+        filters,
+      });
+      return new NextResponse(Buffer.from(toPdf(report, doc)), {
         headers: {
           "content-type": "application/pdf",
           "content-disposition": `attachment; filename="${pdfFilename(key)}"`,

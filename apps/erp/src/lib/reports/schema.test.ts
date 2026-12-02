@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   pdfFilename,
   pickReportColumns,
+  reportDayBounds,
   reportSchema,
   resolveReportKey,
+  toCsv,
   toPdf,
   toXlsx,
 } from "./schema";
@@ -45,6 +47,28 @@ describe("pickReportColumns", () => {
     };
     expect(pickReportColumns(report, ["name", "missing"]).columns).toEqual(["name"]);
     expect(pickReportColumns(report, []).columns).toEqual(report.columns);
+    expect(pickReportColumns({ ...report, truncated: true }, ["name"]).truncated).toBe(true);
+  });
+});
+
+describe("reportDayBounds", () => {
+  it("keeps a one-day window through the next UTC midnight", () => {
+    const bounds = reportDayBounds("2026-12-02", "2026-12-02");
+    expect(bounds?.gte?.toISOString()).toBe("2026-12-02T00:00:00.000Z");
+    expect(bounds?.lt?.toISOString()).toBe("2026-12-03T00:00:00.000Z");
+  });
+});
+
+describe("toCsv", () => {
+  it("writes a UTF-8 BOM and prefixes formula cells", () => {
+    const csv = toCsv({
+      title: "Due",
+      columns: ["name, id", "note"],
+      rows: [{ "name, id": "Ada", note: "=1+1" }],
+    });
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain('"name, id"');
+    expect(csv).toContain("'=1+1");
   });
 });
 
@@ -83,5 +107,17 @@ describe("toPdf", () => {
     expect(text).toContain("A & B \\(1\\)");
     expect(text).toContain("12.5");
     expect(pdfFilename("paid_fee")).toBe("daily-collection.pdf");
+  });
+
+  it("wraps a long cell onto the following line", () => {
+    const long = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789TAIL";
+    const bytes = toPdf({
+      title: "Wrap",
+      columns: ["note"],
+      rows: [{ note: long }],
+    });
+    const text = new TextDecoder().decode(bytes);
+    expect(text).toContain("ABCDEFGHIJKLMNOPQRSTUVWXYZ01");
+    expect(text).toContain("23456789TAIL");
   });
 });

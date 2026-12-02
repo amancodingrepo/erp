@@ -36,6 +36,8 @@ export type ReportResult = {
   title: string;
   columns: string[];
   rows: Array<Record<string, string | number | null>>;
+  /** True when a reader stopped at its row cap and more matching rows exist. */
+  truncated?: boolean;
 };
 
 export function isReportKey(value: string): value is ReportKey {

@@ -39,7 +39,7 @@ const moduleDescriptions = {
   "Day Care": "Manage demo day-care check-in and check-out records.",
   "Search Users": "Search students by name, ID, class, parent or phone.",
   "Performance Report": "Review a summary of student records by class.",
-  "Reports": "Generate and download local demo reports.",
+  "Reports": "Pick a saved report, set its filters, and download the same table.",
   "Transport": "Review school routes and add demo route records.",
   "Questionnaires": "Build questionnaires and quizzes, assign classes, import PDF questionnaires, and review submissions.",
   "Manage Store": "Review stock quantities and update demo inventory.",

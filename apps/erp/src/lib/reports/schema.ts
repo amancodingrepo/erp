@@ -1,8 +1,9 @@
+import { parseDateOnly } from "@/lib/campus";
 import { notFound } from "@/lib/errors";
-import { buildPagedPdf } from "@/lib/pdf/simple";
+import { buildPagedPdf, buildReportPdf, type ReportPdfLogo } from "@/lib/pdf/simple";
 import { REPORT_KEYS, isReportKey, type ReportKey, type ReportResult } from "./keys";
 
-export type ReportFilterName = "classId" | "sectionId" | "from" | "to" | "feeGroupId";
+export type ReportFilterName = "classId" | "sectionId" | "from" | "to" | "feeGroupId" | "category";
 
 export type ReportCatalogEntry = {
   title: string;
@@ -214,7 +215,23 @@ export function parseReportFilters(value: unknown) {
   const to = trim(rec.to) || undefined;
   const feeGroupId =
     trim(rec.feeGroupId) || trim(rec.fee_group_id) || undefined;
-  return { classId, sectionId, from, to, feeGroupId };
+  const category = trim(rec.category) || undefined;
+  return { classId, sectionId, from, to, feeGroupId, category };
+}
+
+/**
+ * Inclusive start of `from`, exclusive start of the day after `to`.
+ * A timestamp later on the `to` date stays inside the range.
+ */
+export function reportDayBounds(from?: string, to?: string) {
+  const start = from ? parseDateOnly(from) : undefined;
+  const endDay = to ? parseDateOnly(to) : undefined;
+  const end = endDay ? new Date(endDay.getTime() + 24 * 60 * 60 * 1000) : undefined;
+  if (!start && !end) return undefined;
+  return {
+    ...(start ? { gte: start } : {}),
+    ...(end ? { lt: end } : {}),
+  };
 }
 
 export function pickReportColumns(
@@ -233,7 +250,23 @@ export function pickReportColumns(
       for (const col of cols) next[col] = row[col] ?? null;
       return next;
     }),
+    ...(report.truncated ? { truncated: true } : {}),
   };
+}
+
+function csvCell(value: string | number | null) {
+  let text = value == null ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
+export function toCsv(report: ReportResult) {
+  const header = report.columns.map((column) => csvCell(column)).join(",");
+  const lines = report.rows.map((row) =>
+    report.columns.map((column) => csvCell(row[column] ?? null)).join(","),
+  );
+  return `\uFEFF${[header, ...lines].join("\n")}`;
 }
 
 function crc32(bytes: Uint8Array) {
@@ -421,18 +454,45 @@ function pdfCell(value: string | number | null) {
   return String(value).replace(/[\r\n]+/g, " ");
 }
 
-export function toPdf(report: ReportResult) {
+function wrapFixed(value: string | number | null, width: number) {
+  const text = pdfCell(value);
+  if (!text) return [" ".repeat(width)];
+  const parts: string[] = [];
+  for (let i = 0; i < text.length; i += width) parts.push(text.slice(i, i + width).padEnd(width));
+  return parts;
+}
+
+export function toPdf(
+  report: ReportResult,
+  doc?: { lines: string[]; logo?: ReportPdfLogo | null; footer?: string },
+) {
   const cols = report.columns;
   const width = Math.max(6, Math.min(28, Math.floor(110 / Math.max(cols.length, 1))));
-  const line = (cells: Array<string | number | null>) =>
-    cells.map((cell) => pdfCell(cell).slice(0, width).padEnd(width)).join(" ");
-  return buildPagedPdf([
-    report.title || "Report",
-    line(cols),
-    ...report.rows.map((row) => line(cols.map((col) => row[col] ?? ""))),
-  ]);
+  const linesOf = (cells: Array<string | number | null>) => {
+    const wrapped = cells.map((cell) => wrapFixed(cell, width));
+    const height = Math.max(1, ...wrapped.map((part) => part.length));
+    const lines: string[] = [];
+    for (let i = 0; i < height; i += 1) {
+      lines.push(wrapped.map((part) => part[i] ?? " ".repeat(width)).join(" "));
+    }
+    return lines;
+  };
+  const table = [
+    ...linesOf(cols),
+    ...report.rows.flatMap((row) => linesOf(cols.map((col) => row[col] ?? ""))),
+  ];
+  if (!doc) return buildPagedPdf([report.title || "Report", ...table]);
+  return buildReportPdf({
+    lines: [...doc.lines, "", ...table],
+    logo: doc.logo,
+    footer: doc.footer,
+  });
 }
 
 export function pdfFilename(key: string) {
   return `${resolveReportKey(key)}.pdf`;
+}
+
+export function csvFilename(key: string) {
+  return `${resolveReportKey(key)}.csv`;
 }

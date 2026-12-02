@@ -1,6 +1,6 @@
 import { fail, ok, readJson } from "@/lib/http";
 import { assertStaff, principalFromRequest } from "@/lib/principal";
-import { parseReportFilters, pickReportColumns, runReport } from "@/lib/reports";
+import { parseReportFilters, pickReportColumns, runPresentedReport } from "@/lib/reports";
 
 export async function POST(
   request: Request,
@@ -14,7 +14,7 @@ export async function POST(
       filters?: unknown;
       columns?: string[];
     } | null;
-    const report = await runReport(
+    const report = await runPresentedReport(
       key,
       user.campusId,
       parseReportFilters(json?.filters ?? json),

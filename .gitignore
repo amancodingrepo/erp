@@ -28,3 +28,6 @@ graphify-out/
 
 # Playwright MCP page snapshots and console logs (local browser checks)
 .playwright-mcp/
+
+# Local Vite prebundle cache
+.vite/

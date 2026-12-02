@@ -8,6 +8,11 @@ export function isContraNote(note: string | null | undefined) {
   return trim(note).toLowerCase().startsWith("contra of");
 }
 
+/** Refund rows written by refundPayment: `refund of ${receiptNo}: ${reason}`. */
+export function isRefundNote(note: string | null | undefined) {
+  return trim(note).toLowerCase().startsWith("refund of ");
+}
+
 export function isRefundOf(note: string | null | undefined, receiptNo: string) {
   const prefix = `refund of ${trim(receiptNo)}`.toLowerCase();
   return Boolean(trim(receiptNo)) && trim(note).toLowerCase().startsWith(prefix);
