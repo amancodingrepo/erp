@@ -1,0 +1,145 @@
+.payroll{color:#233752;max-width:1500px;margin:auto;padding:8px}.pr-hero{background:linear-gradient(115deg,#163d77,#6247ae);border-radius:20px;padding:28px;color:white;display:flex;justify-content:space-between;gap:20px;align-items:center}.pr-hero span{font-size:11px;letter-spacing:2px;color:#d7ddff}.pr-hero h1{font-size:30px;margin:9px 0}.pr-hero p{color:#e1e7ff;margin:0}.payroll button{border:1px solid #d4dfed;border-radius:9px;background:white;color:#234b79;padding:10px 14px;cursor:pointer;font-weight:600}.payroll button:disabled{opacity:.55;cursor:wait}.payroll .pr-primary{background:#2262dc;color:white;border-color:#2262dc}.pr-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:20px 0}.pr-tabs .active{background:#eae7ff;color:#5934ad;border-color:#a99ae6}.pr-panel{background:white;border:1px solid #dee6f1;border-radius:16px;padding:24px}.pr-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}.pr-toolbar h2,.pr-toolbar h3{margin:0 auto 0 0}.payroll label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500}.payroll input,.payroll select{color:#253950;background:#fff;border:1px solid #cfdcec;border-radius:8px;padding:10px;max-width:100%;min-width:0;font:inherit}.payroll select[multiple]{min-height:125px}.pr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin:20px 0}.pr-scroll{width:100%;overflow:auto;margin:16px 0;border:1px solid #e5ebf4;border-radius:10px}.pr-scroll table{border-collapse:collapse;width:100%;font-size:13px}.pr-scroll th{background:#f0f4fc;color:#52678a;white-space:nowrap;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.pr-scroll td,.pr-scroll th{padding:13px;border-bottom:1px solid #e9edf5;min-width:85px}.pr-scroll tr:last-child td{border-bottom:0}.pr-actions{display:flex;gap:6px;flex-wrap:wrap;min-width:100px}.pr-actions button{font-size:12px;padding:7px 10px;white-space:nowrap}.pr-staff{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));max-height:240px;overflow:auto;background:#f7f9fe;border-radius:10px;padding:15px;gap:12px;margin:15px 0}.pr-staff label,.pr-checks label{flex-direction:row;align-items:center;gap:8px}.pr-staff small{color:#789;display:block}.pr-error,.pr-notice{padding:15px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}.pr-error{background:#fff0ed;color:#a12d24;border:1px solid #f6c6bb}.pr-notice{background:#e7f8f2;color:#14664d}.pr-help{color:#637796;font-size:13px;line-height:1.7}.pr-overlay{position:fixed;inset:0;z-index:10000;background:#13264099;display:flex;align-items:center;justify-content:center;padding:20px}.pr-modal{background:white;border-radius:17px;padding:25px;width:min(780px,100%);max-height:90dvh;overflow:auto;box-shadow:0 20px 90px #10224455}.pr-modal header{display:flex;align-items:center;justify-content:space-between;gap:20px}.pr-modal footer{margin-top:25px;text-align:right}.pr-modal>label{margin:15px 0}.pr-policy{background:#fafaff;border:1px solid #e2def4;border-radius:12px;padding:20px;margin:20px 0}.pr-policy details{border-bottom:1px solid #e2e6f1;padding:15px 0}.pr-policy summary{text-transform:capitalize;font-weight:650;cursor:pointer}.pr-slab{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px 0}.pr-slab label{max-width:150px}.pr-checks{display:flex;gap:15px;flex-wrap:wrap;margin:16px 0}@media(max-width:700px){.pr-hero{padding:20px;align-items:start}.pr-hero h1{font-size:23px}.pr-fields{grid-template-columns:1fr}.pr-panel{padding:14px}.pr-overlay{padding:8px}.pr-modal{padding:16px}.pr-tabs button{font-size:12px;padding:8px}}
+
+/* Salary Loan request */
+.monitor-payroll .payroll .pr-new-loan,
+.payroll .pr-new-loan,
+.monitor-payroll .pr-loan-page .pr-loan-submit,
+.pr-loan-page .pr-loan-submit{background:#1e2978;color:#fff;border-color:#1e2978}
+.monitor-payroll .payroll .pr-new-loan:hover:not(:disabled),
+.payroll .pr-new-loan:hover:not(:disabled),
+.monitor-payroll .pr-loan-page .pr-loan-submit:hover:not(:disabled),
+.pr-loan-page .pr-loan-submit:hover:not(:disabled){background:#182160;color:#fff;border-color:#182160}
+.mh-page-loans:has(.pr-loan-page)>.mh-breadcrumb,
+.mh-page-loans:has(.pr-loan-page)>.mh-page-heading{display:none}
+.pr-loan-page{color:#111827;font-size:13px;min-height:70vh}
+.pr-loan-page h1{font-size:19px;margin:12px 0 0;padding:0 0 14px;border-bottom:1px solid #f0f0f2}
+.pr-loan-breadcrumb{display:flex;align-items:center;gap:8px;color:#64748b}
+.pr-loan-page .pr-loan-breadcrumb button{border:0;background:transparent;padding:0;box-shadow:none;color:#475569}
+.pr-loan-card{max-width:630px;margin:24px auto 12px;border:1px solid #e4e4e7;border-radius:12px;background:white;box-shadow:0 1px 3px #18181b12}
+.pr-loan-header{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #ededf0;padding:10px 16px}
+.pr-loan-header h2{margin:0;font-size:14px}
+.pr-loan-header p{margin:3px 0 0;color:#666}
+.pr-loan-guide summary{cursor:pointer;padding:4px 9px;border:1px solid #d6d5eb;border-radius:8px;color:#312e81;white-space:nowrap}
+.pr-loan-guide p{position:absolute;right:16px;z-index:4;width:min(275px,80%);background:white;border:1px solid #e4e4e7;border-radius:8px;padding:12px;box-shadow:0 5px 20px #1717171c}
+.pr-loan-fields{display:grid;gap:13px;padding:16px}
+.pr-loan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:15px}
+.pr-loan-page label,.pr-loan-label{font-weight:500;display:grid;gap:4px}
+.pr-loan-page input,.pr-loan-page select,.pr-loan-page textarea,.pr-loan-page .pr-loan-picker-button{font:inherit;width:100%;box-sizing:border-box;min-height:35px;border:1px solid #e4e4e7;border-radius:8px;background:#fff;color:#111827;padding:6px 10px}
+.pr-loan-page textarea{resize:vertical}
+.pr-loan-required{color:#dc2626}
+.pr-loan-page small{font-weight:400;color:#666}
+.pr-loan-page fieldset{border:0;min-width:0;padding:0;margin:0}
+.pr-loan-page legend{padding:0;font-weight:500;margin-bottom:5px}
+.pr-loan-months{display:flex;flex-wrap:wrap;gap:5px}
+.pr-loan-months button{min-width:34px;padding:6px 9px}
+.monitor-payroll .pr-loan-months button[aria-pressed=true],
+.pr-loan-page .pr-loan-months button[aria-pressed=true]{background:#183457;color:white;border-color:#183457}
+.pr-loan-page .pr-loan-custom{margin-top:8px;max-width:180px}
+.pr-loan-page .pr-loan-surety{border-top:1px solid #eee;padding-top:8px}
+.pr-loan-surety p{color:#666;font-size:11px;margin:0 0 8px}
+.pr-loan-guarantors,.pr-loan-manual{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pr-loan-guarantor{padding:8px;border:1px solid #e4e4e7;border-radius:8px;min-width:0}
+.pr-loan-guarantor>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px}
+.pr-loan-guarantor strong{text-transform:uppercase;font-size:10px}
+.pr-loan-guarantor>small{display:block;margin-top:5px}
+.pr-loan-guarantor>div:first-child button{font-size:11px;padding:4px 7px}
+.pr-loan-manual input:first-child{grid-column:1/-1}
+.pr-loan-manual input:last-child{grid-column:span 2}
+.pr-loan-picker{position:relative;margin-top:4px}
+.pr-loan-picker-button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:4px}
+.pr-loan-picker-menu{position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:5;padding:5px;background:#fff;border:1px solid #e4e4e7;border-radius:8px;box-shadow:0 5px 20px #1717171c}
+.pr-loan-picker-menu ul{padding:0;margin:5px 0 0;list-style:none;max-height:180px;overflow:auto}
+.pr-loan-picker-menu li button{width:100%;text-align:left;display:grid;gap:2px}
+.pr-loan-no-match{padding:8px}
+.pr-loan-card footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px 14px;border-top:1px solid #ededf0}
+@media(max-width:670px){.pr-loan-guarantors{grid-template-columns:1fr}}
+@media(max-width:420px){.pr-loan-grid{grid-template-columns:1fr}}
+.payroll .pr-payroll-earning{color:#087a55}
+.payroll .pr-payroll-deduction{color:#bc2537}
+.payroll .pr-lop-breakdown{display:grid;gap:3px;margin:.35rem 0 0;color:#46556c;font-size:.75rem;text-align:left}
+.payroll .pr-lop-breakdown div{display:flex;justify-content:space-between;gap:.65rem}
+.payroll .pr-lop-breakdown dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.payroll .pr-scroll table{font-size:14px}
+.payroll .pr-scroll th{font-size:12px}
+.payroll label,.payroll .pr-help{font-size:14px}
+.pr-loan-page{font-size:14px}
+.pr-loan-page .pr-loan-surety p,.pr-loan-page .pr-loan-guarantor strong{font-size:12px}
+.pr-monthly-overview{display:grid;gap:8px;color:#172b4d;font-size:13px}
+/* Payroll action menus must escape the panel's rounded border. */
+.payroll>.pr-panel{overflow:visible}
+.pr-monthly-selector{background:#fff;border:1px solid #e3e5eb;border-radius:12px;padding:16px 17px;display:grid;gap:12px;box-shadow:0 1px 2px #1025421a}
+.pr-monthly-heading,.pr-monthly-fy-line,.pr-monthly-heading-actions{display:flex;align-items:center;gap:10px}
+.pr-monthly-heading{justify-content:space-between;flex-wrap:wrap}
+.pr-monthly-heading h2{margin:0;font-size:14px;font-weight:500;color:#111827}
+.pr-monthly-heading-actions{margin-left:auto}
+.pr-monthly-heading-actions p,.pr-monthly-caption{margin:0;color:#64748b;font-size:11px}
+.pr-monthly-fy select{font-size:12px;min-height:32px;padding:5px 27px 5px 10px}
+.payroll .pr-monthly-heading-actions .pr-primary,.payroll .pr-monthly-run-actions .pr-monthly-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1e2978;border-color:#1e2978;color:#fff}
+.pr-monthly-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.pr-monthly-grid button{display:flex;justify-content:center;align-items:center;gap:3px;flex-direction:column;min-height:50px;border:1px solid #e3e5eb;border-radius:7px;background:#fff;color:#334155;font-weight:650;padding:5px 3px;position:relative}
+.pr-monthly-grid button span{display:grid;gap:1px;text-align:center;text-transform:uppercase}
+.pr-monthly-grid button small{font-size:10px;color:inherit;font-weight:400}
+.pr-monthly-grid button.selected{background:#1e2978;color:#fff;border-color:#1e2978}
+.pr-monthly-grid b{position:absolute;top:-6px;right:-5px;display:grid;place-items:center;min-width:19px;height:19px;border-radius:11px;background:#eaf2fc;color:#204c82;font-size:10px}
+.pr-monthly-period{margin:0;color:#475569;font-size:12px}
+.pr-monthly-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pr-monthly-metric{display:grid;gap:4px;align-content:center;min-height:60px;padding:9px 11px;background:#fff;border:1px solid #e3e5eb;border-radius:10px;box-shadow:0 1px 2px #1025421a}
+.pr-monthly-metric small,.pr-monthly-run small{color:#64748b;font-size:11px}
+.pr-monthly-metric small:first-child{display:flex;align-items:center;gap:3px;text-transform:uppercase;letter-spacing:.02em}
+.pr-monthly-metric small:first-child svg{color:#4f627f}
+.pr-monthly-metric strong{font-size:16px;color:#111827}
+.pr-monthly-metric strong.pr-monthly-net{color:#1e2978}
+.pr-monthly-metric strong+small{color:#1e2978}
+.pr-monthly-list{display:grid;gap:10px}
+.pr-monthly-list>p{color:#66748e}
+.pr-monthly-empty{min-height:170px;display:grid;align-content:center;justify-items:center;gap:7px;background:#fff;border:1px solid #e3e5eb;border-radius:10px;color:#67758d}
+.pr-monthly-empty p{margin:0;color:#40516b}
+.pr-monthly-load-state{display:flex;align-items:center;gap:12px;color:#40516b}
+.pr-monthly-load-state p{margin:0}
+.payroll .pr-monthly-empty .pr-primary{display:inline-flex;align-items:center;gap:6px;background:#1e2978;border-color:#1e2978;color:#fff}
+.pr-monthly-run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:11px 14px 0;background:#fff;border:1px solid #e3e5eb;border-left:4px solid #1e2978;border-radius:10px;box-shadow:0 1px 2px #1025421a}
+.pr-monthly-run-main{display:grid;align-content:start;gap:4px}
+.pr-monthly-run h3{margin:0;font-size:14px;color:#111827}
+.pr-monthly-run-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#64748b;font-size:11px}
+.pr-monthly-run-meta span{display:inline-flex;align-items:center;gap:3px}
+.pr-monthly-run-actions{display:flex;align-items:start;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.payroll .pr-monthly-run-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 9px;font-size:12px;white-space:nowrap;border-radius:7px}
+.payroll .pr-monthly-run-actions .danger,.payroll .pr-monthly-delete-overlay .danger{color:#b42335;border-color:#f0d2d7;background:#fff}
+.payroll .pr-monthly-run-actions .danger:hover{background:#fff1f2}
+.payroll .pr-monthly-run-actions .pr-monthly-ellipsis{padding:6px;width:31px}
+.pr-monthly-more{position:relative}
+.pr-monthly-more [role="menu"]{position:absolute;z-index:20;right:0;top:calc(100% + 5px);display:grid;min-width:210px;padding:5px;background:#fff;border:1px solid #e3e5eb;border-radius:8px;box-shadow:0 9px 24px #10254224}
+.pr-monthly-more [role="menu"] strong{padding:7px 9px 3px;font-size:10px;color:#94a3b8;text-transform:uppercase}
+.payroll .pr-monthly-more [role="menu"] button{justify-content:flex-start;text-align:left;border:0;background:#fff;color:#334155;font-weight:400}
+.payroll .pr-monthly-more [role="menu"] button:hover{background:#eef4fc}
+.pr-monthly-more [role="menu"] hr{width:100%;margin:5px 0;border:0;border-top:1px solid #e5e7eb}
+.pr-monthly-run-footer{grid-column:1/-1;border-top:1px dashed #e8edf4;padding:9px 0}
+.pr-monthly-payslips{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #e3e5eb;border-radius:7px;color:#334155;text-decoration:none;font-size:11px}
+.pr-monthly-payslips:hover,.pr-monthly-payslips:focus-visible{background:#f2f5fa;color:#1e2978}
+.pr-monthly-payslips small{color:#64748b}
+.pr-monthly-delete-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px;background:#0b1f3a78}
+.pr-monthly-delete-overlay section{max-width:420px;padding:22px;border-radius:12px;background:#fff;box-shadow:0 18px 48px #0b1f3a40}
+.pr-monthly-delete-overlay h3{margin-top:0}
+.pr-monthly-delete-overlay section{max-width:510px;width:100%;padding:0;border:1px solid #f0d2d7}
+.pr-monthly-delete-overlay header{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid #eef0f4}
+.pr-monthly-delete-overlay header h3{margin:0;font-size:18px}
+.pr-monthly-delete-overlay header>button{margin-left:auto;border:0;background:transparent;font-size:23px;color:#64748b}
+.pr-monthly-delete-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#dc0016;background:#fff0f1}
+.pr-monthly-delete-overlay section>p{margin:16px 20px;font-size:14px;line-height:1.65}
+.pr-monthly-delete-overlay footer{display:flex;justify-content:flex-end;gap:12px;padding:16px 20px;border-top:1px solid #eef0f4}
+.payroll .pr-monthly-delete-overlay .pr-monthly-confirm-delete{color:white;background:#e00018;border-color:#e00018}
+.pr-monthly-delete-overlay section>div{display:flex;justify-content:flex-end;gap:9px}
+
+/* Keep filled actions and selected controls legible over the shared button hover. */
+.monitor-payroll .payroll .pr-primary:is(:hover,:focus-visible):not(:disabled),
+.monitor-payroll .payroll .pr-monthly-open:is(:hover,:focus-visible):not(:disabled){background:#182160;border-color:#182160;color:#fff}
+.monitor-payroll .pr-monthly-grid button.selected:is(:hover,:focus-visible):not(:disabled){background:#182160;border-color:#182160;color:#fff}
+.monitor-payroll .pr-monthly-grid button:not(.selected):is(:hover,:focus-visible):not(:disabled){background:#eef0ff;border-color:#a5abd1;color:#1e2978}
+.monitor-payroll .pr-wizard-scope button.active:is(:hover,:focus-visible):not(:disabled),
+.monitor-payroll .pr-wizard-list-head button.active:is(:hover,:focus-visible):not(:disabled),
+.monitor-payroll .pr-run-scope button.active:is(:hover,:focus-visible):not(:disabled){background:#e3e7ff;border-color:#8992c6;color:#1e2978}
+.monitor-payroll .payroll .pr-monthly-confirm-delete:is(:hover,:focus-visible):not(:disabled){background:#be0015;border-color:#be0015;color:#fff}
+.pr-monthly-back{margin-bottom:12px}
+@media(max-width:1200px){.pr-monthly-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){.pr-monthly-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:650px){.pr-monthly-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pr-monthly-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-monthly-heading-actions{flex-wrap:wrap}.pr-monthly-run{grid-template-columns:1fr}.pr-monthly-run-actions{justify-content:flex-start}}

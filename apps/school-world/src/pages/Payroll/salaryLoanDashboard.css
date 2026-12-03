@@ -1,0 +1,112 @@
+.sld{--sld-ink:#172943;--sld-muted:#61718a;--sld-border:#dce4ee;--sld-blue:#1e2978;--sld-soft:#f5f7fb;--sld-green:#087a55;--sld-red:#b42336;color:var(--sld-ink);font-size:14px;line-height:1.45;min-height:65vh}
+.sld *{box-sizing:border-box}
+.sld h2{font-size:22px;line-height:1.2;color:#172943;margin:0}
+.sld h3{font-size:18px;color:#172943;margin:0}
+.sld h4{font-size:16px;margin:0 0 14px;color:#172943}
+.sld p{line-height:1.55}
+.sld small{display:block;color:var(--sld-muted);font-size:13px;line-height:1.4;margin-top:3px}
+.sld button,.sld select,.sld input{font:inherit}
+.payroll .sld button{color:#1f3150;font-size:14px;padding:9px 12px;border-radius:8px;line-height:1.2}
+.payroll .sld button:hover:not(:disabled){border-color:#7589aa;background:#f8faff}
+.payroll .sld button:disabled{cursor:not-allowed;opacity:.55}
+.payroll .sld button.sld-primary{background:var(--sld-blue);border-color:var(--sld-blue);color:#fff}
+.payroll .sld button.sld-primary:hover:not(:disabled){background:#17205f;border-color:#17205f;color:#fff}
+.payroll .sld button.sld-danger{background:var(--sld-red);border-color:var(--sld-red);color:#fff}
+.payroll .sld button.sld-danger:hover:not(:disabled){background:#912032;color:#fff}
+.payroll .sld button.sld-danger-outline{color:var(--sld-red);border-color:#e9bbc3}
+.sld button:focus-visible,.sld select:focus-visible,.sld input:focus-visible,.sld summary:focus-visible{outline:3px solid #6d83df;outline-offset:2px}
+.sld-toolbar,.sld-toolbar-actions,.sld-filters,.sld-month,.sld-import-actions,.sld-row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sld-toolbar{justify-content:space-between;border-bottom:1px solid var(--sld-border);padding:0 0 14px;margin-bottom:15px;gap:15px}
+.sld-toolbar-actions{justify-content:flex-end}
+.sld-toolbar-actions>button,.sld-toolbar-actions>details>summary,.sld-detail>header button{min-height:38px}
+.sld-toolbar button,.sld-toolbar summary{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.sld details{position:relative}
+.sld summary{cursor:pointer;list-style:none}
+.sld summary::-webkit-details-marker{display:none}
+.sld-toolbar details>summary,.sld-guide>summary{border:1px solid #d4dfed;border-radius:8px;background:#fff;color:#234b79;padding:9px 12px;font-weight:600}
+.sld-toolbar details[open]>summary,.sld-guide[open]>summary{background:#ecf0ff;border-color:#8796d4}
+.sld-menu,.sld-guide-body{position:absolute;z-index:20;top:calc(100% + 5px);right:0;min-width:180px;background:#fff;border:1px solid var(--sld-border);border-radius:9px;box-shadow:0 8px 28px #16283c24;padding:5px}
+.sld-menu button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;border:0!important;background:#fff!important;white-space:nowrap}
+.sld-menu button:hover{background:#f2f5fb!important}
+.sld-filters{padding:0 0 15px;gap:9px}
+.sld-search{position:relative;display:flex!important;flex:1 1 205px;max-width:310px;margin:0}
+.sld-search svg{position:absolute;left:11px;top:10px;color:#71829c}
+.payroll .sld-search input{width:100%;min-height:39px;padding-left:36px}
+.payroll .sld-filters select{min-width:145px;min-height:39px}
+.sld-month{margin-left:auto;gap:4px;white-space:nowrap}
+.payroll .sld-month input{width:145px;min-height:39px}
+.payroll .sld-month button{min-height:39px}
+.payroll .sld button.sld-filter-active{background:#e8ecff;border-color:#929ee2;color:#1e2978}
+.sld-guide-body{width:300px;color:#394b66;line-height:1.5;font-weight:400;padding:13px}
+.sld-error,.sld-notice{border-radius:9px;padding:11px 13px;margin:10px 0;overflow-wrap:anywhere}
+.sld-error{background:#fff2f3;border:1px solid #f3c9d0;color:#9f2031}
+.sld-notice{background:#edf9f2;border:1px solid #bfe6ce;color:#126a43}
+.sld-hint{border:1px solid #d8e4f2;background:#f5f9ff;color:#475a76;border-radius:9px;padding:9px 12px;margin:10px 0}
+.sld-hint button{padding:3px 6px!important;margin-left:6px}
+.sld-green{color:var(--sld-green)!important}
+.sld-red{color:var(--sld-red)!important}
+.sld-metrics{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:13px 15px;border:1px solid var(--sld-border);background:#f8f9fc;border-radius:10px;margin-bottom:15px;color:#40526d}
+.sld-metrics strong{color:#172943;font-size:16px}
+.sld-metrics>span+span{border-left:1px solid #d4deeb;padding-left:14px}
+.sld-currency-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:-4px 0 15px}
+.sld-currency-totals>div{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid var(--sld-border);border-radius:10px;background:#fff;color:#40526d;font-size:14px}
+.sld-currency-totals strong{color:#172943}
+.payroll .sld-metrics button{padding:5px 9px;font-size:13px;background:#fff}
+.sld-register,.sld-detail{border:1px solid var(--sld-border);background:#fff;border-radius:11px;overflow:hidden}
+.sld-view-switch{display:flex;gap:0;padding:14px 15px;border-bottom:1px solid var(--sld-border)}
+.payroll .sld-view-switch button{border-radius:0;background:#fff;border-color:#d9e2ed;padding:8px 14px}
+.payroll .sld-view-switch button:first-child{border-radius:8px 0 0 8px}
+.payroll .sld-view-switch button:last-child{border-radius:0 8px 8px 0}
+.payroll .sld-view-switch button.active{color:#fff;background:var(--sld-blue);border-color:var(--sld-blue)}
+.sld-scroll{overflow:auto;max-width:100%}
+.sld table{border-collapse:collapse;width:100%;min-width:850px;font-size:14px}
+.sld th{background:#f4f6fa;text-align:left;color:#536986;font-size:13px;letter-spacing:.02em;font-weight:700;white-space:nowrap}
+.sld td,.sld th{padding:11px 10px;border-bottom:1px solid #e8edf4;vertical-align:middle}
+.sld tbody tr:hover:not(.sld-group){background:#fbfcff}
+.sld td strong{font-weight:700}
+.sld .sld-empty{text-align:center;padding:36px;color:#667993}
+.sld-group td{padding:7px 12px;background:#edf2fa;color:#375b8d;font-weight:700}
+.payroll .sld button.sld-link{border:0;background:transparent;padding:0;color:#1d4f9a;box-shadow:none;text-align:left}
+.sld-link:hover{text-decoration:underline}
+.sld-status{display:inline-block;border:1px solid #cbd7e7;border-radius:20px;padding:4px 9px;background:#f3f6fb;color:#405774;font-size:13px;font-weight:700;white-space:nowrap}
+.sld-status-draft{background:#fff7e9;border-color:#f1d6a6;color:#935a09}
+.sld-status-approved{background:#e9f9f0;border-color:#ade4c5;color:#087a55}
+.sld-status-cancelled{background:#fff0f2;border-color:#f1bdc5;color:#a52236}
+.sld-status-closed{background:#edf2ff;border-color:#c9d4fa;color:#3549a4}
+.sld-row-actions{flex-wrap:nowrap}
+.payroll .sld-row-actions button,.sld-row-actions summary{padding:7px 8px;border:1px solid #d4dfed;border-radius:7px;color:#2c4f7f;min-height:32px;white-space:nowrap}
+.sld-row-actions .sld-menu{right:0}
+.sld-register>footer{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 15px;color:#687a92}
+.sld-register>footer>div{display:flex;gap:8px;align-items:center}
+.sld-back{border:0!important;background:transparent!important;padding:0!important;color:#2759a7!important;margin-bottom:8px}
+.sld-detail{padding:0 18px 18px}
+.sld-detail>header{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--sld-border);padding:17px 0}
+.sld-detail>header>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sld-detail>header h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sld-detail>header p{color:var(--sld-muted);margin:5px 0 0}
+.sld-detail-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.sld-summary-card{display:flex;flex-direction:column;gap:6px;border:1px solid var(--sld-border);background:#f7f9fc;border-radius:9px;padding:12px;min-width:0}
+.sld-summary-card span{color:#586b85;font-size:13px}
+.sld-summary-card strong{font-size:17px;overflow-wrap:anywhere}
+.sld-detail-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+.sld-detail-columns>section,.sld-schedule{border:1px solid var(--sld-border);border-radius:10px;padding:15px;margin:0 0 15px;min-width:0}
+.sld-detail-columns dl{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;margin:0}
+.sld-detail-columns dt{color:#61718a}
+.sld-detail-columns dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.sld-detail-columns table{min-width:0}
+.sld-schedule h4{margin:0}
+.sld-schedule>p{color:#6b7b92;margin:5px 0 13px}
+.sld-overlay{position:fixed;inset:0;background:#112039a6;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px}
+.sld-dialog{width:min(820px,100%);max-height:92dvh;overflow-y:auto;border-radius:12px;background:#fff;box-shadow:0 18px 60px #0d213c5e;padding:18px;color:#172943}
+.sld-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--sld-border);padding-bottom:12px;margin-bottom:14px}
+.sld-dialog>header button{border:0!important;padding:6px!important}
+.sld-dialog label{display:flex!important;flex-direction:column;gap:5px;margin:12px 0;font-weight:600}
+.payroll .sld-dialog input{width:100%;max-width:100%}
+.sld-dialog footer{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--sld-border);margin-top:17px;padding-top:14px}
+.sld-dialog .sld-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sld-import-actions{margin:13px 0}
+.sld-import-actions label{display:flex!important;flex-direction:row;align-items:center;border:1px solid #d4dfed;border-radius:8px;padding:8px 12px;margin:0;cursor:pointer;color:#234b79}
+.sld-import-actions input[type=file]{max-width:250px;padding:0;border:0}
+.sld-import-errors{max-height:200px;overflow:auto;color:#9f2031;background:#fff2f3;border:1px solid #f3c9d0;border-radius:8px;padding:12px 12px 12px 30px}
+@media(max-width:1100px){.sld-month{margin-left:0}.sld-toolbar-actions{justify-content:flex-start}.sld-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.sld-toolbar,.sld-detail>header{align-items:flex-start;flex-direction:column}.sld-toolbar-actions{width:100%}.sld-detail-columns,.sld-detail-metrics,.sld-dialog .sld-detail-metrics{grid-template-columns:1fr}.sld-detail-columns dl{grid-template-columns:120px 1fr}.sld-register>footer{flex-direction:column;align-items:flex-start}.sld-month{flex-wrap:wrap}.sld-guide-body{right:auto;left:0}.sld-metrics>span+span{border:0;padding-left:0}}

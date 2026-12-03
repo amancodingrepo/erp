@@ -1,0 +1,140 @@
+.sw-salary-masters { color: #243b4d; --mh-accent: #20516c; }
+.sw-master-structure {
+ display: flex;
+ align-items: flex-start;
+ gap: 12px;
+ border: 1px solid #d6e5ed;
+ border-left: 4px solid #528e9b;
+ background: #eff6f8;
+ border-radius: 9px;
+ padding: 15px;
+ margin: 0 0 14px;
+}
+.sw-master-structure > svg { flex: none; color: #38677c; }
+.sw-master-structure h2 { font-size: 15px; margin: 0; }
+.sw-master-structure p { color: #526779; margin: 4px 0 8px; }
+.sw-master-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw-master-tags > :is(span, strong) { padding: 5px 8px; border: 1px solid #d9e7ee; border-radius: 5px; background: white; }
+.sw-master-tags .sw-master-total { color: #226356; background: #e6f6ef; border-color: #c9e7dd; }
+.sw-master-count { color: #536877; white-space: nowrap; }
+.sw-master-preview { background: #edf5f8; color: #284f6a; border-radius: 5px; padding: 7px 9px; }
+.sw-master-error { color: #98352e; }
+.sw-salary-masters .mh-table { min-width: 650px; }
+.sw-salary-masters .mh-table th { color: #465d70; }
+
+.sw-salary-masters .sw-master-structure,
+.sw-salary-masters .sw-master-register { width: min(100%, 860px); margin-inline: auto; }
+.sw-salary-masters .sw-master-structure { padding: 12px; gap: 9px; }
+.monitor-payroll .sw-master-structure h2 { font-size: 14px; font-weight: 650; }
+.sw-master-structure p { margin: 3px 0 5px; font-size: 12px; }
+.sw-master-tags > :is(span, strong) { font-size: 11px; padding: 4px 7px; }
+.sw-master-count { font-size: 10px; }
+.sw-master-register .mh-filters { padding: 9px 12px; gap: 7px; }
+.sw-master-register .mh-filters select { height: 32px; padding-block: 5px; flex-basis: 110px; font-size: 12px; }
+.sw-master-register .mh-filters select[aria-label="Rows per page"] { flex-basis: 66px; }
+.sw-master-register .mh-search { min-width: 155px; }
+.sw-master-register .mh-search input { height: 30px; padding-block: 5px; font-size: 13px; }
+html body #root .sw-master-register thead th { height: 36px; padding: 7px 9px !important; font-size: 10px !important; line-height: 1.25 !important; font-weight: 550 !important; }
+html body #root .sw-master-register tbody td { height: 51px; min-width: 0; padding: 7px 9px !important; font-size: 12px !important; line-height: 1.35 !important; }
+.sw-master-register td strong { font-size: 13px; font-weight: 625; }
+.sw-master-register td > small { display: block; margin-top: 2px; font-size: 10px; }
+.sw-master-register .mh-row-actions { gap: 3px; min-width: 67px; }
+.sw-master-register .mh-row-actions button { padding: 4px; color: #365d75; }
+.sw-master-badge { display: inline-block; padding: 2px 6px; font-size: 10px; line-height: 1.35; white-space: nowrap; border: 1px solid #d9e4ec; border-radius: 5px; background: #f1f6f9; color: #33526a; }
+.sw-master-badge.is-primary { background: #e8f1ff; color: #285690; }
+.sw-master-badge.is-custom { background: #fff5e5; color: #7c501a; border-color: #f1ddbd; }
+.sw-master-badge.type-earning { background: #eaf7f1; color: #236746; border-color: #c9ead9; }
+.sw-master-badge.type-deduction { background: #fff2ee; color: #944933; border-color: #f1dacf; }
+.sw-master-rate { color: #20516c; font-weight: 600; font-variant-numeric: tabular-nums; }
+.monitor-payroll .sw-master-register .sw-master-toggle { width: 29px; height: 16px; padding: 2px; justify-content: flex-start; border-radius: 12px; background: #748292; border: 0; }
+.monitor-payroll .sw-master-register .sw-master-toggle.on { justify-content: flex-end; background: #1d735c; }
+.sw-master-toggle > span { width: 12px; height: 12px; border-radius: 50%; background: white; }
+.sw-master-page-number { padding: 7px 10px; color: white; background: var(--mh-accent); border-radius: 5px; }
+
+.sw-deduction-master .sw-master-register { width: 100%; }
+html body #root .sw-deduction-master .sw-master-register thead th { height: 44px; }
+html body #root .sw-deduction-master .sw-master-register tbody td { height: 67px; }
+
+/* Salary Component Master palette measured from the supplied reference. */
+.mh-page-salary-components .sw-salary-masters {
+ --mh-accent: #1e2978;
+ --master-border: #e2e8f0;
+ --master-heading: #0f172a;
+ --master-muted: #62748e;
+ --master-rate: #432dd7;
+ color: var(--master-heading);
+}
+.mh-page-salary-components .sw-salary-masters .mh-primary {
+ background: var(--mh-accent);
+ border-color: var(--mh-accent);
+ color: white;
+}
+.mh-page-salary-components .sw-salary-masters .mh-primary:hover:not(:disabled) {
+ background: #182263;
+ border-color: #182263;
+}
+.mh-page-salary-components .sw-salary-masters :is(button, input, select):focus-visible {
+ outline-color: #4f39f6;
+}
+.mh-page-salary-components .sw-master-structure {
+ background: linear-gradient(105deg, #eff3ff, #fff);
+ border: 1px solid #dce4ff;
+}
+.mh-page-salary-components .sw-master-structure > svg {
+ box-sizing: content-box;
+ padding: 7px;
+ color: #4f39f6;
+ background: #e0e7ff;
+ border-radius: 9px;
+}
+.mh-page-salary-components :is(.sw-master-structure p, .mh-page-heading p, .sw-master-count, .mh-pager, .sw-master-register small) { color: var(--master-muted); }
+.mh-page-salary-components .sw-master-tags > :is(span, strong) { border-color: var(--master-border); }
+.sw-master-chip { display: inline-flex; align-items: baseline; flex-wrap: wrap; column-gap: 5px; }
+.sw-master-chip-name, .sw-master-chip-rate, .sw-master-total { font-weight: 600; }
+.mh-page-salary-components .sw-master-chip-name { color: var(--master-heading); }
+.mh-page-salary-components .sw-master-chip-rate { color: var(--master-rate); }
+.mh-page-salary-components .sw-master-chip-basis { color: #62748e; font-weight: 400; }
+.mh-page-salary-components .sw-master-tags .sw-master-total {
+ background: #ecfdf5;
+ border-color: #a4f4cf;
+ color: #006045;
+}
+.mh-page-salary-components .sw-master-register { background: #fff; border-color: #e4eaf1; }
+.mh-page-salary-components .sw-master-register .mh-filters { background: #fbfcfd; border-color: #f1f5f9; }
+.mh-page-salary-components .sw-master-register :is(.mh-search, select) { background: #fff; border-color: var(--master-border); }
+html body #root .mh-page-salary-components .sw-master-register thead th {
+ background: #fff !important;
+ color: #62748e !important;
+ border-color: #f1f5f9 !important;
+}
+html body #root .mh-page-salary-components .sw-master-register tbody td {
+ border-color: #f1f5f9 !important;
+}
+.mh-page-salary-components .sw-master-register .mh-pager { background: #fcfdfe; }
+.mh-page-salary-components .sw-master-register .sw-master-badge { background: #eef2ff; border-color: #c6d2ff; color: var(--master-rate); }
+.mh-page-salary-components .sw-master-register .sw-master-badge.is-primary { background: #eff6ff; border-color: #bedbff; color: #1447e6; }
+.mh-page-salary-components .sw-master-register .sw-master-badge.is-custom { background: #fffbeb; border-color: #fee685; color: #973c00; }
+.mh-page-salary-components .sw-master-register .sw-master-badge.type-earning { background: #ecfdf5; border-color: #a4f4cf; color: #006045; }
+.mh-page-salary-components .sw-master-register .sw-master-badge.type-deduction { background: #fff1f2; border-color: #ffccd3; color: #ae123b; }
+html body #root .mh-page-salary-components .sw-master-register td.sw-master-rate { color: #432dd7 !important; }
+.mh-page-salary-components .sw-master-register .sw-master-toggle.on { background: #00bc7d; }
+.mh-page-salary-components .sw-master-register .mh-row-actions button[title="Edit"] { color: #e47924; }
+.mh-page-salary-components .sw-master-register .mh-row-actions button[title="Archive"] { color: #fc6b72; }
+.mh-page-salary-components .sw-master-register .mh-row-actions button[title="Assign"] { color: #7f35ca; }
+
+.sw-master-assignees{display:grid;gap:8px;max-height:240px;overflow:auto;list-style:none;margin:0 0 14px;padding:0}
+.sw-master-assignees li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.sw-master-unassign button+button{margin-inline-start:8px}
+
+.mh-page-salary-components .sw-master-register .mh-row-actions .sw-master-delete,
+.mh-dialog .sw-master-delete { color: #b4232d; }
+
+.sw-master-existing { border:1px solid #d9dfff;background:#f6f7ff;border-radius:8px;padding:10px;margin:10px 0;color:#1e2978; }
+.sw-master-existing p { margin:0 0 8px; }
+
+.sw-assignment-rule{display:block;margin-top:4px;color:#64748b;font-size:11px}
+.sw-assignment-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sw-assignment-default{color:#475569;font-size:12px;margin:0 0 14px}
+.sw-assignment-editor{border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px}
+.sw-assignment-editor .sw-assignment-inherit{display:flex;flex-direction:row;align-items:center;gap:8px;margin:12px 0}
+.sw-assignment-inherit input{width:auto;min-height:0}

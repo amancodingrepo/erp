@@ -1,0 +1,114 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 33.33px;
+  padding: 6px 10px;
+  border: 1px solid oklch(0.929 0.013 255.508);
+  border-radius: 8px;
+  background-color: oklab(0.984 -0.00113071 -0.00277876 / 0.9);
+  color: oklch(0.446 0.043 257.281);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.loansCount {
+  display: block;
+  height: 16px;
+  color: oklch(0.279 0.041 260.031);
+  font-weight: 600;
+}
+
+.countNum {
+  display: inline;
+  font-weight: 900;
+}
+
+.divider {
+  display: block;
+  height: 16px;
+  color: oklch(0.869 0.022 252.894);
+}
+
+.metricBlock {
+  display: block;
+  height: 16px;
+}
+
+.totalVal {
+  display: inline;
+  color: #1a365d;
+  font-variant-numeric: tabular-nums;
+}
+
+.recoveredVal {
+  display: inline;
+  color: oklch(0.508 0.118 165.612);
+  font-variant-numeric: tabular-nums;
+}
+
+.pendingVal {
+  display: inline;
+  color: oklch(0.553 0.195 38.402);
+  font-variant-numeric: tabular-nums;
+}
+
+.pillsWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 19.33px;
+}
+
+.statusPillBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 19.33px;
+  padding: 2px 6px;
+  border: 1px solid oklch(0.924 0.12 95.746);
+  border-radius: 9999px;
+  background-color: oklch(0.987 0.022 95.277);
+  color: oklch(0.414 0.112 45.904);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 13.33px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.statusPillBtnActive {
+  box-shadow: 0 0 0 1px oklch(0.769 0.188 70.08);
+}
+
+.pillIcon {
+  display: block;
+  width: 10px;
+  height: 10px;
+  overflow: hidden;
+  opacity: 0.8;
+  vertical-align: middle;
+}
+
+@media (max-width: 767.98px) {
+  .root {
+    gap: 6px 12px;
+    padding: 8px 10px;
+  }
+
+  .loansCount,
+  .metricBlock {
+    height: auto;
+    min-height: 16px;
+  }
+
+  .divider {
+    display: none;
+  }
+}

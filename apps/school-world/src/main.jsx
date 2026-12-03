@@ -489,7 +489,7 @@ function SchoolDiaryApp({ user, onLogout }) {
     [ChartNoAxesColumn, "Attendance Dashboard"], [Users, "Day Care"], [Search, "Search Users"],
     [ChartNoAxesColumn, "Performance Report"], [FileText, "Reports"], [BookOpen, "Admission/Enquiry Form"],
     [Truck, "Transport"], [ClipboardList, "Questionnaires"], [Package, "Manage Store"], [Store, "Store Vendor"],
-    [LayoutGrid, "Campus desk"]
+    [LayoutGrid, "Campus desk"], [Wallet, "Employee Payroll"]
   ];
 
   async function saveEditedStudent(data, scope, photoDataUrl) {

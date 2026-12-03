@@ -1,0 +1,90 @@
+.monitor-payroll .mh-report-parity { color: #0f172a; font-size: 12px; }
+.monitor-payroll .mh-report-parity button { font-size: 12px; font-weight: 500; border-radius: 8px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.monitor-payroll .mh-report-parity .mh-primary { background: #1e2978; border-color: #1e2978; color: #fafafa; }
+.monitor-payroll .mh-report-parity .mh-primary:hover:not(:disabled) { background: #192261; }
+.monitor-payroll .mh-report-parity .mh-card { border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: none; background: #fff; }
+.mh-report-top-actions { display: flex; justify-content: flex-end; gap: 8px; margin: -53px 0 20px; min-height: 32px; }
+.mh-report-parity .mh-year-bar { margin: 0 0 18px; padding: 16px; background: #fff; box-shadow: none; border-radius: 10px; }
+.mh-report-parity .mh-year-bar > label { gap: 7px; font-size: 12px; color: #64748b; font-weight: 500; }
+.mh-report-parity .mh-year-bar select { min-width: 180px; }
+.mh-report-parity .mh-year-bar .mh-metrics { max-width: 670px; gap: 12px; }
+.mh-report-parity .mh-year-bar .mh-metrics > div { border: 0; background: transparent; box-shadow: none; border-left: 1px solid #e2e8f0; padding: 0 16px; border-radius: 0; min-height: 48px; }
+.mh-report-parity .mh-year-bar .mh-metrics strong { color: #0f172a; font-size: 18px; font-weight: 600; }
+.mh-report-parity .mh-year-bar .mh-metrics small { font-size: 12px; font-weight: 400; color: #64748b; }
+.mh-report-parity .mh-month-card { margin: 0 0 18px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+.mh-report-parity .mh-month-card header { font-size: 12px; color: #334155; }
+.mh-report-parity .mh-month-card header small { color: #64748b; font-size: 12px; }
+.monitor-payroll .mh-report-parity .mh-months button { display: flex; flex-direction: column; min-height: 61px; gap: 2px; border-color: #e2e8f0; }
+.mh-report-parity .mh-months button strong { font-size: 12px; font-weight: 500; }
+.mh-report-parity .mh-months button small { font-size: 10px; }
+.mh-report-parity .mh-months button.active { background: #1e2978; color: #fff; border-color: #1e2978; }
+.mh-report-parity .mh-month-count { background: #10b981; min-width: 17px; min-height: 17px; display: flex; align-items: center; justify-content: center; }
+.mh-register-period { font-size: 12px; color: #475569; margin: 0 0 12px; }
+.mh-report-parity > .mh-filters { margin: 0 0 16px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+.mh-report-parity .mh-filters .mh-search { flex: 1; max-width: 420px; }
+.mh-report-parity .mh-filters > select:last-child { margin-left: auto; }
+.mh-report-parity .mh-table th { text-transform: none; font-size: 12px; font-weight: 500; color: #64748b; background: #f8fafc; white-space: nowrap; padding: 12px; }
+.mh-report-parity .mh-table td { padding: 12px; color: #334155; border-color: #f1f5f9; font-size: 12px; }
+.mh-report-parity .mh-table tbody tr:hover { background: #f8fafc; }
+.mh-payslip-employee { display: flex; align-items: center; gap: 10px; }
+.mh-payslip-employee > span:last-child { display: grid; gap: 3px; }
+.mh-payslip-employee strong { font-size: 12px; font-weight: 500; color: #0f172a; }
+.mh-payslip-employee small { font-size: 10px; color: #64748b; }
+.mh-payslip-employee .mh-avatar { width: 32px; height: 32px; display: flex; justify-content: center; align-items: center; border-radius: 50%; background: #eef2ff; color: #4338ca; font-size: 11px; flex-shrink: 0; }
+.mh-report-parity .mh-pay-amount { font-weight: 600; color: #0f172a; white-space: nowrap; }
+.mh-report-parity .mh-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; padding: 3px 7px; font-weight: 500; border-radius: 6px; white-space: nowrap; }
+.mh-report-parity .mh-badge.blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.mh-report-parity .mh-badge.green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.mh-report-parity .mh-badge.yellow { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.mh-report-parity .mh-row-actions button { min-width: 30px; width: 30px; height: 30px; min-height: 30px; border-color: transparent; color: #475569; padding: 0; }
+.mh-report-parity .mh-row-actions button:hover { color: #1e2978; background: #eef2ff; }
+.mh-payslip-preview-dialog { width: min(900px,96vw); }
+.mh-payslip-preview-dialog .mh-dialog-body { padding: 0; }
+.mh-payslip-preview-dialog .mh-payslip-frame { min-height: 65vh; height: 65vh; background: #f1f5f9; }
+.mh-payslip-preview-dialog > footer > span { margin-right: auto; font-size: 11px; }
+.mh-benefit-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0 0 16px; color: #64748b; }
+.mh-benefit-summary strong { color: #0f172a; font-weight: 600; }
+.mh-benefit-summary .mh-benefit-total { margin-left: auto; background: #ecfdf5; color: #047857; padding: 5px 10px; border-radius: 6px; font-weight: 600; }
+.mh-report-parity .mh-report-filters { padding: 14px; }
+.mh-report-parity .mh-report-filters > header > strong { font-weight: 500; font-size: 12px; }
+.mh-report-parity .mh-benefit-fields label { color: #64748b; font-size: 12px; font-weight: 400; }
+.mh-report-parity .mh-benefit-fields input,.mh-report-parity .mh-benefit-fields select { min-height: 36px; font-size: 12px; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.mh-report-parity .mh-lock { background: #059669!important; border-color: #059669!important; }
+.mh-report-parity .mh-lock:disabled { opacity: .45; }
+.mh-active-rule { color: #475569; font-size: 12px; padding: 10px 0 0; margin: 10px 0 0; border-top: 1px solid #f1f5f9; }
+.mh-active-rule strong { font-weight: 500; }
+.mh-report-parity .mh-guide { background: #f8fafc; border-color: #e2e8f0; color: #475569; font-size: 12px; }
+.mh-report-parity .mh-guide summary { font-weight: 500; }
+.mh-report-parity .mh-report-rowbar { font-size: 12px; color: #64748b; }
+.mh-report-parity .mh-empty { padding: 36px 20px; }
+.mh-report-parity .mh-empty h3 { font-size: 14px; font-weight: 500; color: #334155; }
+.mh-report-parity .mh-empty p { font-size: 12px; color: #64748b; max-width: 550px; margin: 6px auto 0; }
+.mh-mapping-editor { width: min(510px,96vw); }
+.mh-mapping-editor .mh-dialog-body { display: grid; gap: 18px; }
+.mh-mapping-editor .mh-dialog-body > label { color: #334155; font-size: 12px; font-weight: 500; }
+.mh-mapping-editor select { width: 100%; min-height: 36px; }
+.mh-employee-picker { border: 1px solid #e2e8f0; border-radius: 8px; background: white; font-size: 12px; }
+.mh-employee-picker summary { padding: 10px 12px; cursor: pointer; font-weight: 400; color: #475569; }
+.mh-employee-picker > div { max-height: 220px; overflow: auto; padding: 8px; border-top: 1px solid #e2e8f0; }
+.mh-employee-picker > div > input { width: 100%; margin-bottom: 6px; }
+.mh-employee-picker > div > label { display: flex; flex-direction: row; align-items: center; gap: 9px; padding: 7px; border-radius: 6px; cursor: pointer; }
+.mh-employee-picker > div > label:hover { background: #f8fafc; }
+.mh-employee-picker > div > label span { display: grid; gap: 3px; }
+.mh-employee-picker small { color: #64748b; font-size: 10px; }
+.mh-mapping-auto { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+.mh-mapping-auto span { display: grid; gap: 4px; }
+.mh-mapping-auto strong { color: #334155; font-size: 12px; font-weight: 500; }
+.mh-mapping-auto small { font-size: 11px; line-height: 1.5; color: #64748b; }
+.mh-mapping-auto input[role=switch] { appearance: none; min-width: 32px; height: 18px; border-radius: 20px; border: 0; background: #cbd5e1; padding: 2px; cursor: pointer; transition: background .15s; }
+.mh-mapping-auto input[role=switch]::before { content: ''; display: block; height: 14px; width: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0002; transition: transform .15s; }
+.mh-mapping-auto input[role=switch]:checked { background: #1e2978; }
+.mh-mapping-auto input[role=switch]:checked::before { transform: translateX(14px); }
+.mh-mapping-weights { display: grid; gap: 8px; }
+.mh-mapping-weights label { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; }
+.mh-mapping-weights span { display: flex; gap: 5px; align-items: center; }
+.mh-mapping-weights input { max-width: 100px; }
+.mh-mapping-weights p,.mh-mapping-options { font-size: 11px; color: #64748b; }
+.mh-mapping-options summary { cursor: pointer; }
+.mh-mapping-options label { margin-top: 10px; }
+@media(max-width:1050px) { .mh-report-top-actions { margin: 0 0 16px; } .mh-report-parity .mh-year-bar .mh-metrics { max-width: none; } }
+@media(max-width:650px) { .mh-report-parity .mh-year-bar .mh-metrics { grid-template-columns: repeat(2,1fr); width: 100%; } .mh-report-parity .mh-year-bar .mh-metrics > div { padding: 8px; } .mh-report-parity .mh-month-card header { align-items: flex-start; gap: 8px; } .mh-report-parity .mh-filters .mh-search { width: 100%; max-width: none; } .mh-benefit-summary { gap: 10px; } .mh-benefit-summary .mh-benefit-total { margin-left: 0; } .mh-payslip-preview-dialog > footer { flex-wrap: wrap; } }

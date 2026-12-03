@@ -1,0 +1,31 @@
+/* Measured reference values. Keep the host's global table/theme !important
+   rules from overriding payroll's scoped typography; customized pages excluded. */
+html body #root .monitor-payroll:is(.mh-page-bank,.mh-page-days,.mh-page-increments,.mh-page-payslips,.mh-page-settings,.mh-page-mappings,.mh-page-bonus,.mh-page-gratuity) h1 {
+  font-size:18px;font-weight:600;line-height:28px;color:oklch(.208 .042 265.755);letter-spacing:0;
+}
+html body #root .monitor-payroll:is(.mh-page-days,.mh-page-mappings) h1 {font-size:16px;line-height:20px}
+html body #root .monitor-payroll:is(.mh-page-bank,.mh-page-days,.mh-page-increments,.mh-page-payslips,.mh-page-settings,.mh-page-mappings,.mh-page-bonus,.mh-page-gratuity) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea) {
+  color:oklch(.145 0 0)!important;background:#fff!important;border-color:oklch(.922 0 0)!important;
+}
+html body #root .mh-page-bank .mh-table thead th {font-size:10px!important;line-height:14.2857px;padding:10px 12px!important;letter-spacing:0;text-transform:none;height:35px}
+html body #root .mh-page-bank .mh-table tbody td {font-size:14px!important;line-height:20px;padding:8px 12px!important;height:45px;color:oklch(.145 0 0)}
+html body #root .mh-page-bank .mh-table tbody td:nth-child(3) {font-size:12px!important;line-height:16px;color:oklch(.556 0 0)}
+html body #root .mh-page-bank .mh-search input {line-height:20px;height:30px;padding:4px 0;border-radius:0}
+html body #root .mh-page-days .mh-table thead th {font-size:11px!important;line-height:15.7143px;padding:10px 12px!important;letter-spacing:0;text-transform:none}
+html body #root .mh-page-days .mh-table tbody td {font-size:14px!important;line-height:20px;padding:8px 12px!important}
+html body #root .mh-page-days .mh-table tbody td:nth-child(2) {font-size:12px!important;line-height:16px}
+html body #root .mh-page-increments .mh-table thead th {font-size:12px!important;line-height:16px;padding:12px!important;text-transform:none}
+html body #root .mh-page-increments .mh-table tbody td {font-size:12px!important;line-height:16px;padding:12px!important}
+html body #root .mh-page-payslips .mh-table thead th {font-size:14px!important;line-height:20px;padding:0 16px!important;height:48px;font-weight:500;color:oklch(.556 0 0);letter-spacing:0}
+html body #root .mh-page-payslips .mh-table tbody td {font-size:14px!important;line-height:20px;padding:16px!important}
+html body #root .mh-page-payslips .mh-report-top-actions button {font-size:14px;line-height:20px;height:32px;padding:0 12px;font-weight:500}
+html body #root .mh-page-payslips .mh-months button.active {background:#1e2978;color:#fff;border-color:#1e2978}
+html body #root .mh-page-payslips .mh-filters .mh-search {height:40px}
+html body #root .mh-page-payslips .mh-filters .mh-search input {font-size:14px;line-height:20px;padding:4px 0;height:38px}
+html body #root .monitor-payroll:is(.mh-page-bonus,.mh-page-gratuity) .mh-table thead th {font-size:12px!important;line-height:16px;padding:10px!important;font-weight:700;color:oklch(.446 .043 257.281);letter-spacing:0;text-transform:none}
+html body #root .monitor-payroll.mh-page-gratuity .mh-table thead th {padding:10px 8px!important}
+html body #root .monitor-payroll:is(.mh-page-bonus,.mh-page-gratuity) .mh-table tbody td {font-size:12px!important;line-height:16px;padding:10px!important}
+html body #root .monitor-payroll:is(.mh-page-bonus,.mh-page-gratuity) .mh-report-filters>header button {font-size:11px;line-height:16.5px;height:28px;min-height:28px;padding:0 10px}
+html body #root .mh-page-mappings .mh-mappings>header h2 {font-size:24px;line-height:32px;font-weight:700;color:oklch(.208 .042 265.755)}
+html body #root .mh-page-mappings .mh-mappings>header button {font-size:14px;line-height:20px;min-height:36px;padding:8px 12px;border-radius:10px}
+html body #root .mh-page-mappings .mh-mappings>header .mh-primary {background:oklch(.511 .262 276.966);border-color:oklch(.511 .262 276.966)}

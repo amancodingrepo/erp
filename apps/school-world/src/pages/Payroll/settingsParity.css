@@ -1,0 +1,328 @@
+/* Payroll Settings: measured against MonitorHR at desktop and narrow viewports. */
+@media(min-width:1024px){.monitor-payroll.mh-page-settings{margin-left:6px;padding-left:0;padding-right:0}}
+.monitor-payroll .sw-settings-parity{padding:20px;border:1px solid oklch(.929 .013 255.508);border-radius:12px;background:#fff;box-shadow:none;min-width:0}
+.monitor-payroll .sw-settings-parity>.mh-year-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:12px;border:1px solid oklch(.929 .013 255.508);border-radius:12px;background:#fff;box-shadow:0 1px 3px #0000001a,0 1px 2px #0000001a}
+.monitor-payroll .sw-settings-parity>.mh-year-bar strong{font-size:10px;line-height:15px;font-weight:600;color:oklch(.554 .046 257.417);letter-spacing:.025em}
+.monitor-payroll .sw-settings-parity>.mh-year-bar p{font-size:10px;line-height:15px;color:oklch(.554 .046 257.417);margin:2px 0 0}
+.monitor-payroll .sw-settings-parity>.mh-year-bar select{height:36px;width:180px;max-width:100%;font-size:12px;flex-shrink:0}
+.monitor-payroll .sw-settings-parity>.mh-settings-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;align-items:center;min-height:40px;margin:0 0 32px;padding:4px;border:1px solid oklch(.929 .013 255.508);border-radius:12px;background:#f1f5f980;box-shadow:none;overflow:visible}
+.monitor-payroll .sw-settings-parity>.mh-settings-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:36px;white-space:nowrap;padding:6px 8px;border:0;border-radius:10px;font-size:12px;font-weight:500;line-height:16px;color:#737373;background:transparent;box-shadow:none}
+.monitor-payroll .sw-settings-parity>.mh-settings-tabs button>svg{flex-shrink:0;width:16px;height:16px}
+.monitor-payroll .sw-settings-parity>.mh-settings-tabs button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.monitor-payroll .sw-settings-parity>.mh-settings-tabs button.active{background:#fff;color:#1e2978;box-shadow:0 1px 3px #0000001a,0 1px 2px #0000001a}
+.monitor-payroll .sw-settings-parity>.mh-settings-tabs button:focus-visible{outline:2px solid #1e2978;outline-offset:2px}
+.sw-lwf-short{display:none}
+.monitor-payroll .sw-settings-parity .mh-settings-content{padding:0;border:0;border-radius:10px;box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;background:#ffffff80;overflow:visible}
+.monitor-payroll .sw-settings-parity .mh-settings-content>header,.monitor-payroll .sw-settings-parity .sw-tax-calculation>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:0;border-bottom:1px solid oklch(.968 .007 247.896);background:oklab(.984 -.00113071 -.00277876 / .5)}
+.monitor-payroll .sw-settings-parity .mh-settings-content h2{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:20px;letter-spacing:-.025em;color:#171717;margin:0}
+.monitor-payroll .sw-settings-parity .mh-settings-content>header p,.monitor-payroll .sw-settings-parity .sw-tax-calculation>header p{font-size:10px;line-height:15px;color:#737373;margin:0;max-width:620px}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-income-tax>header p{font-size:11px;line-height:17.875px}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-lwf>header p{font-size:11px;line-height:17.875px}
+.sw-settings-header-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.monitor-payroll .sw-settings-parity .mh-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;min-height:0;padding:0 10px;border:0;border-radius:8px;background:#1e2978;color:#fafafa;font-size:12px;font-weight:500;line-height:16px;white-space:nowrap;box-shadow:0 1px 2px #0000000d}
+.monitor-payroll .sw-settings-parity .mh-primary:hover:not(:disabled){background:#1e2978e6}
+.monitor-payroll .sw-settings-parity :is(.mh-primary,.sw-settings-outline,.sw-tax-action button)>svg{width:16px;height:16px;flex-shrink:0}
+.monitor-payroll .sw-settings-parity button:disabled{opacity:.5;cursor:not-allowed}
+.monitor-payroll .sw-settings-parity .sw-settings-outline,.monitor-payroll .sw-settings-parity .sw-settings-report-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid #1e2978;border-radius:8px;background:#fff;color:#1e2978;font-size:12px;line-height:16px;white-space:nowrap;text-decoration:none;box-shadow:0 1px 2px #0000000d}
+.monitor-payroll .sw-settings-parity .sw-settings-report-link{height:28px;border-color:oklch(.929 .013 255.508);color:oklch(.446 .043 257.281);font-size:10px;padding:0 8px}
+.sw-payroll-settings-fields,.sw-settings-enablement{min-width:0;margin:0;padding:0;border:0}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-body{padding:12px;display:block}
+.monitor-payroll .sw-settings-parity :is(.sw-settings-panel-pf-esi,.sw-settings-panel-salary-rules)>.sw-settings-panel-body{padding:16px}
+.monitor-payroll .sw-settings-parity label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:500;line-height:16px;color:#171717;min-width:0}
+.monitor-payroll .sw-settings-parity :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-width:0;height:36px;padding:4px 12px;border:1px solid #e5e5e5;border-radius:8px;background:#fff;color:#171717;font-size:14px;font-weight:400;line-height:20px;box-shadow:0 1px 2px #0000000d;outline:none}
+.monitor-payroll .sw-settings-parity input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.sw-settings-parity input::-webkit-outer-spin-button,.sw-settings-parity input::-webkit-inner-spin-button{appearance:none;margin:0}
+.monitor-payroll .sw-settings-parity input:focus-visible,.monitor-payroll .sw-settings-parity select:focus-visible,.monitor-payroll .sw-settings-parity textarea:focus-visible{border-color:#a3a3a3;box-shadow:0 0 0 3px #a3a3a380}
+.monitor-payroll .sw-settings-parity textarea{height:auto;min-height:96px;resize:vertical;padding:8px 12px;font-size:12px}
+.monitor-payroll .sw-settings-parity input[type=checkbox]{width:16px;height:16px;accent-color:#1e2978;flex-shrink:0;padding:0}
+.sw-settings-field{min-width:0}
+.sw-settings-input{display:block;width:100%}
+.sw-settings-input-label{display:flex;gap:4px;align-items:center}
+.sw-settings-help{position:relative;display:inline-flex;align-items:center;text-transform:none;letter-spacing:0}
+.monitor-payroll .sw-settings-parity .sw-settings-help>button{display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:oklch(.704 .04 256.788);width:16px;height:16px;padding:0;box-shadow:none}
+.sw-settings-help>[role=tooltip]{position:absolute;z-index:20;bottom:22px;left:-80px;min-width:170px;width:220px;background:#171717;color:white;padding:8px 10px;border-radius:6px;font-size:11px;line-height:16px;font-weight:400;box-shadow:0 2px 6px #0003}
+.monitor-payroll .sw-settings-parity .sw-settings-toggle{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:24px;cursor:pointer}
+.monitor-payroll .sw-settings-parity .sw-settings-toggle>input{position:absolute;right:0;width:44px;height:24px;opacity:0;cursor:pointer;z-index:1;margin:0}
+.sw-settings-switch{display:inline-block;position:relative;flex-shrink:0;width:44px;height:24px;border:2px solid transparent;border-radius:999px;background:#e5e5e5}
+.sw-settings-switch:after{position:absolute;content:'';left:0;top:0;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;transition:transform .15s}
+.sw-settings-switch.on{background:#1e2978}
+.sw-settings-switch.on:after{transform:translateX(20px)}
+.sw-settings-toggle:has(input:focus-visible) .sw-settings-switch{outline:2px solid #a3a3a3;outline-offset:2px}
+.sw-settings-toggle:has(input:disabled){cursor:default}
+.sw-settings-toggle small{font-size:9px;color:oklch(.554 .046 257.417)}
+.sw-settings-enablement .sw-settings-toggle{flex-direction:row-reverse!important;justify-content:flex-start!important;white-space:nowrap;font-size:11px!important}
+.sw-settings-enablement .sw-settings-toggle>input{left:0;right:auto}
+.sw-settings-enablement{border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;padding:3px 10px}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-compact>header{padding:8px 12px;flex-wrap:wrap}
+.sw-settings-panel-compact .sw-settings-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-settings-panel-compact .sw-settings-heading h2>svg{color:oklch(.6 .118 184.704)}
+.sw-settings-panel-bonus .sw-settings-heading h2>svg,.sw-settings-panel-gratuity .sw-settings-heading h2>svg{color:oklch(.666 .179 58.318)}
+.sw-settings-school-badge{padding:2px 8px;background:#f5f5f5;color:#171717;border-radius:6px;font-size:10px;line-height:16px;font-weight:600}
+.sw-settings-year-label{color:oklch(.554 .046 257.417);font-size:10px;line-height:15px}
+.sw-settings-panel-compact .sw-settings-enablement{background:transparent;border:0;border-right:1px solid oklch(.929 .013 255.508);border-radius:0;padding:0 6px}
+.sw-settings-panel-compact .sw-settings-enablement .sw-settings-toggle{flex-direction:row!important;font-size:10px!important}
+.sw-settings-panel-compact .sw-settings-enablement .sw-settings-toggle>input{left:auto;right:0}
+.sw-settings-panel-compact .sw-settings-enablement .sw-settings-switch{transform:scale(.9)}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-compact>header .mh-primary{height:28px}
+.monitor-payroll .sw-settings-parity .mh-setting-box{padding:16px;border:1px solid oklch(.929 .013 255.508);border-radius:12px;background:oklab(.984 -.00113071 -.00277876 / .4);box-shadow:none;margin:0}
+.monitor-payroll .sw-settings-parity h3{font-size:12px;font-weight:700;line-height:16px;margin:0;color:oklch(.446 .043 257.281)}
+.monitor-payroll .sw-settings-parity p{font-weight:400}
+.monitor-payroll .sw-settings-parity .mh-setting-box h3{display:flex;align-items:center;gap:6px}
+.monitor-payroll .sw-settings-parity .mh-setting-box p{font-size:11px;line-height:16.5px;color:oklch(.554 .046 257.417);margin:4px 0 0}
+.monitor-payroll .sw-settings-parity .mh-contribution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.monitor-payroll .sw-settings-parity .mh-setting-box.blue{display:flex;flex-direction:column;gap:16px;background:oklab(.97 -.00371685 -.0134976 / .3);border-color:oklch(.932 .032 255.585)}
+.monitor-payroll .sw-settings-parity .mh-setting-box.green{display:flex;flex-direction:column;gap:16px;background:oklab(.979 -.0203862 .00504016 / .3);border-color:oklch(.95 .052 163.051)}
+.monitor-payroll .sw-settings-parity .mh-setting-box.blue h3{color:oklch(.424 .199 265.638);letter-spacing:.05em}
+.monitor-payroll .sw-settings-parity .mh-setting-box.green h3{color:oklch(.432 .095 166.913);letter-spacing:.05em}
+.sw-pf-calculation{padding:12px;border:1px solid oklch(.932 .032 255.585);border-radius:10px;background:#ffffffcc;display:flex;flex-direction:column;gap:12px}
+.sw-pf-input-grid,.sw-pf-employee-grid,.sw-esi-percentages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sw-pf-employee-grid{padding:12px;border:1px solid oklch(.95 .052 163.051);border-radius:10px;background:oklab(.979 -.0203862 .00504016 / .4)}
+.monitor-payroll .sw-settings-parity .sw-contribution-employer{padding:12px;border:1px solid oklch(.882 .059 254.128);border-radius:10px;background:oklab(.97 -.00371685 -.0134976 / .5);color:oklch(.424 .199 265.638);font-weight:700}
+.monitor-payroll .sw-settings-parity .sw-contribution-employee{font-weight:600;color:oklch(.432 .095 166.913)}
+.monitor-payroll .sw-settings-parity .sw-contribution-field small{font-size:10px;font-weight:400;line-height:15px;color:#737373}
+.monitor-payroll .sw-settings-parity .sw-contribution-cap{padding:12px;border:1px solid oklch(.962 .059 95.617);border-radius:10px;background:oklab(.987 -.00202336 .0219068 / .3)}
+.monitor-payroll .sw-settings-parity .sw-contribution-cap label{color:oklch(.414 .112 45.904);font-weight:600}
+.monitor-payroll .sw-settings-parity .sw-esi-percentages input{height:32px}
+.monitor-payroll .sw-settings-parity .sw-contribution-cap input{height:36px}
+html body #root .mh-page-settings .sw-settings-parity .sw-contribution-employee input{color:oklch(.432 .095 166.913)!important;border-color:oklch(.905 .093 164.15)!important;font-weight:700;opacity:.5}
+html body #root .mh-page-settings .sw-settings-parity .sw-contribution-employer input{color:oklch(.424 .199 265.638)!important;border-color:oklch(.882 .059 254.128)!important;font-weight:700;opacity:.5}
+.monitor-payroll .sw-settings-parity .sw-settings-four-column{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.sw-settings-four-column>.sw-settings-toggle{border:1px solid oklch(.968 .007 247.896);background:oklab(.984 -.00113071 -.00277876 / .7);border-radius:8px;padding:0 10px;min-height:36px!important;font-size:10px!important}
+.sw-settings-four-column>.sw-settings-toggle>input{right:10px!important}
+.sw-settings-four-column>.sw-settings-toggle .sw-settings-switch{transform:scale(.9)}
+.monitor-payroll .sw-settings-parity .sw-settings-money{display:flex;align-items:stretch;width:100%;height:36px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;overflow:hidden;background:#fff}
+.sw-settings-money>span{display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:11px;line-height:16px;font-weight:500;color:oklch(.554 .046 257.417);background:oklch(.984 .003 247.858);border-right:1px solid oklch(.929 .013 255.508)}
+html body #root .mh-page-settings .sw-settings-parity .sw-settings-money input{flex:1;min-width:0;width:100%;height:100%;border:0!important;border-radius:0;background:transparent!important;box-shadow:none;padding:0 8px}
+.sw-settings-money:focus-within{border-color:#1e2978;box-shadow:0 0 0 1px #1e29784d}
+.monitor-payroll .sw-settings-parity .sw-settings-segments{display:flex;height:36px;gap:0;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:oklch(.984 .003 247.858);padding:2px}
+.monitor-payroll .sw-settings-parity .sw-settings-segments button{flex:1;min-width:0;height:30px;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:oklch(.446 .043 257.281);font-size:12px;font-weight:500;line-height:16px;box-shadow:none}
+.monitor-payroll .sw-settings-parity .sw-settings-segments button[aria-pressed=true]{background:#fff;color:#1e2978;font-weight:600;box-shadow:0 1px 3px #0000001a}
+.monitor-payroll .sw-settings-parity .sw-settings-notice{margin:0 0 12px;padding:6px 10px;border:1px solid;border-radius:6px;font-size:12px;line-height:16px}
+.sw-settings-notice.teal{background:oklab(.984 -.0139989 -.000175925 / .5);border-color:oklch(.953 .051 180.801)!important;color:oklch(.386 .063 188.416)}
+.sw-settings-notice.amber{background:oklab(.987 -.00202336 .0219068 / .5);border-color:oklch(.962 .059 95.617)!important;color:oklch(.414 .112 45.904)}
+.sw-settings-notice.indigo{background:oklab(.962 .000726763 -.0179853 / .5);border-color:oklch(.93 .034 272.788)!important;color:oklch(.359 .144 278.697)}
+.monitor-payroll .sw-settings-parity .sw-settings-compact-box{padding:8px;border:1px solid oklch(.929 .013 255.508);border-radius:10px;background:#fff;margin:12px 0 0}
+.monitor-payroll .sw-settings-parity .sw-settings-compact-box>p,.monitor-payroll .sw-settings-parity .sw-payroll-scope p{font-size:10px;line-height:15px;color:oklch(.554 .046 257.417);margin:6px 0 0}
+.monitor-payroll .sw-settings-parity .sw-settings-rule-title{text-transform:uppercase;letter-spacing:.025em;font-size:12px;font-weight:700;line-height:16px;color:oklch(.554 .046 257.417);margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+.sw-settings-rule-title:after{content:'';height:1px;flex:1;background:oklch(.968 .007 247.896)}
+.sw-settings-section-title,.sw-scope-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.monitor-payroll .sw-settings-parity .sw-settings-section-title h3{margin:0}
+.monitor-payroll .sw-settings-parity .sw-settings-section-title>button{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;color:#171717;font-size:11px;line-height:16px;box-shadow:0 1px 2px #0000000d}
+.monitor-payroll .sw-settings-parity .sw-scope-heading h3{text-transform:uppercase;letter-spacing:.025em;color:oklch(.554 .046 257.417);font-size:12px}
+.sw-settings-scope-modes{display:flex;align-items:center;gap:0;padding:2px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:oklch(.984 .003 247.858);margin:0}
+.monitor-payroll .sw-settings-parity .sw-settings-scope-modes button{display:flex;align-items:center;gap:4px;border:0;border-radius:4px;padding:4px 8px;min-height:24px;background:transparent;color:oklch(.446 .043 257.281);font-size:12px;font-weight:500;line-height:16px;box-shadow:none;white-space:nowrap}
+.monitor-payroll .sw-settings-parity .sw-settings-scope-modes button[aria-pressed=true]{background:#fff;color:#1e2978;box-shadow:0 1px 3px #0000001a}
+.sw-settings-scope-options{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}
+.monitor-payroll .sw-settings-parity .sw-settings-scope-options label{flex-direction:row;align-items:center;font-size:12px;font-weight:400}
+.monitor-payroll .sw-settings-parity .sw-ctc-options{margin-top:8px;align-items:stretch}
+.sw-ctc-options>.sw-settings-toggle{font-size:10px!important}
+.sw-gratuity-percent{max-width:50%;margin:8px 0}
+.sw-scope-gratuity .sw-scope-heading h3{text-transform:none!important;font-size:11px!important;font-weight:500!important;letter-spacing:0!important}
+.monitor-payroll .sw-settings-parity .sw-gratuity-provision>.sw-settings-section-title .sw-settings-toggle{font-size:10px;gap:6px}
+.sw-lwf-months{margin-top:12px}
+.sw-lwf-months>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.monitor-payroll .sw-settings-parity .sw-lwf-months h3{font-size:11px;font-weight:600;color:oklch(.372 .044 257.287)}
+.sw-lwf-months p{font-size:10px;color:oklch(.554 .046 257.417);margin:0}
+.sw-contribution-months{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.monitor-payroll .sw-settings-parity .sw-contribution-months button{min-width:44px;height:28px;padding:0 8px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;color:oklch(.446 .043 257.281);font-size:11px;font-weight:500;line-height:16px;box-shadow:none}
+.monitor-payroll .sw-settings-parity .sw-contribution-months button[aria-pressed=true]{background:#1e2978;border-color:#1e2978;color:#fff}
+.sw-settings-box-heading{padding:8px 12px;border-bottom:1px solid oklch(.968 .007 247.896);background:oklab(.984 -.00113071 -.00277876 / .8)}
+.monitor-payroll .sw-settings-parity .sw-settings-box-heading h3{font-size:11px;font-weight:700;line-height:16px;letter-spacing:.025em;text-transform:uppercase;color:oklch(.446 .043 257.281)}
+.sw-settings-box-heading p{font-size:10px;line-height:15px;color:oklch(.554 .046 257.417);margin:0}
+.sw-tax-slabs,.sw-pt-additional{border:1px solid oklch(.929 .013 255.508);border-radius:10px;overflow:hidden;background:#fff}
+.sw-tax-table{overflow:auto}
+.sw-tax-table table{width:100%;border-collapse:collapse;table-layout:fixed}
+html body #root .mh-page-settings .sw-tax-table th{height:32px;padding:4px 12px!important;text-align:left;background:oklch(.984 .003 247.858);color:#737373;font-size:10px!important;font-weight:700;line-height:14px;text-transform:uppercase;border-bottom:1px solid oklch(.929 .013 255.508);letter-spacing:0}
+html body #root .mh-page-settings .sw-tax-table td{padding:2px 8px!important;border-bottom:1px solid oklch(.929 .013 255.508);font-size:12px;line-height:16px}
+.sw-tax-table tr:last-child td{border-bottom:0!important}
+.sw-tax-table th:last-child{width:5.2%;text-align:right!important}
+.monitor-payroll .sw-settings-parity .sw-tax-table input{height:32px;border-color:oklch(.929 .013 255.508);background:transparent;font-size:12px;line-height:16px}
+.monitor-payroll .sw-settings-parity .sw-tax-table input.sw-tax-rate-input{font-weight:600;color:#1e2978;text-align:right}
+html body #root .mh-page-settings .sw-settings-parity .sw-tax-table td:nth-last-child(2) input{color:#1e2978!important}
+.sw-tax-action{text-align:right}
+.monitor-payroll .sw-settings-parity .sw-tax-action button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#f87171;box-shadow:none}
+.monitor-payroll .sw-settings-parity .sw-tax-action button:hover{color:#dc2626;background:#fef2f2}
+.sw-pt-additional{margin-top:16px}
+.sw-pt-enabled{padding:12px}
+.sw-pt-enabled p{font-size:11px;color:oklch(.704 .04 256.788)}
+.sw-settings-tax-tip{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:10px 12px;background:#fffbeb;border:1px solid oklch(.962 .059 95.617);border-radius:8px;color:oklch(.414 .112 45.904);font-size:11px;line-height:16px}
+.sw-settings-panel-income-tax>.sw-settings-panel-body{padding:0!important}
+.sw-settings-panel-income-tax .sw-settings-tax-tip{margin:12px}
+.sw-settings-panel-income-tax .sw-tax-slabs{border:0;border-radius:0}
+.sw-settings-panel-income-tax .sw-tax-table th:first-child{width:40px}
+.sw-settings-panel-income-tax .sw-tax-table th:nth-last-child(2){width:10.2%;text-align:right!important}
+.sw-settings-panel-income-tax .sw-tax-table .sw-settings-money{height:28px;background:transparent}
+.sw-tax-rate{width:88px!important;margin-left:auto}
+.sw-tax-rate>span{order:1;border-right:0;border-left:1px solid oklch(.929 .013 255.508)}
+.sw-tax-calculation{margin-top:16px;border-radius:10px;background:#ffffff80}
+.sw-standard-deduction{border:1px solid oklch(.929 .013 255.508);border-radius:12px;padding:16px;margin:12px}
+.monitor-payroll .sw-settings-parity .sw-standard-deduction-heading h3{font-size:11px!important;font-weight:600!important;line-height:16.5px!important;color:#171717!important}
+.monitor-payroll .sw-settings-parity .sw-standard-amount .sw-settings-input-label{font-weight:600}
+.sw-standard-deduction p{font-size:11px;color:oklch(.554 .046 257.417);margin:4px 0 16px}
+.sw-standard-amount{padding:12px;border:1px solid oklch(.929 .013 255.508);border-radius:10px;background:oklab(.984 -.00113071 -.00277876 / .4);max-width:384px}
+.sw-settings-panel-income-tax .mh-policy-meta{margin:12px!important}
+.monitor-payroll .sw-settings-parity .mh-policy-meta{margin:16px 0 0;color:oklch(.554 .046 257.417);font-size:11px;line-height:16px}
+.mh-policy-meta summary{cursor:pointer;width:max-content;max-width:100%}
+.mh-policy-meta[open]>div{margin-top:12px}
+.sw-policy-administration{border-top:1px solid oklch(.968 .007 247.896);padding-top:12px}
+.mh-policy-effective{display:grid;grid-template-columns:2fr 1fr .6fr;gap:12px}
+.sw-settings-new-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px}
+.sw-settings-parity .mh-two-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sw-payroll-guide-editor{margin-top:16px!important}
+.monitor-payroll .sw-settings-parity .sw-payroll-guide-editor h3{text-transform:uppercase;font-size:12px;font-weight:700;color:oklch(.372 .044 257.287);letter-spacing:.025em}
+.monitor-payroll .sw-settings-parity .sw-payroll-guide-editor p{font-size:10px;line-height:15px}
+.monitor-payroll .sw-settings-parity .sw-payroll-guide-editor>.sw-settings-toggle{margin-top:16px;padding:8px 12px;background:#fff;border:1px solid oklch(.929 .013 255.508);border-radius:10px;font-weight:600}
+.sw-payroll-guide-editor>.sw-settings-toggle>input{right:12px!important}
+.monitor-payroll .sw-settings-parity .sw-payroll-guide-editor textarea{margin-top:12px}
+.sw-schedule-scroll{overflow-x:auto;margin-top:8px}
+.sw-schedule-column-headings,.sw-schedule-row{display:grid;grid-template-columns:28px 120px minmax(148px,1.25fr) minmax(220px,1.2fr) 32px;gap:12px;align-items:end;min-width:650px}
+.sw-gratuity-schedules .sw-schedule-column-headings,.sw-gratuity-schedules .sw-schedule-row{grid-template-columns:28px minmax(120px,1fr) minmax(148px,1.25fr) 32px;min-width:400px}
+.sw-schedule-column-headings{padding:0 10px;margin-bottom:6px;font-size:11px;font-weight:500;color:oklch(.446 .043 257.281)}
+.sw-schedule-column-headings>span{line-height:20px}
+.sw-schedule-column-headings small{display:flex;justify-content:space-between;font-size:10px;line-height:10px;color:oklch(.704 .04 256.788);margin-top:2px;padding-right:18px}
+.sw-schedule-scroll article{border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:oklab(.984 -.00113071 -.00277876 / .4);padding:8px 10px;margin-top:6px;min-width:650px}
+.sw-gratuity-schedules article{min-width:400px}
+.sw-schedule-row{align-items:center}
+.sw-schedule-index{font-size:11px;font-weight:600;color:oklch(.554 .046 257.417)}
+.monitor-payroll .sw-settings-parity .sw-schedule-row>input{height:36px;font-size:12px}
+.sw-schedule-pay-on{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:6px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;padding:2px 4px}
+.monitor-payroll .sw-settings-parity .sw-schedule-pay-on :is(input,select){height:30px;border:0;box-shadow:none;padding:0 6px;font-size:12px}
+.sw-schedule-eligibility{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:36px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;padding:4px 8px;font-size:11px;color:oklch(.554 .046 257.417)}
+.monitor-payroll .sw-settings-parity .sw-schedule-eligibility input{width:46px;height:26px;padding:0 4px;font-size:12px}
+.monitor-payroll .sw-settings-parity .sw-schedule-row>button{height:28px;width:28px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:#f87171;box-shadow:none}
+.sw-schedule-scroll article>p{font-size:10px;line-height:15px;color:oklch(.554 .046 257.417);margin:6px 0 0;padding-left:40px}
+.sw-schedules-empty{padding:12px;border:1px dashed oklch(.929 .013 255.508);border-radius:8px;text-align:center;color:oklch(.704 .04 256.788)!important;margin-top:8px!important;font-size:11px!important}
+.sw-schedule-unsaved{color:#92400e!important}
+@media(max-width:1279px){.monitor-payroll .sw-settings-parity>.mh-settings-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.sw-lwf-long{display:none}.sw-lwf-short{display:inline}}
+@media(max-width:1023px){.monitor-payroll .sw-settings-parity .mh-contribution-grid{grid-template-columns:1fr}.monitor-payroll .sw-settings-parity .sw-settings-four-column{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-settings-header-actions{flex-wrap:wrap}.sw-settings-parity .mh-settings-content>header{flex-wrap:wrap}.sw-gratuity-percent{max-width:100%}}
+@media(max-width:639px){.monitor-payroll .sw-settings-parity{padding:16px}.monitor-payroll .sw-settings-parity>.mh-year-bar{align-items:flex-start;flex-wrap:wrap}.monitor-payroll .sw-settings-parity>.mh-settings-tabs button{font-size:11px;padding:6px}.monitor-payroll .sw-settings-parity .sw-settings-panel-body{padding:12px}.sw-pf-input-grid,.sw-pf-employee-grid,.sw-settings-parity .mh-two-column,.mh-policy-effective{grid-template-columns:1fr}.sw-settings-parity .mh-settings-content>header{align-items:flex-start}.sw-settings-parity .sw-settings-heading{min-width:0}.sw-settings-parity .sw-settings-header-actions{max-width:100%}.sw-settings-scope-modes{max-width:100%;flex-wrap:wrap}.sw-settings-parity .sw-tax-table table{min-width:560px}.sw-lwf-months>div:first-child{align-items:flex-start;flex-direction:column;gap:4px}.sw-settings-help>[role=tooltip]{left:-100px}.sw-settings-parity .sw-settings-header-actions .sw-settings-field{width:140px}}
+.monitor-payroll .sw-settings-parity .sw-wage-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.monitor-payroll .sw-settings-parity .sw-wage-summary h3{font-size:12px!important;line-height:16px!important;font-weight:700;letter-spacing:.025em;text-transform:uppercase;color:oklch(.372 .044 257.287)!important}
+.monitor-payroll .sw-settings-parity .sw-wage-summary h3 svg{color:oklch(.554 .046 257.417)}
+.monitor-payroll .sw-settings-parity .sw-wage-summary p{font-size:11px!important;line-height:16.5px!important;color:oklch(.554 .046 257.417)!important;margin:4px 0 0!important}
+.monitor-payroll .sw-settings-parity .sw-wage-school{display:inline-flex;margin-top:12px;padding:4px 8px;border:1px solid oklch(.929 .013 255.508);border-radius:6px;background:#fff;font-size:12px}
+.monitor-payroll .sw-settings-parity .sw-wage-standard{max-width:160px;margin-top:12px}
+.monitor-payroll .sw-settings-parity .sw-wage-resolved{font-size:10px!important;line-height:15px!important;margin-top:8px!important}
+.monitor-payroll .sw-settings-parity .sw-government-wages{padding:0;border-color:oklch(.93 .034 272.788);background:oklab(.962 .000726763 -.0179853 / .3);overflow:hidden}
+.monitor-payroll .sw-settings-parity .sw-government-wages>.sw-wage-enable{padding:16px;margin:0;align-items:flex-start}
+.monitor-payroll .sw-settings-parity .sw-government-wages>.sw-wage-enable h3{font-size:14px;color:oklch(.359 .144 278.697)}
+.monitor-payroll .sw-settings-parity .sw-government-wages>.sw-wage-enable p{margin-bottom:0;font-size:11px;color:oklch(.511 .262 276.966)}
+.monitor-payroll .sw-settings-parity .sw-government-wages>p{padding:0 16px 16px;margin:0;font-size:11px;line-height:18px;color:oklch(.446 .043 257.281)}
+.monitor-payroll .sw-settings-parity .sw-wage-configuration{padding:16px;border-top:1px solid oklch(.93 .034 272.788);background:#ffffffb3}
+.monitor-payroll .sw-settings-parity .sw-wage-zone-card,.monitor-payroll .sw-settings-parity .sw-wage-mode-card{padding:12px;border:1px solid oklch(.929 .013 255.508);border-radius:10px;background:#fff}
+.monitor-payroll .sw-settings-parity .sw-wage-mode-card{border-color:oklch(.93 .034 272.788);background:oklab(.962 .000726763 -.0179853 / .2)}
+.monitor-payroll .sw-settings-parity .sw-wage-zone-card label>span{display:flex;align-items:center;gap:6px}
+.monitor-payroll .sw-settings-parity .sw-wage-configuration label{gap:8px;font-size:12px;font-weight:600}
+.monitor-payroll .sw-settings-parity .sw-wage-configuration p{font-size:10px;line-height:15px;color:oklch(.554 .046 257.417);margin:8px 0 0}
+.monitor-payroll .sw-settings-parity .sw-wage-help{display:flex;gap:8px;margin:16px 0 0;padding:10px 12px;border:1px dashed oklch(.87 .065 274.039);border-radius:10px;background:oklab(.962 .000726763 -.0179853 / .4);color:oklch(.457 .24 277.023)}
+.monitor-payroll .sw-settings-parity .sw-wage-help>svg{flex-shrink:0;margin-top:2px}
+.monitor-payroll .sw-settings-parity .sw-wage-help p{margin:0;color:oklch(.457 .24 277.023);font-size:11px;line-height:17px}
+.monitor-payroll .sw-settings-parity .sw-wage-help button{display:flex;gap:6px;align-items:center;font-size:10px;margin-top:8px;padding:4px 8px;background:#fff;border:1px solid oklch(.87 .065 274.039);border-radius:6px;color:oklch(.457 .24 277.023)}
+@media(max-width:1023px){.monitor-payroll .sw-settings-parity .sw-wage-summary{grid-template-columns:1fr}}
+.sw-settings-state{position:relative;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11px;line-height:16px;font-weight:600;color:oklch(.372 .044 257.287)}
+.monitor-payroll .sw-settings-parity .sw-settings-state>[role=combobox]{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:36px;padding:4px 12px;border:1px solid #e5e5e5;border-radius:8px;background:#fff;color:#171717;font-size:12px;line-height:16px;font-weight:400;box-shadow:0 1px 2px #0000000d}
+.sw-settings-state>[role=combobox]>svg{color:oklch(.704 .04 256.788);flex-shrink:0}
+.sw-settings-state-menu{position:absolute;z-index:30;top:100%;left:0;min-width:220px;margin-top:4px;padding:4px;border:1px solid #e5e5e5;border-radius:8px;background:#fff;box-shadow:0 4px 12px #0002}
+.sw-settings-state-menu>div:first-child{display:flex;align-items:center;gap:6px;border-bottom:1px solid #e5e5e5;padding:4px;color:oklch(.704 .04 256.788)}
+.monitor-payroll .sw-settings-parity .sw-settings-state-menu input{height:30px;border:0;box-shadow:none;font-size:12px;padding:4px}
+.sw-settings-state-menu [role=listbox]{max-height:220px;overflow:auto}
+.monitor-payroll .sw-settings-parity .sw-settings-state-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 8px;border:0;border-radius:4px;background:#fff;color:#171717;font-size:12px;font-weight:400;box-shadow:none;text-align:left}
+.monitor-payroll .sw-settings-parity .sw-settings-state-menu button:hover{background:#f5f5f5}
+.sw-settings-state-menu p{font-size:11px;font-weight:400;color:oklch(.554 .046 257.417);padding:6px}
+.sw-settings-header-actions>.sw-settings-state{width:180px}
+.sw-settings-header-actions>.sw-settings-state>[role=combobox]{height:32px!important}
+
+.monitor-payroll .sw-settings-parity .mh-settings-content>header{border-radius:10px 10px 0 0}
+.sw-standard-deduction-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.sw-standard-deduction-heading p{margin-bottom:0}
+.sw-standard-deduction-heading>.sw-settings-toggle>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+html body #root .mh-page-settings .sw-settings-parity .sw-standard-amount:has(input:disabled){opacity:.5}
+/* The host's generic form rule has attribute selectors; keep the year picker fixed. */
+html body #root .mh-page-settings .sw-settings-parity>.mh-year-bar>div{flex:1;min-width:0}
+html body #root .mh-page-settings .sw-settings-parity>.mh-year-bar select{width:180px;flex:0 0 180px;max-width:100%;font-size:12px}
+.monitor-payroll .sw-settings-parity .mh-settings-content:not(.sw-settings-panel-compact)>header .mh-primary>svg{margin-right:6px}
+@media(max-width:639px){html body #root .mh-page-settings .sw-settings-parity>.mh-year-bar>div{flex-basis:100%}}
+/* Observed optional professional-tax and target-rule panels. */
+.sw-pt-rules-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw-pt-rules-enablement{display:flex;align-items:center;gap:8px;height:32px;padding:3px 10px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;font-size:10px;font-weight:600;color:oklch(.446 .043 257.281)}
+.sw-pt-rules-enablement .sw-settings-toggle>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.sw-pt-rule-body{padding:12px;display:flex;flex-direction:column;gap:12px}
+.sw-pt-policy-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px}
+.sw-pt-policy-grid small{font-size:10px;line-height:15px;font-weight:400;color:oklch(.554 .046 257.417)}
+.sw-pt-month-mode{display:flex;gap:12px;min-height:36px;align-items:center;flex-wrap:wrap}
+.monitor-payroll .sw-settings-parity .sw-pt-month-mode label{flex-direction:row;align-items:center;font-size:11px;font-weight:400}
+.monitor-payroll .sw-settings-parity .sw-pt-month-mode input{width:14px;height:14px;padding:0;accent-color:#1e2978}
+.sw-pt-rule-body>p,.sw-pt-rule-off{font-size:11px;color:oklch(.704 .04 256.788);margin:0;padding:12px}
+.sw-pt-summary{padding:12px;border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:oklch(.984 .003 247.858)}
+.sw-pt-summary p{font-size:11px;color:oklch(.446 .043 257.281);margin:4px 0 0}
+.sw-pt-preview .sw-settings-four-column{margin:12px 0}
+.sw-pt-preview-result{font-weight:600!important;color:#1e2978!important}
+.sw-scope-rule-editor>p{margin:8px 0!important}
+.sw-scope-rule-row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(130px,1fr) 28px;gap:10px;align-items:end;padding:8px;margin-top:8px;background:oklch(.984 .003 247.858);border:1px solid oklch(.929 .013 255.508);border-radius:8px}
+.sw-scope-rule-row.sw-scope-ctc-row{grid-template-columns:minmax(140px,1.6fr) repeat(4,minmax(100px,1fr)) 28px;align-items:center}
+.monitor-payroll .sw-settings-parity .sw-scope-rule-row>.sw-settings-toggle{flex-direction:column;align-items:flex-start;font-size:10px;gap:6px}
+.monitor-payroll .sw-settings-parity .sw-scope-rule-row>.sw-settings-toggle>input{top:22px;left:0;right:auto}
+.monitor-payroll .sw-settings-parity .sw-scope-rule-remove{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:#f87171;box-shadow:none}
+.monitor-payroll .sw-settings-parity .sw-scope-rule-add{display:inline-flex;align-items:center;gap:6px;height:28px;border:1px dashed oklch(.929 .013 255.508);border-radius:6px;background:#fff;color:#1e2978;padding:4px 8px;font-size:11px;margin-top:8px;box-shadow:none}
+@media(max-width:1023px){.sw-pt-policy-grid{grid-template-columns:1fr 1fr}.sw-scope-rule-row.sw-scope-ctc-row{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-scope-rule-row>.sw-scope-rule-remove{justify-self:end}}
+@media(max-width:639px){.sw-pt-policy-grid{grid-template-columns:1fr}.sw-scope-rule-row{grid-template-columns:minmax(100px,1fr) minmax(80px,1fr) 28px}.sw-pt-rule-body{padding:8px}}
+/* Professional-tax disclosures measured against the open reference rule panel. */
+.monitor-payroll .sw-settings-parity .sw-pt-accordion-body{display:flex;flex-direction:column;gap:8px;padding:12px}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion{border:1px solid oklch(.929 .013 255.508);border-radius:8px;background:#fff;overflow:hidden}
+.sw-pt-accordion-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;background:oklab(.984 -.00113071 -.00277876 / .5)}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion-trigger{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:8px 12px;border:0;border-radius:0;background:transparent;color:oklch(.446 .043 257.281);font-weight:400;text-align:left;box-shadow:none}
+.sw-pt-accordion-trigger>svg{flex-shrink:0;transition:transform .15s;transform:rotate(-90deg)}
+.sw-pt-accordion-trigger[aria-expanded=true]>svg{transform:rotate(0)}
+.sw-pt-accordion-trigger>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sw-pt-accordion-title{text-transform:uppercase;letter-spacing:.025em;font-size:11px;font-weight:700;line-height:16px}
+.sw-pt-accordion-summary{font-size:10px;line-height:15px;color:oklch(.554 .046 257.417)}
+.sw-pt-accordion-content{padding:12px;border-top:1px solid oklch(.968 .007 247.896)}
+.sw-pt-accordion-content[hidden]{display:none!important}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion-trigger:focus-visible{outline:2px solid #1e2978;outline-offset:-2px}
+.monitor-payroll .sw-settings-parity .sw-pt-add-rule{display:inline-flex;align-items:center;gap:4px;height:28px;margin:4px 12px 4px 0;padding:4px 8px;border:1px solid oklch(.929 .013 255.508);border-radius:6px;background:#fff;color:oklch(.446 .043 257.281);font-size:11px;line-height:16px;white-space:nowrap;box-shadow:0 1px 2px #0000000d}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion .sw-pt-policy-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion :is(label,.sw-settings-field){font-size:10px;line-height:15px}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion :is(input:not([type=checkbox]):not([type=radio]),select,.sw-settings-money){height:32px}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion .sw-pt-month-mode{min-height:32px;gap:10px}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion .sw-pt-month-mode label{font-size:10px}
+.monitor-payroll .sw-settings-parity .sw-pt-accordion-content>p,.monitor-payroll .sw-settings-parity .sw-pt-preview-content>p{margin:0;font-size:11px;line-height:16px;color:oklch(.446 .043 257.281)}
+.sw-pt-preview-content .sw-settings-four-column{margin:12px 0}
+@media(max-width:639px){.monitor-payroll .sw-settings-parity .sw-pt-accordion .sw-pt-policy-grid{grid-template-columns:1fr}.monitor-payroll .sw-settings-parity .sw-pt-accordion-trigger{padding:8px}.monitor-payroll .sw-settings-parity .sw-pt-add-rule{margin-right:8px}.sw-pt-accordion-content{padding:8px}}
+
+/* PF/ESI field line boxes and derived-input colours measured in the reference. */
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field{display:block;min-width:0;font-size:16px;line-height:24px;font-weight:400}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field>label{display:inline;font-size:11px;line-height:16.5px;font-weight:500;color:#171717}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field>input{display:flex;margin:0 0 4px}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field>p{margin:0;font-size:10px;line-height:15px;font-weight:400;color:#737373}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi :is(.sw-pf-calculation,.sw-pf-employee-grid,.sw-contribution-employer,.sw-contribution-cap){border-radius:8px}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .mh-setting-box.green{gap:12px}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-esi-percentages .sw-contribution-field>input{height:32px;min-height:32px;margin-bottom:0}
+html body #root .monitor-payroll.mh-page-settings .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field.sw-contribution-employee>input{color:oklch(.432 .095 166.913)!important;border-color:oklch(.905 .093 164.15)!important;font-weight:700}
+html body #root .monitor-payroll.mh-page-settings .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field.sw-contribution-employer>input{color:oklch(.424 .199 265.638)!important;border-color:oklch(.882 .059 254.128)!important;font-weight:700}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-field:is(.sw-contribution-employee,.sw-contribution-employer)>label{color:inherit}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi .sw-contribution-cap .sw-contribution-field>label{color:oklch(.414 .112 45.904);font-weight:600}
+@media(max-width:639px){
+ .monitor-payroll .sw-settings-parity>.mh-settings-tabs button{line-height:16.5px}
+ .monitor-payroll .sw-settings-parity>.mh-settings-tabs button>svg{display:none}
+ .monitor-payroll .sw-settings-parity .sw-esi-percentages{grid-template-columns:1fr}
+ .monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi>header{flex-wrap:nowrap;gap:0}
+ .monitor-payroll .sw-settings-parity .sw-settings-panel-pf-esi>header>.sw-settings-heading{flex:1;min-width:0}
+ .monitor-payroll .sw-settings-parity .sw-settings-panel-gratuity .sw-settings-four-column>.sw-settings-toggle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-block:6px}
+ .monitor-payroll .sw-settings-parity .sw-settings-panel-gratuity .sw-settings-four-column>.sw-settings-toggle>small{grid-column:1/-1}
+}
+
+/* Measured category/department scope actions and compact benefit rule rows. */
+.monitor-payroll .sw-settings-parity .sw-scope-ctc .sw-scope-rule-add{height:32px;padding:0 10px;gap:4px;border:1px solid #1e2978;border-radius:8px;font-size:14px;line-height:20px;font-weight:500}
+.monitor-payroll .sw-settings-parity .sw-scope-rule-add>svg{width:16px;height:16px;flex-shrink:0}
+.sw-settings-parity .sw-scope-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sw-settings-parity .sw-scope-benefit-editor .sw-scope-rule-toolbar{display:flex;justify-content:flex-end}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor .sw-scope-rule-add{height:24px;margin:0 2px 0 0;padding:0 10px;gap:8px;border:1px solid #e5e5e5;border-radius:6px;background:#fff;color:#171717;font-size:10px;line-height:15px;font-weight:500}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor .sw-scope-rule-row{grid-template-columns:minmax(0,1fr) 72px 28px;gap:6px;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor .sw-scope-rule-row>label{min-width:0;gap:0}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor .sw-scope-rule-row :is(input,select){height:36px;min-height:36px}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor .sw-scope-rule-remove{width:28px;height:28px}
+.monitor-payroll .sw-settings-parity .sw-scope-benefit-editor>p.sw-scope-rule-empty{margin:0!important;padding:8px;border:1px dashed #e5e5e5;border-radius:6px;text-align:center;font-size:12px;line-height:16px;color:#737373}
+.monitor-payroll .sw-settings-parity .sw-settings-panel-ctc>header .mh-primary{gap:4px}
+.monitor-payroll .sw-settings-parity :is(.sw-settings-panel-bonus,.sw-settings-panel-gratuity)>header .mh-primary{gap:8px}
+.monitor-payroll .sw-settings-parity :is(.sw-settings-panel-bonus,.sw-settings-panel-gratuity)>header .mh-primary>svg{margin-right:4px}

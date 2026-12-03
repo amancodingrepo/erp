@@ -22,6 +22,8 @@ import StoreInventoryPage from "../pages/ManageStore/StoreInventoryPage.jsx";
 import StoreVendorPage from "../pages/StoreVendor/StoreVendorPage.jsx";
 import GenericModulePage from "../pages/Shared/GenericModulePage.jsx";
 import CampusDeskPage from "../pages/CampusDesk/CampusDeskPage.jsx";
+import PayrollModule from "../pages/Payroll/PayrollModule.jsx";
+import PayrollSidebar from "../pages/Payroll/PayrollSidebar.jsx";
 import { ArrowLeft } from "lucide-react";
 
 
@@ -44,7 +46,8 @@ const moduleDescriptions = {
   "Questionnaires": "Build questionnaires and quizzes, assign classes, import PDF questionnaires, and review submissions.",
   "Manage Store": "Review stock quantities and update demo inventory.",
   "Store Vendor": "Maintain a local demo list of store vendors.",
-  "Campus desk": "Every campus screen in one place, all running in School World."
+  "Campus desk": "Every campus screen in one place, all running in School World.",
+  "Employee Payroll": "Employee salary, payroll runs, and salary masters."
 };
 
 
@@ -153,17 +156,21 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
     case "Campus desk":
       content = <CampusDeskPage />;
       break;
+    case "Employee Payroll":
+      content = <><PayrollSidebar /><PayrollModule /></>;
+      break;
     default:
       content = <GenericModulePage moduleName={moduleName} t={t} notify={notify} />;
   }
 
 
   const isMyBranchFlow = moduleName === "My Branch" || backLabel === "Back to My Branch";
-  return <div className={`legacy-app sidebar-module-app${isMyBranchFlow ? " my-branch-page" : ""}${moduleName === "Dashboard" ? " dashboard-module-app" : ""}${moduleName === "Notice Board" ? " notice-board-module-app" : ""}${moduleName === "Contacts" ? " contacts-module-app" : ""}${moduleName === "Messages" ? " messages-module-app" : ""}`}>
+  const payrollModule = moduleName === "Employee Payroll";
+  return <div className={`legacy-app sidebar-module-app${isMyBranchFlow ? " my-branch-page" : ""}${payrollModule ? " payroll-module-app" : ""}${moduleName === "Dashboard" ? " dashboard-module-app" : ""}${moduleName === "Notice Board" ? " notice-board-module-app" : ""}${moduleName === "Contacts" ? " contacts-module-app" : ""}${moduleName === "Messages" ? " messages-module-app" : ""}`}>
     <LegacyHeader />
     <LegacySidebar onBack={onBack} onNotify={notify} onModuleSelect={onSelectModule} onOpenAdmission={onOpenAdmission} activeModule={isMyBranchFlow ? "My Branch" : moduleName} backLabel={backLabel} />
     <main className="legacy-main module-main">
-      {!isMyBranchSubpage && <div className={"module-page-heading" + (backLabel === "Back to Notice Board" || backLabel === "Back to Manage Students" ? " no-back" : "")}><div>{backLabel !== "Back to Notice Board" && backLabel !== "Back to Manage Students" && <button type="button" className="edit-back-button" onClick={onBack}><ArrowLeft size={15}/> {t(backLabel)}</button>}<h1>{t(moduleName)}</h1><p>{t(moduleDescriptions[moduleName] || "School World module")}</p></div></div>}
+      {!isMyBranchSubpage && !payrollModule && <div className={"module-page-heading" + (backLabel === "Back to Notice Board" || backLabel === "Back to Manage Students" ? " no-back" : "")}><div>{backLabel !== "Back to Notice Board" && backLabel !== "Back to Manage Students" && <button type="button" className="edit-back-button" onClick={onBack}><ArrowLeft size={15}/> {t(backLabel)}</button>}<h1>{t(moduleName)}</h1><p>{t(moduleDescriptions[moduleName] || "School World module")}</p></div></div>}
       
       {content}
       <div className="module-footer-note">{t("Changes on this module are saved to the school database.")}</div>

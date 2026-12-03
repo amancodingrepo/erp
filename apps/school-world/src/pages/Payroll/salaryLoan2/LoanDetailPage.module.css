@@ -1,0 +1,580 @@
+.page {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  font-family: var(--font);
+  color: oklch(0.145 0 0);
+}
+
+/* 1. Top Page Header (1064x41px) */
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 41px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid oklch(0.968 0.007 247.896);
+}
+
+.titleWrap {
+  min-width: 0;
+  height: 28px;
+}
+
+.pageTitle {
+  margin: 0;
+  height: 28px;
+  color: oklch(0.208 0.042 265.755);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+
+.headerBtn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btnOutline {
+  border: 1px solid oklch(0.922 0 0);
+  background-color: oklch(1 0 0);
+  color: oklch(0.145 0 0);
+}
+
+.btnOutline:hover {
+  background-color: #f8fafc;
+}
+
+.btnDelete {
+  border: none;
+  background-color: oklch(0.577 0.245 27.325);
+  color: #fff;
+}
+
+.btnDelete:hover {
+  background-color: oklch(0.505 0.213 27.518);
+}
+
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.icon16 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+/* Centered max-w-3xl wrapper (768px -> ~736px card inside) */
+.centerWrap {
+  width: 100%;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Main Card */
+.card {
+  width: 100%;
+  border: 1px solid oklch(0.929 0.013 255.508);
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* 2. Card Header (705x63px) */
+.cardHeader {
+  width: 100%;
+  min-height: 63px;
+  padding: 10px 16px;
+  border-bottom: 1px solid oklch(0.968 0.007 247.896);
+}
+
+.cardHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+}
+
+.empMeta {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.empTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.empName {
+  margin: 0;
+  max-width: 100%;
+  height: 24px;
+  overflow: hidden;
+  color: oklch(0.208 0.042 265.755);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusBadge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 19px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.badgeSubmitted {
+  background-color: oklch(0.973 0.071 103.193);
+  color: oklch(0.476 0.114 61.907);
+}
+
+.badgeApproved {
+  background-color: #eef2ff;
+  color: #1e2978;
+}
+
+.badgeActive {
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.badgeClosed {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.badgeRejected {
+  background-color: #fff1f2;
+  color: oklch(0.505 0.213 27.518);
+}
+
+.empSub {
+  width: 100%;
+  height: 16px;
+  margin: 2px 0 0;
+  color: oklch(0.556 0 0);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.cardDecisionBtns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+
+.decisionBtn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btnReject {
+  border: 1px solid oklch(0.808 0.114 19.571);
+  background-color: oklch(1 0 0);
+  color: oklch(0.505 0.213 27.518);
+}
+
+.btnReject:hover {
+  background-color: #fff1f2;
+}
+
+.btnApprove {
+  border: none;
+  background-color: #1e2978;
+  color: #fff;
+}
+
+.btnApprove:hover {
+  background-color: #172060;
+}
+
+.decisionIcon {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+/* 3. Approval Banner (705x33px) */
+.banner {
+  width: 100%;
+  min-height: 33px;
+  padding: 8px 16px;
+  border-bottom: 1px solid oklch(0.962 0.059 95.617);
+  background-color: oklab(0.987 -0.00202336 0.0219068 / 0.5);
+  color: oklch(0.414 0.112 45.904);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.bannerApproved {
+  border-bottom-color: #c7d2fe;
+  background-color: #eef2ff;
+  color: #1e2978;
+}
+
+.bannerRejected {
+  border-bottom-color: #fecdd3;
+  background-color: #fff1f2;
+  color: oklch(0.505 0.213 27.518);
+}
+
+/* 4. KPI Row (705x70px) */
+.kpiRowWrap {
+  width: 100%;
+  padding: 10px 16px;
+  border-bottom: 1px solid oklch(0.968 0.007 247.896);
+}
+
+.kpiBox {
+  height: 49px;
+  padding: 6px 8px;
+  border: 1px solid oklch(0.968 0.007 247.896);
+  border-radius: 4px;
+  background-color: oklab(0.984 -0.00113071 -0.00277876 / 0.8);
+}
+
+.kpiLabel {
+  width: 100%;
+  height: 15px;
+  color: oklch(0.554 0.046 257.417);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpiVal {
+  width: 100%;
+  height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.145 0 0);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpiRecovered {
+  color: oklch(0.508 0.118 165.612);
+}
+
+.kpiPending {
+  color: oklch(0.553 0.195 38.402);
+}
+
+/* 5. Details & Guarantors 2-Column Split (705x143px) */
+.splitGrid {
+  border-top: 1px solid oklch(0.968 0.007 247.896);
+}
+
+.detailsCol {
+  min-height: 141.61px;
+  padding: 10px 16px;
+  border-right: 1px solid oklch(0.968 0.007 247.896);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.sectionHeading {
+  width: 100%;
+  height: 16px;
+  margin: 0 0 6px;
+  color: oklch(0.279 0.041 260.031);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 16px;
+  margin: 0 0 6px;
+}
+
+.detailKey {
+  display: block;
+  height: 16px;
+  color: oklch(0.556 0 0);
+}
+
+.detailVal {
+  display: block;
+  height: 16px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.purposeBlock {
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 0 0;
+}
+
+.purposeText {
+  width: 100%;
+  min-height: 16px;
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+
+.guarantorsCol {
+  min-height: 141.61px;
+  padding: 10px 16px;
+}
+
+.guarantorsHeading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: oklch(0.279 0.041 260.031);
+}
+
+.guarantorTableWrap {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.guarantorTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.guarantorTable th {
+  height: 28px;
+  padding: 0 12px;
+  color: oklch(0.556 0 0);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14.29px;
+  text-align: left;
+  border-bottom: 1px solid oklch(0.922 0 0);
+  vertical-align: middle;
+}
+
+.guarantorTable td {
+  padding: 4px 12px;
+  font-size: 11px;
+  line-height: 15.71px;
+  vertical-align: middle;
+}
+
+.guarantorTable tbody tr {
+  height: 25px;
+  border-bottom: 1px solid oklch(0.922 0 0);
+}
+
+.guarantorTable tbody tr:last-child {
+  height: 25px;
+  border-bottom: none;
+}
+
+.colIdx {
+  width: 38px;
+  text-align: left;
+}
+
+.colName {
+  font-weight: 500;
+  color: oklch(0.208 0.042 265.755);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colDept {
+  width: 84px;
+  color: oklch(0.556 0 0);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 6. Card Footer (705x32px) */
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 8px 16px;
+  border-top: 1px solid oklch(0.968 0.007 247.896);
+  background-color: oklab(0.984 -0.00113071 -0.00277876 / 0.5);
+  color: oklch(0.556 0 0);
+  font-size: 10px;
+  line-height: 15px;
+}
+
+.createdBy {
+  display: block;
+  height: 15px;
+}
+
+/* 7. Back to list link (73x32px) */
+.backLink {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  height: 32px;
+  padding: 8px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1e2978;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-decoration: underline;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.backLink:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 767.98px) {
+  .detailsCol {
+    border-right: none;
+    border-bottom: 1px solid oklch(0.968 0.007 247.896);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page {
+    padding: 12px;
+  }
+
+  .pageHeader {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .headerActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .centerWrap {
+    padding: 12px 0;
+  }
+
+  .empName {
+    height: auto;
+    white-space: normal;
+    line-height: 22px;
+  }
+
+  .empSub {
+    height: auto;
+  }
+
+  .kpiBox {
+    height: auto;
+    min-height: 49px;
+  }
+
+  .guarantorTable th,
+  .guarantorTable td {
+    padding: 4px 8px;
+  }
+
+  .colDept {
+    width: 72px;
+  }
+}

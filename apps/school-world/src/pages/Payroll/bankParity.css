@@ -1,0 +1,20 @@
+.mh-page-bank,.mh-page-days,.mh-page-increments,.mh-page-payslips,.mh-page-settings,.mh-page-mappings,.mh-page-bonus,.mh-page-gratuity{font-family:"Instrument Sans",ui-sans-serif,system-ui,sans-serif}
+.monitor-payroll.mh-page-bank h1{font-size:18px;font-weight:600;line-height:28px;color:oklch(.208 .042 265.755);letter-spacing:0}
+.mh-page-bank .mh-callout{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:12px 16px}
+.mh-page-bank .mh-callout p{margin:0;font-size:12px;line-height:16px;flex:1}
+.mh-page-bank .mh-callout button{padding:0;border:0;background:transparent;color:#1e2978;font-size:12px;font-weight:600;line-height:16px;height:auto;min-height:0;box-shadow:none;white-space:nowrap}
+.mh-page-bank .mh-register{overflow:hidden}
+.mh-page-bank .mh-filters{padding:10px 16px;gap:8px;background:#fafafa;border-bottom:1px solid #e5e5e5}
+.mh-page-bank .mh-filters select,.mh-page-bank .mh-search{height:32px;min-height:32px;border-radius:8px}
+.mh-page-bank .mh-filters select{font-size:12px;font-weight:400;padding:4px 12px;color:#171717}
+.mh-page-bank .mh-search input{height:30px;min-height:30px;font-size:14px;color:#171717}
+.mh-page-bank .mh-table th{height:35px;padding:10px 12px;font-size:10px;line-height:14px;font-weight:700;background:#fafafa;color:oklch(.556 0 0)}
+.mh-page-bank .mh-table td{height:45px;padding:8px 12px;font-size:14px;line-height:20px;font-weight:400;border-color:#f5f5f5;color:#171717}
+.mh-page-bank .mh-table td:first-child{font-weight:500}
+.mh-page-bank .mh-table td:nth-child(3){font-size:12px;color:oklch(.556 0 0)}
+.mh-page-bank .mh-table .mh-monospace{font:400 12px/20px ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.mh-page-bank .mh-text-button{height:28px;min-height:28px;padding:0 10px;font-size:12px;font-weight:500;border-radius:8px}
+.mh-page-bank .mh-badge{font-size:10px;line-height:14px;padding:3px 8px;border-radius:6px}
+.sw-bank-fields{border:0;padding:0;margin:0;min-width:0}.sw-bank-fields>label{margin-bottom:16px}
+.payroll-custom-guide p{white-space:pre-wrap}
+@media(max-width:650px){.mh-page-bank .mh-callout{align-items:flex-start;flex-direction:column;gap:10px}.mh-page-bank .mh-filters{padding:10px}}

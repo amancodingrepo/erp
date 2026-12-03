@@ -1,0 +1,698 @@
+.root {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  color: oklch(0.145 0 0);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.table {
+  width: 100%;
+  font-size: 14px;
+  line-height: 20px;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.thead {
+  position: sticky;
+  z-index: 20;
+  width: 100%;
+  height: 36px;
+  background-color: oklch(0.984 0.003 247.858);
+  box-shadow: #e2e8f0 0 1px 0 0;
+  vertical-align: middle;
+}
+
+.headRow {
+  height: 36px;
+  border-bottom: 1px solid oklch(0.922 0 0);
+  background-color: oklch(0.984 0.003 247.858);
+}
+
+.th {
+  position: sticky;
+  z-index: 20;
+  height: 36px;
+  background-color: oklch(0.984 0.003 247.858);
+  vertical-align: middle;
+  color: oklch(0.446 0.043 257.281);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.thCheckbox {
+  width: 3.5%;
+  padding: 0 0 0 6px;
+  text-align: center;
+  color: oklch(0.556 0 0);
+  font-weight: 500;
+}
+
+.thDate {
+  width: 7.5%;
+  padding: 0 6px;
+  text-align: left;
+}
+
+.thEmployee {
+  width: 15.5%;
+  padding: 0 6px;
+  text-align: left;
+}
+
+.thLoan {
+  width: 9.5%;
+  padding: 0 8px;
+  text-align: left;
+}
+
+.thPlanEmi {
+  width: 10%;
+  padding: 0 8px;
+  text-align: left;
+}
+
+.thEmiDue {
+  width: 10.5%;
+  padding: 0 8px;
+  text-align: right;
+}
+
+.thCut {
+  width: 11.5%;
+  padding: 0 8px;
+  text-align: right;
+}
+
+.thPending {
+  width: 10.5%;
+  padding: 0 10px 0 6px;
+  text-align: right;
+}
+
+.thStatus {
+  width: 12%;
+  padding: 0 6px 0 10px;
+  text-align: left;
+}
+
+.thActions {
+  width: 9.5%;
+  padding: 0 8px;
+  text-align: left;
+}
+
+.thSub {
+  display: block;
+  width: 100%;
+  height: 13.33px;
+  margin: 2px 0 0;
+  color: oklch(0.704 0.04 256.788);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 13.33px;
+}
+
+.tbody {
+  width: 100%;
+  vertical-align: middle;
+}
+
+.bodyRow {
+  height: 70.75px;
+  border-bottom: 1px solid oklch(0.968 0.007 247.896);
+  transition: background-color 0.12s ease;
+}
+
+.bodyRow:last-child {
+  border-bottom: 0;
+}
+
+.bodyRow:hover {
+  background-color: #fafbfd;
+}
+
+.td {
+  height: 70.75px;
+  padding: 10px 6px;
+  vertical-align: middle;
+}
+
+.tdCheckbox {
+  width: 3.5%;
+  padding: 10px 0 10px 6px;
+  text-align: center;
+}
+
+.checkboxBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #1e2978;
+  border-radius: 6px;
+  background-color: #fff;
+  color: #fff;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.checkboxChecked {
+  background-color: #1e2978;
+}
+
+.tdDate {
+  width: 7.5%;
+  padding: 10px 6px;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.446 0.043 257.281);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+}
+
+.dateLink {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dateLink:hover {
+  color: #1e2978;
+}
+
+.tdEmployee {
+  width: 15.5%;
+  padding: 10px 6px;
+  text-align: left;
+}
+
+.empBox {
+  width: 100%;
+  min-width: 0;
+  height: 50.25px;
+  line-height: 19.25px;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empCode {
+  height: 15.13px;
+  line-height: 15.13px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.554 0.046 257.417);
+}
+
+.empName {
+  display: block;
+  width: 100%;
+  height: 20px;
+  line-height: 20px;
+  color: oklch(0.208 0.042 265.755);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.empName:hover {
+  color: #1e2978;
+}
+
+.empDept {
+  height: 15.13px;
+  line-height: 15.13px;
+  font-size: 11px;
+  color: oklch(0.554 0.046 257.417);
+}
+
+.tdLoan {
+  width: 9.5%;
+  padding: 10px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.loanAmt {
+  width: 100%;
+  height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.208 0.042 265.755);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tdPlanEmi {
+  width: 10%;
+  padding: 10px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.planEmiAmt {
+  width: 100%;
+  height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.208 0.042 265.755);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.planMonths {
+  width: 100%;
+  height: 15.7px;
+  line-height: 15.71px;
+  font-size: 11px;
+  color: oklch(0.554 0.046 257.417);
+  white-space: nowrap;
+}
+
+.tdEmiDue {
+  width: 10.5%;
+  padding: 10px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tdCut {
+  width: 11.5%;
+  padding: 10px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tdPending {
+  width: 10.5%;
+  padding: 10px 10px 10px 6px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dashMuted {
+  color: oklch(0.704 0.04 256.788);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.val12 {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.208 0.042 265.755);
+}
+
+.tdStatus {
+  width: 12%;
+  padding: 10px 6px 10px 10px;
+  text-align: left;
+  white-space: nowrap;
+  position: relative;
+}
+
+.statusBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: center;
+  cursor: pointer;
+}
+
+.statusPillWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: auto;
+  height: 24px;
+}
+
+.statusPill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 9999px;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14.29px;
+}
+
+.pillSubmitted {
+  border: 1px solid oklch(0.924 0.12 95.746);
+  background-color: oklch(0.987 0.022 95.277);
+  color: oklch(0.414 0.112 45.904);
+}
+
+.pillApproved {
+  border: 1px solid #c7d2fe;
+  background-color: #eef2ff;
+  color: #1e2978;
+}
+
+.pillActive {
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.pillClosed {
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #475569;
+}
+
+.pillRejected {
+  border: 1px solid #fecdd3;
+  background-color: #fff1f2;
+  color: #9f1239;
+}
+
+.pillIcon {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.pillText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusChev {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: oklch(0.704 0.04 256.788);
+}
+
+.tdActions {
+  width: 9.5%;
+  padding: 10px 8px;
+  text-align: left;
+  white-space: nowrap;
+  position: relative;
+}
+
+.actionsEnd {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+}
+
+.actionGroup {
+  display: flex;
+  align-items: center;
+  width: 67px;
+  height: 30px;
+  border: 1px solid oklch(0.929 0.013 255.508);
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.viewBtn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: oklch(0.446 0.043 257.281);
+  cursor: pointer;
+}
+
+.viewBtn:hover {
+  background-color: #f8fafc;
+  color: #1e2978;
+}
+
+.actionSep {
+  display: block;
+  width: 1px;
+  height: 16px;
+  background-color: oklch(0.929 0.013 255.508);
+  flex-shrink: 0;
+}
+
+.moreWrap {
+  width: 28px;
+  height: 28px;
+}
+
+.moreBtn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: oklch(0.446 0.043 257.281);
+  cursor: pointer;
+}
+
+.moreBtn:hover {
+  background-color: #f8fafc;
+  color: #1e2978;
+}
+
+.svg16 {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.popoverMenu {
+  position: fixed;
+  z-index: 80;
+  min-width: 154px;
+  padding: 4px;
+  border: 1px solid oklch(0.922 0 0);
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
+}
+
+.statusMenu {
+  min-width: 142px;
+}
+
+.popoverItem {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: oklch(0.208 0.042 265.755);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.popoverItem:hover {
+  background-color: #f1f5f9;
+}
+
+.popoverDanger {
+  color: #b91c1c;
+}
+
+.popoverDanger:hover {
+  background-color: #fef2f2;
+}
+
+.emptyRow {
+  height: 96px;
+  text-align: center;
+  color: oklch(0.554 0.046 257.417);
+  font-size: 13px;
+}
+
+.tableWrap {
+  width: 100%;
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .tableWrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table {
+    min-width: 820px;
+  }
+}
+
+.mobileList {
+  width: 100%;
+}
+
+.mobileSelectBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: oklch(0.984 0.003 247.858);
+  border-bottom: 1px solid oklch(0.922 0 0);
+}
+
+.mobileSelectLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: oklch(0.446 0.043 257.281);
+}
+
+.mobileCard {
+  padding: 12px;
+  border-bottom: 1px solid oklch(0.968 0.007 247.896);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobileCard:last-child {
+  border-bottom: 0;
+}
+
+.mobileCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobileCardIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mobileEmpText {
+  min-width: 0;
+  flex: 1;
+}
+
+.mobileEmpName {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: oklch(0.208 0.042 265.755);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.mobileEmpName:hover {
+  color: #1e2978;
+}
+
+.mobileMetricsRow {
+  margin-top: 0;
+}
+
+.mobileMetricBox {
+  padding: 6px 8px;
+  border: 1px solid oklch(0.968 0.007 247.896);
+  border-radius: 6px;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobileMetricLabel {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  color: oklch(0.554 0.046 257.417);
+  text-transform: uppercase;
+}
+
+.mobileMetricVal {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.208 0.042 265.755);
+}
+
+.mobileMetricSub {
+  font-size: 11px;
+  font-weight: 400;
+  color: oklch(0.554 0.046 257.417);
+}
+
+.mobileCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobileDateWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: oklch(0.446 0.043 257.281);
+}
+
+.mobileCutBadge {
+  font-size: 11px;
+  font-weight: 500;
+  color: oklch(0.446 0.043 257.281);
+  background-color: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
