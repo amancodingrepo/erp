@@ -19,7 +19,8 @@
 
 /* Keep the host school header; align page content directly below it. */
 .legacy-app.payroll-module-app .legacy-main.module-main{padding:80px 30px 24px!important;min-width:0;max-width:100%}
-.legacy-app.payroll-module-app .mh-sidebar-submenu{max-width:100%;min-width:0}
+.legacy-app.payroll-module-app .app-sidebar-parity .mh-sidebar-submenu{max-width:100%;min-width:0;margin:2px 0 8px 8px}
+.legacy-app.payroll-module-app .app-sidebar-parity .mh-sidebar-submenu a,.legacy-app.payroll-module-app .app-sidebar-parity .sw-payroll-master-menu>button{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .monitor-payroll .mh-breadcrumb{display:none}
 .monitor-payroll .mh-page-heading{padding-bottom:16px;margin-bottom:16px}
 .monitor-payroll h1{font-size:19px}
@@ -28,10 +29,16 @@
 .mh-page-bank>.mh-card,.mh-page-bank>.mh-callout,.mh-page-bank>.mh-alert.warning{max-width:940px;margin-left:auto;margin-right:auto}
 @media(max-width:650px){.legacy-app.payroll-module-app .legacy-main.module-main{padding:16px 12px!important}}
 
+@media(min-width:901px){
+  .legacy-app.payroll-module-app .app-sidebar-modules,.legacy-app.payroll-module-app .app-sidebar-chip-row{display:contents}
+}
 @media(max-width:900px){
-  .legacy-app.payroll-module-app .app-sidebar-parity{margin-top:0}
+  .legacy-app.payroll-module-app .app-sidebar-parity{position:relative;top:auto;bottom:auto;height:auto;margin-top:64px;display:flex;flex-direction:column;overflow:visible}
+  .legacy-app.payroll-module-app .app-sidebar-nav{display:flex;flex-direction:column;height:auto;flex:0 0 auto;overflow:visible}
+  .legacy-app.payroll-module-app .app-sidebar-modules{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;width:100%;min-width:0;overflow-x:auto;gap:3px}
+  .legacy-app.payroll-module-app .app-sidebar-chip-row{display:flex;flex:0 0 auto;order:1;flex-direction:row;flex-wrap:nowrap;gap:3px;width:max-content;min-width:0;overflow:visible}
   .legacy-app.payroll-module-app .legacy-main.module-main{margin-left:0;width:100%;min-width:0;padding-top:12px!important}
-  .legacy-app.payroll-module-app .mh-sidebar-submenu{flex:0 0 auto;flex-direction:row;align-items:center;gap:3px;margin:0;padding:0;border-left:0;width:100%;max-width:100%;min-width:0;overflow-x:auto}
+  .legacy-app.payroll-module-app .mh-sidebar-submenu{position:static;top:auto;right:auto;left:auto;z-index:auto;order:2;flex:1 0 100%;flex-direction:row;align-items:center;gap:3px;margin:0;padding:4px 8px;border-left:0;border-bottom:1px solid #e4eaf3;width:auto;max-width:none;min-width:0;overflow-x:auto;background:#fff}
   .legacy-app.payroll-module-app .mh-sidebar-submenu>a{flex:0 0 auto;white-space:nowrap;padding:10px}
   .legacy-app.payroll-module-app .sw-payroll-master-menu{display:contents}
   .legacy-app.payroll-module-app .sw-payroll-master-menu>button{flex:0 0 auto;white-space:nowrap}

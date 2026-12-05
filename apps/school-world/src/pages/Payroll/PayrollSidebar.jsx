@@ -20,9 +20,10 @@ export default function PayrollSidebar(){
   const menuEl=menu.current;
   if(!menuEl)return;
   const nav=menuEl.closest('nav');
-  const scroller=nav||menuEl;
+  const narrow=window.matchMedia('(max-width: 900px)').matches;
+  const scroller=narrow?menuEl:(nav||menuEl);
   const initial=menuEl.querySelector('[aria-current=page]')||menuEl;
-  if(window.matchMedia('(max-width: 900px)').matches){
+  if(narrow){
    scroller.scrollLeft+=initial.getBoundingClientRect().left-scroller.getBoundingClientRect().left-12;
   }else if(nav){
    nav.scrollTop=(isMaster(read())?initial:menuEl).offsetTop-nav.offsetTop-45;
