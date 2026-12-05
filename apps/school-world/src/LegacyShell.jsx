@@ -16,7 +16,7 @@ export function LegacyHeader({ onBack, isAdmission = false, onNotify }) {
     <TopbarActions onNotify={onNotify} />
   </header>;
 }
-export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSelect, onOpenAdmission, activeModule = "", backLabel }) {
+export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSelect, onOpenAdmission, activeModule = "", backLabel, payrollNav = null }) {
   const links = schoolNavItems;
   const schoolName = useSchoolName();
   const session = useDatabaseSession();
@@ -31,11 +31,16 @@ export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSel
       onNotify?.(`${label} is a standalone demo module.`);
     }
   };
+  const item = ([Icon, label]) => <a key={label} href={getNavigationHref(getModuleNavigationTarget(label))} className={`nav-item ${activeModule === label ? "selected" : ""}`} aria-current={activeModule === label ? "page" : undefined} onClick={event => handleNavigationClick(event, () => handleLinkClick(label))}><Icon size={18}/><span>{t(label)}</span></a>;
+  const payrollAt = links.findIndex(([, label]) => label === "Employee Payroll");
+  const schoolLinks = payrollNav && payrollAt >= 0
+    ? <div className="app-sidebar-modules"><div className="app-sidebar-chip-row">{links.slice(0, payrollAt + 1).map(item)}</div>{payrollNav}<div className="app-sidebar-chip-row">{links.slice(payrollAt + 1).map(item)}</div></div>
+    : links.map(item);
   return <aside className="legacy-sidebar app-sidebar-parity">
     <div className="school-logo school-logo-tenant">
       <SchoolLogo />
     </div>
-    <nav className="app-sidebar-nav" aria-label={t("School modules")}>{links.map(([Icon, label]) => <a key={label} href={getNavigationHref(getModuleNavigationTarget(label))} className={`nav-item ${activeModule === label ? "selected" : ""}`} aria-current={activeModule === label ? "page" : undefined} onClick={event => handleNavigationClick(event, () => handleLinkClick(label))}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
+    <nav className="app-sidebar-nav" aria-label={t("School modules")}>{schoolLinks}</nav>
     {backLabel !== "Back to Notice Board" && (backLabel || (admission ? "Back to edit details" : "Back to Manage Students")) !== "Back to Manage Students" && <button type="button" className="app-sidebar-back" onClick={onBack}><ArrowLeft size={18}/><span>{t(backLabel || (admission ? "Back to edit details" : "Back to Manage Students"))}</span></button>}
   </aside>;
 }

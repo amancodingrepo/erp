@@ -157,7 +157,7 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
       content = <CampusDeskPage />;
       break;
     case "Employee Payroll":
-      content = <><PayrollSidebar /><PayrollModule /></>;
+      content = <PayrollModule />;
       break;
     default:
       content = <GenericModulePage moduleName={moduleName} t={t} notify={notify} />;
@@ -168,7 +168,7 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
   const payrollModule = moduleName === "Employee Payroll";
   return <div className={`legacy-app sidebar-module-app${isMyBranchFlow ? " my-branch-page" : ""}${payrollModule ? " payroll-module-app" : ""}${moduleName === "Dashboard" ? " dashboard-module-app" : ""}${moduleName === "Notice Board" ? " notice-board-module-app" : ""}${moduleName === "Contacts" ? " contacts-module-app" : ""}${moduleName === "Messages" ? " messages-module-app" : ""}`}>
     <LegacyHeader />
-    <LegacySidebar onBack={onBack} onNotify={notify} onModuleSelect={onSelectModule} onOpenAdmission={onOpenAdmission} activeModule={isMyBranchFlow ? "My Branch" : moduleName} backLabel={backLabel} />
+    <LegacySidebar onBack={onBack} onNotify={notify} onModuleSelect={onSelectModule} onOpenAdmission={onOpenAdmission} activeModule={isMyBranchFlow ? "My Branch" : moduleName} backLabel={backLabel} payrollNav={payrollModule ? <PayrollSidebar /> : null} />
     <main className="legacy-main module-main">
       {!isMyBranchSubpage && !payrollModule && <div className={"module-page-heading" + (backLabel === "Back to Notice Board" || backLabel === "Back to Manage Students" ? " no-back" : "")}><div>{backLabel !== "Back to Notice Board" && backLabel !== "Back to Manage Students" && <button type="button" className="edit-back-button" onClick={onBack}><ArrowLeft size={15}/> {t(backLabel)}</button>}<h1>{t(moduleName)}</h1><p>{t(moduleDescriptions[moduleName] || "School World module")}</p></div></div>}
       
