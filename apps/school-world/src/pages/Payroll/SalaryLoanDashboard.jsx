@@ -7,6 +7,7 @@ import {
   Settings, SlidersHorizontal, Upload, X
 } from 'lucide-react';
 import './salaryLoanDashboard.css';
+import { appLocale } from "../../school-locale.js";
 
 const api = '/payroll/loans';
 const requiredColumns = [
@@ -25,8 +26,8 @@ const amount = (value, currency) => {
   if (value === null || value === undefined || value === '') return '—';
   const number = Number(value);
   if (!Number.isFinite(number)) return '—';
-  if (!currency) return number.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  try { return new Intl.NumberFormat('en-IN', {style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2}).format(number); }
+  if (!currency) return number.toLocaleString(appLocale(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  try { return new Intl.NumberFormat(appLocale(), {style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2}).format(number); }
   catch { return `${currency} ${number.toFixed(2)}`; }
 };
 const labelStatus = status => ({draft: 'Submitted', approved: 'Approved', cancelled: 'Rejected', closed: 'Closed'}[status] || dash(status));

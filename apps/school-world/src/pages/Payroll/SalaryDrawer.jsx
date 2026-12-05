@@ -6,11 +6,12 @@ import {apiPost} from './payrollApi.js';
 import {Field} from './PayrollOperations.jsx';
 import {Dialog,amount,endpoint,today,salaryDate} from './PayrollModule.jsx';
 import './salaryDetails.css';
+import { appLocale, currencyCode, currencySymbol } from "../../school-locale.js";
 
-const salaryAmount=(value,currency)=>value==null?'—':new Intl.NumberFormat('en-IN',{style:'currency',currency:currency||'INR',minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value));
+const salaryAmount=(value,currency)=>value==null?'—':new Intl.NumberFormat(appLocale(),{style:'currency',currency:currency||currencyCode(),minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value));
 const shortName=employee=>(employee?.name||employee?.employee_name||'').trim().split(/\s+/)[0];
 const bases={calendar:'Calendar Month Days',standard:'Branch Standard Days',working:'Working Days'};
-const moneyInput=currency=>currency==='INR'?'₹':currency;
+const moneyInput=currency=>currency===currencyCode()?`${currencySymbol()}`:currency;
 export function SalaryDeductionBreakdown({preview,currency}){
  const lines=preview.locked_payroll?preview.estimated_deduction_lines||[]:[...(preview.lines||[]).filter(line=>line.type==='deduction'),...(preview.estimated_deduction_lines||[])];
  return lines.length>0?<div className="sw-salary-deductions"><h3>{preview.locked_payroll?'Locked payroll · saved deductions':'Employee deductions · full-month estimate'}</h3><dl>{lines.map(line=><div key={line.key}><dt><span className="sw-salary-sign">− </span>{componentDisplayName(line)}</dt><dd>− {salaryAmount(line.amount,currency)}</dd></div>)}</dl></div>:null;
@@ -85,7 +86,7 @@ export default function SalaryDrawer({employee,employees,meta,task,busy,can,clos
   return ()=>{alive=false;clearTimeout(timer);};
  },[canPreview,requestKey,previewKey]);
 
- const currency=preview?.currency||employee.currency||'INR';
+ const currency=preview?.currency||employee.currency||currencyCode();
  const index=employees.findIndex(e=>e.staff_id===employee.staff_id);
  const lines=preview?.lines||[];
  const earnings=lines.filter(line=>line.type==='earning');

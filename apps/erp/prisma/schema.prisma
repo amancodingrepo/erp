@@ -71,6 +71,13 @@ model Campus {
   payElements      PayElement[]
   payrollTaxSlabs  PayrollTaxSlab[]
   payrollRuns      PayrollRun[]
+  staffBanks       StaffBank[]
+  payrollPolicies  PayrollPolicy[]
+  payrollPayments  PayrollPayment[]
+  wageZones        WageZone[]
+  wageSkills       WageSkill[]
+  wageRates        WageRate[]
+  leavePackages    LeavePackage[]
   seatingBlocks    SeatingBlock[]
   liveClasses      LiveClass[]
   canteenOutlets   CanteenOutlet[]
@@ -1306,6 +1313,12 @@ model Staff {
   naacAssignments NaacAssignment[]
   payStructure    StaffPayStructure[]
   payrollSlips    PayrollSlip[]
+  bank            StaffBank?
+  salaryRevisions SalaryRevision[]
+  salaryDays      SalaryDay[]
+  payrollEntries  PayrollEntry[]
+  wageSkillLinks  StaffWageSkill[]
+  leavePackageLinks StaffLeavePackage[]
   liveClasses     LiveClass[]
   @@unique([campusId, employeeId])
 }
@@ -1349,13 +1362,16 @@ model PayrollTaxSlab {
 }
 
 model PayrollRun {
-  id      String        @id @default(cuid())
-  campusId String
-  campus  Campus        @relation(fields: [campusId], references: [id])
-  year    Int
-  month   Int
-  status  String        @default("DRAFT")
-  slips   PayrollSlip[]
+  id         String        @id @default(cuid())
+  campusId   String
+  campus     Campus        @relation(fields: [campusId], references: [id])
+  year       Int
+  month      Int
+  status     String        @default("DRAFT")
+  sourceHash String?
+  slips      PayrollSlip[]
+  entries    PayrollEntry[]
+  payments   PayrollPayment[]
   @@unique([campusId, year, month])
 }
 
@@ -1373,6 +1389,162 @@ model PayrollSlip {
   net    Decimal     @db.Decimal(12, 2)
   lines  Json
   @@unique([runId, staffId])
+}
+
+model StaffBank {
+  id            String   @id @default(cuid())
+  campusId      String
+  campus        Campus   @relation(fields: [campusId], references: [id])
+  staffId       String   @unique
+  staff         Staff    @relation(fields: [staffId], references: [id])
+  bankName      String?
+  ifsc          String?
+  accountNumber String?
+  accountHolder String?
+  accountType   String?
+  upiId         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model PayrollPolicy {
+  id               String   @id @default(cuid())
+  campusId         String
+  campus           Campus   @relation(fields: [campusId], references: [id])
+  fyStartYear      Int
+  title            String
+  revision         Int      @default(1)
+  currency         String?
+  effectiveFrom    DateTime? @db.Date
+  document         Json
+  contentHash      String
+  bonusSchedule    Json?
+  gratuitySchedule Json?
+  createdAt        DateTime @default(now())
+  @@unique([campusId, fyStartYear, revision])
+  @@index([campusId, title])
+}
+
+model SalaryRevision {
+  id            String   @id @default(cuid())
+  campusId      String
+  staffId       String
+  staff         Staff    @relation(fields: [staffId], references: [id])
+  effectiveFrom DateTime @db.Date
+  mode          String
+  amount        Decimal  @db.Decimal(12, 2)
+  lines         Json
+  reason        String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  @@index([staffId, effectiveFrom])
+}
+
+model SalaryDay {
+  id            String   @id @default(cuid())
+  campusId      String
+  staffId       String
+  staff         Staff    @relation(fields: [staffId], references: [id])
+  year          Int
+  month         Int
+  paidDays      Decimal? @db.Decimal(12, 2)
+  basis         String?
+  fixedSalary   Boolean?
+  overtimeHours Decimal? @db.Decimal(12, 2)
+  tdsAmount     Decimal? @db.Decimal(12, 2)
+  reason        String?
+  @@unique([staffId, year, month])
+}
+
+model PayrollEntry {
+  id           String    @id @default(cuid())
+  runId        String
+  run          PayrollRun @relation(fields: [runId], references: [id])
+  staffId      String
+  staff        Staff     @relation(fields: [staffId], references: [id])
+  status       String    @default("DRAFT")
+  gross        Decimal?  @db.Decimal(12, 2)
+  deductions   Json?
+  net          Decimal?  @db.Decimal(12, 2)
+  snapshot     Json?
+  downloadedAt DateTime?
+  lockedAt     DateTime?
+  payments     PayrollPayment[]
+  @@unique([runId, staffId])
+}
+
+model PayrollPayment {
+  id                String   @id @default(cuid())
+  campusId          String
+  campus            Campus   @relation(fields: [campusId], references: [id])
+  runId             String?
+  run               PayrollRun? @relation(fields: [runId], references: [id])
+  entryId           String?
+  entry             PayrollEntry? @relation(fields: [entryId], references: [id])
+  amount            Decimal  @db.Decimal(12, 2)
+  method            String
+  externalReference String?
+  recordedAt        DateTime @default(now())
+}
+
+model WageZone {
+  id       String @id @default(cuid())
+  campusId String
+  campus   Campus @relation(fields: [campusId], references: [id])
+  name     String
+  rates    WageRate[]
+  @@unique([campusId, name])
+}
+
+model WageSkill {
+  id       String @id @default(cuid())
+  campusId String
+  campus   Campus @relation(fields: [campusId], references: [id])
+  name     String
+  rates    WageRate[]
+  staff    StaffWageSkill[]
+  @@unique([campusId, name])
+}
+
+model WageRate {
+  id            String    @id @default(cuid())
+  campusId      String
+  campus        Campus    @relation(fields: [campusId], references: [id])
+  zoneId        String
+  zone          WageZone  @relation(fields: [zoneId], references: [id])
+  skillId       String
+  skill         WageSkill @relation(fields: [skillId], references: [id])
+  effectiveFrom DateTime  @db.Date
+  amount        Decimal?  @db.Decimal(12, 2)
+  @@unique([zoneId, skillId, effectiveFrom])
+}
+
+model StaffWageSkill {
+  id      String    @id @default(cuid())
+  staffId String
+  staff   Staff     @relation(fields: [staffId], references: [id])
+  skillId String
+  skill   WageSkill @relation(fields: [skillId], references: [id])
+  @@unique([staffId, skillId])
+}
+
+model LeavePackage {
+  id       String @id @default(cuid())
+  campusId String
+  campus   Campus @relation(fields: [campusId], references: [id])
+  name     String
+  document Json
+  staff    StaffLeavePackage[]
+  @@unique([campusId, name])
+}
+
+model StaffLeavePackage {
+  id        String       @id @default(cuid())
+  staffId   String
+  staff     Staff        @relation(fields: [staffId], references: [id])
+  packageId String
+  package   LeavePackage @relation(fields: [packageId], references: [id])
+  @@unique([staffId, packageId])
 }
 
 model Book {

@@ -4,6 +4,7 @@ import {apiDelete,apiGet,apiPatch,apiPost} from './payrollApi.js';
 import {Dialog,Empty,amount,endpoint} from './PayrollModule.jsx';
 import {componentDisplayName,findComponentByName} from './componentNames.js';
 import './salaryMasters.css';
+import { currencyCode, currencySymbol } from "../../school-locale.js";
 
 const types={earning:'Earning',deduction:'Deduction',employer:'Employer cost'};
 const option=(value,label)=>({value,label});
@@ -13,7 +14,7 @@ const payload=row=>({
 });
 
 const calculationLabel=row=>row.calculation==='fixed'?'Fixed amount':row.base==='basic'?'On Basic':'On Gross';
-const rateLabel=row=>row.calculation==='fixed'?amount(row.value,'INR'):Number(row.value)+'%';
+const rateLabel=row=>row.calculation==='fixed'?amount(row.value,currencyCode()):Number(row.value)+'%';
 
 function Select({label,value,options,onChange}){
  return <label>{label}<select value={value} onChange={event=>onChange(event.target.value)}>{options.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>;
@@ -46,7 +47,7 @@ function ComponentEditor({row,deductions,schoolName,busy,close,save,components,u
    </div>
    <div className="mh-two-column">
     <Select label="Calculation Type" value={isFixed?'fixed':form.base} options={[...(!deductions||form.calculation==='percent'&&form.base==='gross'?[option('gross','On Gross')]:[]),option('basic','On Basic'),option('fixed','Fixed amount')]} onChange={value=>Form(previous=>({...previous,calculation:value==='fixed'?'fixed':'percent',base:value==='fixed'?'gross':value}))}/>
-    <label>{isFixed?'Amount (₹)':'Percentage on '+(form.base==='basic'?'Basic':'Gross')+' (%)'}<input type="number" required min="0" max={isFixed?undefined:'100'} step={isFixed?'0.01':'0.0001'} value={form.value} onChange={event=>field('value',event.target.value)}/></label>
+    <label>{isFixed?`Amount (${currencySymbol()})`:'Percentage on '+(form.base==='basic'?'Basic':'Gross')+' (%)'}<input type="number" required min="0" max={isFixed?undefined:'100'} step={isFixed?'0.01':'0.0001'} value={form.value} onChange={event=>field('value',event.target.value)}/></label>
     <Select label="Amount rounding" value={form.rounding} options={[option('rupee','Nearest rupee'),option('paise','Nearest paise')]} onChange={value=>field('rounding',value)}/>
    </div>
    {error&&<p role="alert" className="sw-master-error">{error}</p>}
@@ -77,7 +78,7 @@ function Assignment({record,staff,can,task,close,busy,reload,targetStaff}){
  const reset=()=>{Employee('');Editing(null);Values(defaults());Pending(null);};
  const rule=row=>{
   const source=row.calculation==null?record:row;
-  return source.calculation==='percent'?Number(source.value)+'% of '+(source.base==='basic'?'Basic':'Gross'):amount(source.value,'INR')+' / month';
+  return source.calculation==='percent'?Number(source.value)+'% of '+(source.base==='basic'?'Basic':'Gross'):amount(source.value,currencyCode())+' / month';
  };
  const effective=values.useMaster?record:values;
  const validValue=Number(effective.value)>0&&(effective.calculation!=='percent'||Number(effective.value)<=100);
@@ -127,7 +128,7 @@ function Assignment({record,staff,can,task,close,busy,reload,targetStaff}){
      <Select label="Calculation" value={values.calculation} options={[option('fixed','Fixed amount'),option('percent','Percentage')]} onChange={value=>Values(previous=>({...previous,calculation:value}))}/>
      <div className="mh-two-column">
       {values.calculation==='percent'&&<Select label="Calculate on" value={values.base} options={[option('basic','Basic'),option('gross','Gross')]} onChange={value=>Values(previous=>({...previous,base:value}))}/>}
-      <label>{values.calculation==='percent'?'Percentage (%)':'Monthly amount (₹)'}<input type="number" min={values.calculation==='percent'?'0.0001':'0.01'} max={values.calculation==='percent'?'100':undefined} step={values.calculation==='percent'?'0.0001':'0.01'} value={values.value} disabled={busy} onChange={event=>Values(previous=>({...previous,value:event.target.value}))}/></label>
+      <label>{values.calculation==='percent'?'Percentage (%)':`Monthly amount (${currencySymbol()})`}<input type="number" min={values.calculation==='percent'?'0.0001':'0.01'} max={values.calculation==='percent'?'100':undefined} step={values.calculation==='percent'?'0.0001':'0.01'} value={values.value} disabled={busy} onChange={event=>Values(previous=>({...previous,value:event.target.value}))}/></label>
      </div>
     </>}
     {!validValue&&<p className="sw-master-error" role="status">Enter an amount above zero or a percentage above zero and up to 100. The master default is {rule(record)}.</p>}

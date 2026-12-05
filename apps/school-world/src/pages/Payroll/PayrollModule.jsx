@@ -21,10 +21,11 @@ import {payrollPages,payrollOperations,salaryMasterPages,navigatePayroll,payroll
 
 import './monitorPayroll.css';
 import './payrollReferenceOverrides.css';
+import { appLocale } from "../../school-locale.js";
 export const endpoint='/payroll',today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 export const display=v=>v===null||v===undefined||v===''?'—':String(v);
-export const amount=(v,currency)=>v===null||v===undefined||v===''?'—':Number(v).toLocaleString('en-IN',{...(currency?{style:'currency',currency}:{}),minimumFractionDigits:2,maximumFractionDigits:2});
-export const salaryDate=value=>value?new Date(value+'T00:00:00Z').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+export const amount=(v,currency)=>v===null||v===undefined||v===''?'—':Number(v).toLocaleString(appLocale(),{...(currency?{style:'currency',currency}:{}),minimumFractionDigits:2,maximumFractionDigits:2});
+export const salaryDate=value=>value?new Date(value+'T00:00:00Z').toLocaleDateString(appLocale(),{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'—';
 export function readPayrollCorrectionTarget(search=typeof window==='undefined'?'':window.location.search){
  const params=new URLSearchParams(search),staffId=params.get('payrollStaff')||'',rawMonth=params.get('payrollMonth')||'',rawDate=params.get('payrollDate')||'',fix=params.get('payrollFix')||'employee';
  const validDate=value=>/^20\d{2}-(0[1-9]|1[0-2])-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
@@ -32,7 +33,7 @@ export function readPayrollCorrectionTarget(search=typeof window==='undefined'?'
  const error=staffId&&!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(staffId)?'This employee correction link is invalid. Open the employee from the payroll list.':staffId&&!month?'This payroll correction link needs a payroll month.':month&&!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)||date&&!validDate(date)||rawMonth&&rawDate&&rawDate.slice(0,7)!==rawMonth?'This payroll correction period is invalid. Choose the employee and payroll month again.':!['employee','override','leave'].includes(fix)?'This payroll correction action is invalid.':null;
  return {staffId,month,date,fix,error,requested:['payrollStaff','payrollMonth','payrollDate','payrollFix'].some(key=>params.has(key))};
 }
-const salaryMoney=(value,currency)=>value==null?'—':Number(value).toLocaleString('en-IN',{...(currency?{style:'currency',currency}:{}),minimumFractionDigits:Number(value)%1?2:0,maximumFractionDigits:2});
+const salaryMoney=(value,currency)=>value==null?'—':Number(value).toLocaleString(appLocale(),{...(currency?{style:'currency',currency}:{}),minimumFractionDigits:Number(value)%1?2:0,maximumFractionDigits:2});
 const modeLabel=row=>row.statutory_basic==null?'Actual':'As Per Law';
 export const salaryRowsAtDate=(rows,date)=>rows.map(row=>({...row,correction_effective_from:date}));
 export function Dialog({title,subtitle,close,children,drawer=false,footer,headerActions,className=''}){
@@ -65,7 +66,7 @@ function SalaryHistory({history,close}){
  const [year,Year]=useState(''),[month,Month]=useState(''),[type,Type]=useState('');
  const rows=[...history.rows].sort((a,b)=>b.effective_from.localeCompare(a.effective_from));
  const years=[...new Set(rows.map(row=>row.effective_from.slice(0,4)))].map(value=>({value,label:value}));
- const months=Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,'0'),label:new Date(Date.UTC(2020,i,1)).toLocaleDateString('en-IN',{month:'long',timeZone:'UTC'})}));
+ const months=Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,'0'),label:new Date(Date.UTC(2020,i,1)).toLocaleDateString(appLocale(),{month:'long',timeZone:'UTC'})}));
  const visible=rows.filter(row=>(!year||row.effective_from.startsWith(year))&&(!month||row.effective_from.slice(5,7)===month)&&(!type||row.input_type===type));
  return <Dialog drawer className="sw-salary-history" title="Salary History" subtitle={[history.staff.name||history.staff.employee_name,history.staff.employee_code,history.staff.joining_date?'Joined '+salaryDate(history.staff.joining_date):null].filter(Boolean).join(' · ')} close={close} footer={<><span/><button onClick={close}>Close</button></>}>
   <div className="mh-filters">

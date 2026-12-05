@@ -2,13 +2,14 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {ArrowLeft,Download,FileSpreadsheet,Landmark,Search} from 'lucide-react';
 import {apiGet,downloadApiFile} from './payrollApi.js';
 import './monthlyPayrollReports.css';
+import { appLocale, currencyCode } from "../../school-locale.js";
 
 const paths={muster:'muster',register:'salary-register',challan:'challans'};
 const labels={muster:'Attendance Muster',register:'Excel View',challan:'Statutory Challan Report'};
 const missing=value=>value===null||value===undefined||value===''?'—':String(value);
 const money=(value,currency)=>{
  if(value===null||value===undefined||!currency||!Number.isFinite(Number(value)))return '—';
- try{return new Intl.NumberFormat('en-IN',{style:'currency',currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value));}catch{return '—';}
+ try{return new Intl.NumberFormat(appLocale(),{style:'currency',currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value));}catch{return '—';}
 };
 const firstMonthDate=month=>/^\d{4}-(0[1-9]|1[0-2])$/.test(month)?`${month}-01`:null;
 const periodEnd=month=>{const start=firstMonthDate(month);if(!start)return null;const [year,number]=month.split('-').map(Number);return `${month}-${String(new Date(Date.UTC(year,number,0)).getUTCDate()).padStart(2,'0')}`;};
@@ -36,7 +37,7 @@ export function challanTotalsForRows(rows){
  const cents=value=>{const text=String(value);if(!/^\d+(?:\.\d{1,2})?$/.test(text))return null;const [whole,fraction='']=text.split('.');return BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));};
  const decimal=value=>`${value/100n}.${String(value%100n).padStart(2,'0')}`;
  for(const row of rows||[]){
-  const currency=row.currency||'INR',group=totals[currency]||(totals[currency]={account_1:null,account_2:null,account_10:null,pf_deposit:null,employee_pf:null,pf_wages:null,employer_pf:null,esi:null,pt:null});
+  const currency=row.currency||currencyCode(),group=totals[currency]||(totals[currency]={account_1:null,account_2:null,account_10:null,pf_deposit:null,employee_pf:null,pf_wages:null,employer_pf:null,esi:null,pt:null});
   for(const [field,source] of [['account_1','account_1'],['account_2','account_2'],['account_10','account_10'],['pf_deposit','challan'],['employee_pf','employee_pf'],['employer_pf','employer_pf'],['esi','esic'],['pt','pt']]){
    if(row[source]===null||row[source]===undefined)continue;
    const amount=cents(row[source]);if(amount===null)continue;

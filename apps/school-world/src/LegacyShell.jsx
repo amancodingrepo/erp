@@ -5,23 +5,8 @@ import { useDatabaseSession } from "./DatabaseSession.jsx";
 import TopbarActions from "./components/topbar/TopbarActions.jsx";
 import SchoolLogo from "./components/topbar/SchoolLogo.jsx";
 import { getNavigationHref, getModuleNavigationTarget, handleNavigationClick } from "./navigation.js";
-import {
-  ArrowLeft, BookOpen, Bell, UserCircle, ChevronDown, Home, MessageCircle, CalendarDays,
-  Building2, Users, Wallet, Star, ChartNoAxesColumn, Camera, CloudDownload, ExternalLink,
-  Save, Plus, Printer, Upload, Trash2, CheckCircle2, X, FileText, Search, AlertCircle, Truck, ClipboardList, Package, Store, AlertTriangle
-} from "lucide-react";
-
-const sideLinks = [
-  [Home, "Dashboard"], [MessageCircle, "Notice Board"], [CalendarDays, "Events"], [MessageCircle, "Messages"],
-  [Building2, "My Branch"], [Users, "Contacts"], [Wallet, "Fees"], [Star, "Attendance"],
-  [ChartNoAxesColumn, "Attendance Dashboard"], [Users, "Day Care"], [Search, "Search Users"],
-  [ChartNoAxesColumn, "Performance Report"], [FileText, "Reports"], [BookOpen, "Admission/Enquiry Form"],
-  [Truck, "Transport"], [ClipboardList, "Questionnaires"], [Package, "Manage Store"], [Store, "Store Vendor"],
-  [Building2, "Departments"], [BookOpen, "Programs"], [CalendarDays, "Sessions"],
-  [ClipboardList, "Timetable"], [FileText, "Exams"], [Wallet, "Fee Masters"],
-  [Wallet, "Collect Fee"], [Users, "Staff Directory"], [Users, "Users"],
-  [Star, "Roles"], [Users, "Promotion"], [Building2, "Campus Settings"]
-];
+import { ArrowLeft, BookOpen } from "lucide-react";
+import { schoolNavItems } from "./schoolNavItems.jsx";
 
 export function LegacyHeader({ onBack, isAdmission = false, onNotify }) {
   const schoolName = useSchoolName();
@@ -32,7 +17,7 @@ export function LegacyHeader({ onBack, isAdmission = false, onNotify }) {
   </header>;
 }
 export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSelect, onOpenAdmission, activeModule = "", backLabel }) {
-  const links = sideLinks;
+  const links = schoolNavItems;
   const schoolName = useSchoolName();
   const session = useDatabaseSession();
   const handleLinkClick = (label) => {

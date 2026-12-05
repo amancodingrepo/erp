@@ -147,7 +147,7 @@ export default function SchoolDashboard({
     <div className="school-dashboard">
       <DashboardHero schoolName={schoolName} userRole={userRole} today={today} refreshing={refreshing} onRefresh={() => loadDashboard(true)} />
       <DashboardWarning warnings={warnings} />
-      <DashboardMetricCards metrics={metrics} available={available} onOpenModule={openModule} onOpenDuesTillDate={onOpenDuesTillDate} />
+      <DashboardMetricCards metrics={metrics} available={available} loading={loading} onOpenModule={openModule} onOpenDuesTillDate={onOpenDuesTillDate} />
       <DashboardQuickActions onOpenModule={openModule} />
       <div className="school-dashboard-main-grid">
         <div className="school-dashboard-column">

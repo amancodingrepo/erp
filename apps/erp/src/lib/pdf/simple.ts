@@ -1,5 +1,19 @@
+import { HttpError } from "@/lib/errors";
+
 function pdfEscape(value: string) {
   return value.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+
+/** WinAnsi can draw ASCII and the Latin-1 supplement. It cannot draw Devanagari. */
+export function isWinAnsi(value: string) {
+  for (const char of value) {
+    const code = char.codePointAt(0)!;
+    if (code === 9 || code === 10 || code === 13) continue;
+    if (code >= 32 && code <= 126) continue;
+    if (code >= 160 && code <= 255) continue;
+    return false;
+  }
+  return true;
 }
 
 function assemblePdf(objects: Array<string | Uint8Array>): Uint8Array {
@@ -164,6 +178,60 @@ export function buildReportPdf(input: {
   });
   objects.push(
     `${fontObj} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj`,
+  );
+  return assemblePdf(objects);
+}
+
+/** Landscape A4 payslip. Helvetica and Times only. A logo, when present, sits on the left of each page. */
+export function buildPayslipPdf(input: { lines: string[]; pages?: string[][]; logo?: ReportPdfLogo | null }): Uint8Array {
+  const pages = input.pages?.length ? input.pages : [input.lines];
+  const unsafe = pages.flat().find((line) => !isWinAnsi(line));
+  if (unsafe) {
+    throw new HttpError(422, "unsupported_unicode", "This payslip contains characters the PDF font cannot draw.");
+  }
+  const pageW = 842;
+  const pageH = 595;
+  const logo = input.logo ?? null;
+  const fitted = logo ? fitLogo(logo.width, logo.height, 72, 48) : null;
+  const textX = fitted ? 36 + fitted.w + 12 : 36;
+  const titleY = pageH - 48;
+  const n = pages.length;
+  const imageObj = logo && fitted ? 3 : 0;
+  const firstPage = imageObj ? 4 : 3;
+  const helveticaObj = firstPage + 2 * n;
+  const timesObj = helveticaObj + 1;
+  const resources = logo && fitted
+    ? `/Resources << /Font << /F1 ${helveticaObj} 0 R /F2 ${timesObj} 0 R >> /XObject << /Im1 ${imageObj} 0 R >> >>`
+    : `/Resources << /Font << /F1 ${helveticaObj} 0 R /F2 ${timesObj} 0 R >> >>`;
+  const kids = pages.map((_, index) => `${firstPage + 2 * index} 0 R`).join(" ");
+  const objects: Array<string | Uint8Array> = [
+    "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+    `2 0 obj << /Type /Pages /Kids [${kids}] /Count ${n} >> endobj`,
+  ];
+  if (logo && fitted && imageObj) objects.push(imageObject(imageObj, logo));
+  pages.forEach((pageLines, index) => {
+    const rows = pageLines.length ? pageLines : ["Payslip"];
+    const title = rows[0] ?? "Payslip";
+    const body = rows.slice(1);
+    const text = [
+      `BT /F2 16 Tf ${textX} ${titleY} Td (${pdfEscape(title.slice(0, 80))}) Tj ET`,
+      ...body.map(
+        (line, lineNo) =>
+          `BT /F1 11 Tf ${textX} ${titleY - 24 - lineNo * 16} Td (${pdfEscape(line.slice(0, 120))}) Tj ET`,
+      ),
+    ].join("\n");
+    const draw = fitted ? `q\n${fitted.w} 0 0 ${fitted.h} 36 ${titleY - fitted.h + 12} cm\n/Im1 Do\nQ\n` : "";
+    const content = draw + text;
+    const pageObj = firstPage + 2 * index;
+    const contentObj = pageObj + 1;
+    objects.push(
+      `${pageObj} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Contents ${contentObj} 0 R ${resources} >> endobj`,
+      `${contentObj} 0 obj << /Length ${Buffer.byteLength(content, "utf8")} >> stream\n${content}\nendstream endobj`,
+    );
+  });
+  objects.push(
+    `${helveticaObj} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj`,
+    `${timesObj} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >> endobj`,
   );
   return assemblePdf(objects);
 }

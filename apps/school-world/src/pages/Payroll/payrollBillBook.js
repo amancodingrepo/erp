@@ -1,3 +1,4 @@
+import { appLocale } from "../../school-locale.js";
 const escapeHtml=value=>String(value??'—').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const cents=value=>{
   const match=/^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
@@ -8,7 +9,7 @@ const cents=value=>{
 const format=value=>{
   if(value===null)return '—';
   const absolute=value<0n?-value:value;
-  return (value<0n?'−':'')+(absolute/100n).toLocaleString('en-IN')+'.'+String(absolute%100n).padStart(2,'0');
+  return (value<0n?'−':'')+(absolute/100n).toLocaleString(appLocale())+'.'+String(absolute%100n).padStart(2,'0');
 };
 
 export function payrollBillBookHtml({run,schoolName,entries}){

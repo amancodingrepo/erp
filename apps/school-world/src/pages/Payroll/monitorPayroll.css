@@ -30,7 +30,7 @@
 @media(max-width:900px){
   .legacy-app.payroll-module-app .app-sidebar-parity{margin-top:0}
   .legacy-app.payroll-module-app .legacy-main.module-main{margin-left:0;width:100%;min-width:0}
-  .legacy-app.payroll-module-app .mh-sidebar-submenu{flex:0 0 auto;flex-direction:row;align-items:center;gap:3px;margin:0;padding:0;border-left:0}
+  .legacy-app.payroll-module-app .mh-sidebar-submenu{flex:0 0 auto;flex-direction:row;align-items:center;gap:3px;margin:0;padding:0;border-left:0;width:100%;max-width:100%;min-width:0;overflow-x:auto}
   .legacy-app.payroll-module-app .mh-sidebar-submenu>a{flex:0 0 auto;white-space:nowrap;padding:10px}
   .legacy-app.payroll-module-app .sw-payroll-master-menu{display:contents}
   .legacy-app.payroll-module-app .sw-payroll-master-menu>button{flex:0 0 auto;white-space:nowrap}

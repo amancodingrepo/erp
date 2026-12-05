@@ -1,3 +1,4 @@
+import { appLocale } from "../../school-locale.js";
 export const INCOME_TAX_CALCULATION_KEYS=Object.freeze(['standard_deduction','income_tax_enabled','cess_percent','rebate_threshold','rebate_max']);
 
 export function parseIncomeAmount(value){
@@ -11,7 +12,7 @@ export function formatIncomeAmount(value){
  const raw=parseIncomeAmount(value);
  if(raw===null)return String(value??'').replace(/[^\d.]/g,'');
  const [whole,decimal]=raw.split('.');
- const grouped=Number(whole).toLocaleString('en-IN',{maximumFractionDigits:0,useGrouping:true});
+ const grouped=Number(whole).toLocaleString(appLocale(),{maximumFractionDigits:0,useGrouping:true});
  const meaningfulDecimal=decimal?.replace(/0+$/,'');
  return meaningfulDecimal?grouped+'.'+meaningfulDecimal:grouped;
 }
@@ -20,7 +21,7 @@ export function formatPolicyNumericValue(value,grouped=false){
  const raw=String(value??'').replace(/,/g,'').trim();
  if(!/^\d{1,12}(?:\.\d{1,4})?$/.test(raw))return raw;
  const [whole,fraction]=raw.split('.'),trimmed=fraction?.replace(/0+$/,'');
- const formatted=grouped?Number(whole).toLocaleString('en-IN',{maximumFractionDigits:0,useGrouping:true}):whole;
+ const formatted=grouped?Number(whole).toLocaleString(appLocale(),{maximumFractionDigits:0,useGrouping:true}):whole;
  return trimmed?formatted+'.'+trimmed:formatted;
 }
 

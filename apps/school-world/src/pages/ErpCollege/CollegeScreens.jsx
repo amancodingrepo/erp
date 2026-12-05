@@ -7,6 +7,11 @@ function rowsFrom(result) {
   return [];
 }
 
+function cellText(value) {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return String(value ?? "");
+}
+
 export function NotConnected({ name }) {
   return (
     <section className="module-card">
@@ -21,11 +26,13 @@ export function ErpListScreen({ title, listPath, createPath, fields, columns, ac
   const [draft, setDraft] = useState({});
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   async function load() {
     setError("");
     const result = await apiGet(listPath);
     setRows(rowsFrom(result));
+    setLoaded(true);
   }
 
   useEffect(() => {
@@ -72,17 +79,18 @@ export function ErpListScreen({ title, listPath, createPath, fields, columns, ac
       </form>
       <div className="fees-table-scroll">
         <table className="fees-table">
-          <thead><tr>{columns.map((column) => <th key={column.key}>{column.label}</th>)}{activatePath && <th>Current</th>}</tr></thead>
+          <thead><tr>{columns.map((column) => <th key={column.key}>{column.label}</th>)}{activatePath && <th>Action</th>}</tr></thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
-                {columns.map((column) => <td key={column.key}>{String(row[column.key] ?? "")}</td>)}
-                {activatePath && <td><button type="button" onClick={() => activate(row.id)}>Make current</button></td>}
+                {columns.map((column) => <td key={column.key}>{cellText(row[column.key])}</td>)}
+                {activatePath && <td>{row.isCurrent ? "Current" : <button type="button" onClick={() => activate(row.id)}>Make current</button>}</td>}
               </tr>
             ))}
           </tbody>
         </table>
-        {!rows.length && <div className="fees-empty">No rows yet.</div>}
+        {!loaded && !error && <div className="fees-empty">Loading…</div>}
+        {loaded && !rows.length && <div className="fees-empty">No rows yet.</div>}
       </div>
     </section>
   );

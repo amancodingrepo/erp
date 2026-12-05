@@ -3,6 +3,7 @@ import {CalendarDays,Check,ChevronRight,History as HistoryIcon,Minus,Plus,Pencil
 import {apiDelete,apiGet,apiPatch,apiPost} from './payrollApi.js';
 import {componentDisplayName,findComponentByName} from './componentNames.js';
 import './earningDeduction.css';
+import { appLocale, currencyCode, currencySymbol } from "../../school-locale.js";
 
 const endpoint='/payroll/adjustment-entries';
 const localDate=()=>{
@@ -23,10 +24,10 @@ const lineTotal=(line,bases)=>{
  return Number((BigInt(paise(base))*BigInt(rate)+500000n)/1000000n);
 };
 const total=(lines,type,bases)=>lines.filter(line=>line.type===type).reduce((sum,line)=>sum+lineTotal(line,bases),0);
-const formatPeriod=(date,options)=>new Intl.DateTimeFormat('en-IN',{...options,timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+const formatPeriod=(date,options)=>new Intl.DateTimeFormat(appLocale(),{...options,timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 const signedMoney=value=>(value>0?'+':value<0?'−':'')+money(Math.abs(value));
 const fromEntry=entry=>({...entry,month:entry.month.slice(0,7),lines:entry.lines.map(line=>({...line,legacy:!line.component_id,savedComponent:true}))});
-const money=paiseValue=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2}).format(paiseValue/100);
+const money=paiseValue=>new Intl.NumberFormat(appLocale(),{style:'currency',currency:currencyCode(),minimumFractionDigits:0,maximumFractionDigits:2}).format(paiseValue/100);
 
 function EntryCard({type,heading,lines,masters,onHeading,onAdd,onChange,onRemove,onCreate,onManage,bases,basesError,locked,recurringIds}){
  const [draft,Draft]=useState(null);
@@ -55,7 +56,7 @@ function EntryCard({type,heading,lines,masters,onHeading,onAdd,onChange,onRemove
     </select></label>
     {recurringIds.has(line.component_id)&&<p className="ed-extra-warning" role="status">{componentDisplayName(line.name)} is already included in this employee’s salary. This entry adds an extra {earning?'earning':'deduction'} of {money(lineTotal(line,bases))} for this month.</p>}
     <fieldset><legend>{earning?'Calculation':'How to enter?'}</legend><div className="ed-inline ed-segment">
-     <button type="button" aria-pressed={line.mode==='month'} onClick={()=>onChange(line.id,{mode:'month'})}>{earning?'Per Month':'Per Month — direct ₹'}</button>
+     <button type="button" aria-pressed={line.mode==='month'} onClick={()=>onChange(line.id,{mode:'month'})}>{earning?'Per Month':`Per Month — direct ${currencySymbol()}`}</button>
      <button type="button" aria-pressed={line.mode==='day'} onClick={()=>onChange(line.id,{mode:'day'})}>{earning?'Per Day':'Per Day — rate × days'}</button>
      <button type="button" aria-pressed={line.mode==='percent'} onClick={()=>onChange(line.id,{mode:'percent',percentage_base:line.percentage_base==='gross'?'gross':'basic'})}>Percentage</button>
     </div></fieldset>
@@ -63,7 +64,7 @@ function EntryCard({type,heading,lines,masters,onHeading,onAdd,onChange,onRemove
      <label>Calculate on<select aria-label={earning?'Earning percentage base':'Deduction percentage base'} value={line.percentage_base===legacyBasicBase?'basic':line.percentage_base||'basic'} onChange={e=>onChange(line.id,{percentage_base:e.target.value})}><option value="basic">Basic</option><option value="gross">Gross</option></select></label>
      <label>Percentage (%)<input required type="number" min="0.0001" max="100" step="0.0001" value={line.percentage||''} onChange={e=>onChange(line.id,{percentage:e.target.value,percentage_base:line.percentage_base===legacyBasicBase?'basic':line.percentage_base||'basic'})}/></label>
     </div>:<div className="ed-amounts">
-     <label>{line.mode==='day'?'Rate per day (₹)':'Monthly amount (₹)'}<input type="number" min="0.01" step="0.01" required value={line.rate} onChange={e=>onChange(line.id,{rate:e.target.value})}/></label>
+     <label>{line.mode==='day'?`Rate per day (${currencySymbol()})`:`Monthly amount (${currencySymbol()})`}<input type="number" min="0.01" step="0.01" required value={line.rate} onChange={e=>onChange(line.id,{rate:e.target.value})}/></label>
      {line.mode==='day'&&<label>No. of days<input type="number" min="0.01" max="366" step="0.01" required value={line.days} onChange={e=>onChange(line.id,{days:e.target.value})}/></label>}
     </div>}
     <div className="ed-line-total"><div>{earning?'Earning':'Deduction'} this month<strong>{money(lineTotal(line,bases))}</strong>

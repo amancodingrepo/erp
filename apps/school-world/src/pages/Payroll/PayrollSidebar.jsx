@@ -17,14 +17,15 @@ export default function PayrollSidebar(){
   return()=>{window.removeEventListener('payroll:navigate',update);window.removeEventListener('popstate',update);};
  },[]);
  useEffect(()=>{
-  const nav=menu.current?.closest('nav');
-  if(nav&&menu.current){
-   const initial=menu.current.querySelector('[aria-current=page]')||menu.current;
-   if(window.matchMedia('(max-width: 900px)').matches){
-    nav.scrollLeft+=initial.getBoundingClientRect().left-nav.getBoundingClientRect().left-45;
-   }else{
-    nav.scrollTop=(isMaster(read())?initial:menu.current).offsetTop-nav.offsetTop-45;
-   }
+  const menuEl=menu.current;
+  if(!menuEl)return;
+  const nav=menuEl.closest('nav');
+  const scroller=nav||menuEl;
+  const initial=menuEl.querySelector('[aria-current=page]')||menuEl;
+  if(window.matchMedia('(max-width: 900px)').matches){
+   scroller.scrollLeft+=initial.getBoundingClientRect().left-scroller.getBoundingClientRect().left-12;
+  }else if(nav){
+   nav.scrollTop=(isMaster(read())?initial:menuEl).offsetTop-nav.offsetTop-45;
   }
  },[]);
  const can=page=>session.can('payroll.'+payrollFeature(page));

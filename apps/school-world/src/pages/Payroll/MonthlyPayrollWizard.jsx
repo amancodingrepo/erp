@@ -3,20 +3,21 @@ import './monthlyPayrollWizard.css';
 import {apiGet} from './payrollApi.js';
 import PayrollCorrectionLinks from './PayrollCorrectionLinks.jsx';
 import {WizardSelect,WizardIcon,ScopeSummary,IncludeHelp,scopeModes,scopeCounts,PreviewCorrections,PreviewList,PreviewHeading,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,Info,TriangleAlert} from './PayrollWizardParts.jsx';
+import { appLocale, currencyCode } from "../../school-locale.js";
 
 const fiscalStart=month=>Number(month.slice(0,4))-(Number(month.slice(5,7))<4?1:0);
-const monthName=month=>new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1));
-const monthShort=month=>new Intl.DateTimeFormat('en-IN',{month:'short',year:'numeric'}).format(new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1));
+const monthName=month=>new Intl.DateTimeFormat(appLocale(),{month:'long',year:'numeric'}).format(new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1));
+const monthShort=month=>new Intl.DateTimeFormat(appLocale(),{month:'short',year:'numeric'}).format(new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1));
 export const payrollStepAfterSourceChange=step=>step===3?2:step;
 const monthEnd=month=>new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
-const money=(value,currency)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:currency||'INR',minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value)||0);
+const money=(value,currency)=>new Intl.NumberFormat(appLocale(),{style:'currency',currency:currency||currencyCode(),minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value)||0);
 
 export function wizardScopeStaff(staff,{mode='all',categoryIds=[],shiftIds=[],departmentId='',pickIds=[],includeInactive=false,lockedIds=[]}={}){
   const locked=new Set(lockedIds);
   return staff.filter(person=>!locked.has(person.id)&&(includeInactive||person.is_active!==false)&&(!departmentId||person.department_id===departmentId)&&(mode==='all'||mode==='category'&&categoryIds.includes(person.category_id)||mode==='shift'&&shiftIds.includes(person.shift_id)||mode==='pick'&&pickIds.includes(person.id)));
 }
 
-export function wizardLoanWarnings(entries=[]){return entries.flatMap(entry=>(entry.recovery||[]).filter(item=>Number(item.shortfall)>0).map(item=>({staff_id:entry.staff_id,name:entry.employee_name,currency:entry.currency||'INR',reference:item.reference,...(item.loan_id?{loan_id:item.loan_id}:{}),due:item.due,recovered:item.amount,shortfall:item.shortfall})));}
+export function wizardLoanWarnings(entries=[]){return entries.flatMap(entry=>(entry.recovery||[]).filter(item=>Number(item.shortfall)>0).map(item=>({staff_id:entry.staff_id,name:entry.employee_name,currency:entry.currency||currencyCode(),reference:item.reference,...(item.loan_id?{loan_id:item.loan_id}:{}),due:item.due,recovered:item.amount,shortfall:item.shortfall})));}
 
 function ScopeSelect({label,options,selected,onChange,searchable=false,emptyLabel}){
   const [query,Query]=useState('');
@@ -52,7 +53,7 @@ export default function MonthlyPayrollWizard({intent='new',month,onMonthChange,s
   const scopeRows=scopeData?.month===month+'-01'?scopeData.rows:[],scopeReady=scopeData?.month===month+'-01';
   const previewPeople=scoped.filter(person=>(preview?.candidate_staff_ids||eligibleIds).includes(person.id));
   const range=`01 ${monthShort(month)} – ${monthEnd(month)} ${monthShort(month)}`;
-  const totals=entries.reduce((groups,entry)=>{const code=entry.currency||'INR';groups[code]=(groups[code]||0)+Number(entry.gross||0);return groups;},{});
+  const totals=entries.reduce((groups,entry)=>{const code=entry.currency||currencyCode();groups[code]=(groups[code]||0)+Number(entry.gross||0);return groups;},{});
   const changeScope=(nextMode=mode)=>{Mode(nextMode);onSelectedChange?.([]);};
   const selectMonth=value=>{onMonthChange(value);Step(1);Mode('all');CategoryIds([]);ShiftIds([]);DepartmentId('');PickIds([]);Action(null);onSelectedChange?.([]);};
   const previewRun=async()=>{if(!eligibleIds.length||working)return;CorrectionReturn(false);correctionOpened.current=false;Working(true);try{onSelectedChange?.(runIds);const result=await onPreview(runIds,selectedAction,{include_overtime:includeOvertime});if(result)Step(3);}finally{Working(false);}};

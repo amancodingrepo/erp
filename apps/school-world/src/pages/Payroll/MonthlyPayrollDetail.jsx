@@ -4,10 +4,11 @@ import {ArrowLeft, BookOpen, CalendarDays, ChevronDown, Clock3, Download, Eye, F
 import './monthlyPayrollDetail.css';
 import PayrollLossOfPay from './PayrollLossOfPay.jsx';
 import {navigatePayroll} from './payrollNavigation.js';
+import { appLocale, currencyCode } from "../../school-locale.js";
 
-const amount=(value,currency)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:currency||'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
+const amount=(value,currency)=>new Intl.NumberFormat(appLocale(),{style:'currency',currency:currency||currencyCode(),minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
 const decimal=value=>String(Number(value||0));
-const monthTitle=value=>new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(Number(value.slice(0,4)),Number(value.slice(5,7))-1,1));
+const monthTitle=value=>new Intl.DateTimeFormat(appLocale(),{month:'long',year:'numeric'}).format(new Date(Number(value.slice(0,4)),Number(value.slice(5,7))-1,1));
 
 function PaidDays({entry,expanded,onToggle}){
   const tooltipId=useId();
@@ -83,7 +84,7 @@ export default function MonthlyPayrollDetail({detail,meta,schoolName='',guideNot
   const currentPage=Math.min(page,Math.max(1,Math.ceil(filtered.length/pageSize)));
   const visible=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);
   const start=run.month.slice(0,7),[year,month]=start.split('-').map(Number),last=new Date(year,month,0).getDate();
-  const moneyByCurrency=Object.entries(entries.reduce((s,e)=>{const c=e.currency||'INR';if(!s[c])s[c]={gross:0,net:0};s[c].gross+=Number(e.gross||0);s[c].net+=Number(e.net||0);return s;},{}));
+  const moneyByCurrency=Object.entries(entries.reduce((s,e)=>{const c=e.currency||currencyCode();if(!s[c])s[c]={gross:0,net:0};s[c].gross+=Number(e.gross||0);s[c].net+=Number(e.net||0);return s;},{}));
   const noticesByMessage=new Map();
   for (const {message,name} of reviewNotices) {
     if (!noticesByMessage.has(message)) noticesByMessage.set(message,[]);

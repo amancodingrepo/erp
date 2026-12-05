@@ -608,7 +608,7 @@ function parseOne(value: unknown, index: number): Omit<ReportDefinition, "blocke
   const attendance = attendanceVariant(key);
   const exam = examVariant(key);
   const statutory = statutoryVariant(key);
-  const module = moduleVariant(key);
+  const moduleSpec = moduleVariant(key);
   let allowed: { columns: Set<string>; filters: Set<string> };
   if (variant) {
     if (source !== "students") throw validationError({ [`${field}.source`]: "students" });
@@ -640,11 +640,11 @@ function parseOne(value: unknown, index: number): Omit<ReportDefinition, "blocke
       columns: new Set(statutory.columns),
       filters: new Set<string>(statutory.filters),
     };
-  } else if (module) {
-    if (source !== module.source) throw validationError({ [`${field}.source`]: module.source });
+  } else if (moduleSpec) {
+    if (source !== moduleSpec.source) throw validationError({ [`${field}.source`]: moduleSpec.source });
     allowed = {
-      columns: new Set(module.columns),
-      filters: new Set<string>(module.filters),
+      columns: new Set(moduleSpec.columns),
+      filters: new Set<string>(moduleSpec.filters),
     };
   } else if (isReportKey(key)) {
     if (source !== SOURCE_OF[key]) {
@@ -735,9 +735,9 @@ function groupApplied(key: string, groupBy: string[]) {
     const supported = statutory.groupBy as readonly string[];
     return groupBy.length > 0 && groupBy.every((field) => supported.includes(field));
   }
-  const module = moduleVariant(key);
-  if (module) {
-    if (module.mode === "blocked") return false;
+  const moduleSpec = moduleVariant(key);
+  if (moduleSpec) {
+    if (moduleSpec.mode === "blocked") return false;
     return groupBy.length === 0;
   }
   if (!isReportKey(key)) return false;
@@ -753,9 +753,9 @@ function pendingOf(key: string, saved: { groupBy: string[]; sort: string[]; subt
   const attendance = attendanceVariant(key);
   const exam = examVariant(key);
   const statutory = statutoryVariant(key);
-  const module = moduleVariant(key);
-  if (variant?.mode === "blocked" || fee?.mode === "blocked" || attendance?.mode === "blocked" || exam?.mode === "blocked" || module?.mode === "blocked") return ["source"];
-  if (!variant && !fee && !attendance && !exam && !statutory && !module && !isReportKey(key)) return ["source"];
+  const moduleSpec = moduleVariant(key);
+  if (variant?.mode === "blocked" || fee?.mode === "blocked" || attendance?.mode === "blocked" || exam?.mode === "blocked" || moduleSpec?.mode === "blocked") return ["source"];
+  if (!variant && !fee && !attendance && !exam && !statutory && !moduleSpec && !isReportKey(key)) return ["source"];
   return groupApplied(key, saved.groupBy) ? [] : ["groupBy"];
 }
 

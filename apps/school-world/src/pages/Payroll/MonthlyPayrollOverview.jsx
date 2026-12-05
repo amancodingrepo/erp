@@ -1,11 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,Banknote,CalendarDays,ChevronDown,Clock3,Download,Eye,FileDown,FileSpreadsheet,FileText,Filter,LockKeyhole,MoreHorizontal,Plus,RefreshCw,Settings2,Trash2,UserRound,UsersRound,Wallet} from 'lucide-react';
+import { appLocale } from "../../school-locale.js";
 
-const months=Array.from({length:12},(_,index)=>new Intl.DateTimeFormat('en-IN',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2000,3+index,1))));
-const money=(value,currency)=>currency?new Intl.NumberFormat('en-IN',{style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value)||0):'—';
+const months=Array.from({length:12},(_,index)=>new Intl.DateTimeFormat(appLocale(),{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2000,3+index,1))));
+const money=(value,currency)=>currency?new Intl.NumberFormat(appLocale(),{style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value)||0):'—';
 const yearStart=month=>Number(month.slice(0,4))-(Number(month.slice(5,7))<4?1:0);
-const period=month=>{const [year,number]=month.split('-').map(Number),end=new Date(Date.UTC(year,number,0)).getUTCDate(),name=new Intl.DateTimeFormat('en-IN',{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(year,number-1,1)));return `1 ${name} ${year} – ${end} ${name} ${year}`;};
-const created=value=>{if(!value)return null;const date=new Date(value);return Number.isNaN(date.getTime())?null:new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short'}).format(date);};
+const period=month=>{const [year,number]=month.split('-').map(Number),end=new Date(Date.UTC(year,number,0)).getUTCDate(),name=new Intl.DateTimeFormat(appLocale(),{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(year,number-1,1)));return `1 ${name} ${year} – ${end} ${name} ${year}`;};
+const created=value=>{if(!value)return null;const date=new Date(value);return Number.isNaN(date.getTime())?null:new Intl.DateTimeFormat(appLocale(),{dateStyle:'medium',timeStyle:'short'}).format(date);};
 const Icon=({as:Component,size=14})=><Component aria-hidden="true" size={size} strokeWidth={1.8}/>;
 
 export default function MonthlyPayrollOverview({month,onMonthChange,runs,academicYears=[],loading=false,error='',onRetry,onCreate,onOpen,onReport,onReportExport,payslipsHref,onCustomize,onDelete,canCreate=true,canPayslips=true,canDeleteLocked=false,schoolName=''}){
@@ -27,7 +28,7 @@ export default function MonthlyPayrollOverview({month,onMonthChange,runs,academi
   const currencies=[...new Set(selectedRuns.flatMap(run=>run.currencies||[]))];
   const currency=currencies.length===1&&!hasOverlap?currencies[0]:null;
   const [y,m]=month.split('-').map(Number);
-  const title=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1))),range=period(month);
+  const title=new Intl.DateTimeFormat(appLocale(),{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1))),range=period(month);
   const metrics=[{label:'Employees',value:employees,icon:UsersRound},{label:'Gross',value:money(gross,currency),icon:Banknote},{label:'Net',value:money(net,currency),icon:Wallet,accent:true},{label:'Locked',value:`${lockedCount}/${employees}`,note:`${Math.max(0,employees-lockedCount)} open`,icon:LockKeyhole},{label:'Payslips',value:lockedCount,icon:FileText},{label:'Status',value:selectedRuns.length?locked.length===selectedRuns.length?'Locked':'Calculated':'—'}];
   const openReport=(id,mode)=>{ReportFor(null);onReport?.(id,mode);};
   return <div className="pr-monthly-overview">

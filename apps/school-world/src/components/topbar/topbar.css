@@ -82,6 +82,7 @@
 
 @media(max-width:900px){.tb-user-name,.tb-chevron{display:none}.tb-actions-bar{gap:6px}}
 @media(max-width:560px){.tb-two{grid-template-columns:1fr}.tb-trigger{padding:0 6px;min-width:34px}}
+@media(max-width:340px){.tb-actions-bar{gap:2px}.tb-trigger{padding:0 4px;min-width:32px}}
 
 html[data-sd-theme] .tb-panel,html[data-sd-theme] .tb-dialog{background:var(--sd-surface)!important;color:var(--sd-text)!important;border-color:var(--sd-border)!important}
 html[data-sd-theme] .tb-panel-head strong,html[data-sd-theme] .tb-profile-head strong,html[data-sd-theme] .tb-notification-text strong,html[data-sd-theme] .tb-dialog-head h2,html[data-sd-theme] .tb-facts dd,html[data-sd-theme] .sw-school-logo strong{color:var(--sd-text)!important}

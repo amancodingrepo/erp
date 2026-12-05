@@ -5,8 +5,8 @@ import {
   Building2, Users, Wallet, Star, ChartNoAxesColumn, Search, ChevronDown,
   ChevronLeft, ChevronRight, Pencil, UserPlus, KeyRound, Flag, DownloadCloud,
   Ban, CreditCard, UsersRound, FileText, Phone, Mail, Clock, SlidersHorizontal,
-  Truck, ClipboardList, Package, Store, UploadCloud, FileSpreadsheet,
-  X, CheckCircle2, AlertTriangle, ArrowUpDown, LayoutGrid, Table2
+  UploadCloud, FileSpreadsheet,
+  X, CheckCircle2, AlertTriangle, ArrowUpDown
 } from "lucide-react";
 import "./styles.css";
 import SchoolWorldLoadingSkeleton from "./shared/SchoolWorldLoadingSkeleton.jsx";
@@ -32,6 +32,7 @@ import { getNavigationHref, getModuleNavigationTarget, readUrlNavigation } from 
 import { currentAcademicYear, optionsFromBootstrap } from "./school-options.js";
 import SchoolTabIcon from "./components/topbar/SchoolTabIcon.jsx";
 import { clearLegacyStorage, readStoredNavigation, saveStoredNavigation } from "./browser-storage.js";
+import { schoolNavItems } from "./schoolNavItems.jsx";
 import { downloadBulkStudentExcelTemplate, parseBulkStudentWorkbook, validateBulkStudentRows, buildBulkStudentImportPayload, formatExcelRejection } from "./pages/Students/bulkStudentImport.js";
 
 
@@ -61,10 +62,10 @@ function downloadStudentCsvTemplate() {
   downloadCsvFile("school-diary-student-import-template.csv", [headers, example]);
 }
 
-function readSavedNavigation(user) {
-  // A copied URL or Ctrl/Cmd-click destination should take precedence over
-  // the last page this person visited (browser-storage.js).
-  return readUrlNavigation() || readStoredNavigation(user);
+function readSavedNavigation() {
+  // A copied link with a view or module query opens that page.
+  // A plain "/" is the dashboard, even when this browser last saved another module.
+  return readUrlNavigation();
 }
 
 function syncNavigationUrl(target) {
@@ -122,18 +123,18 @@ function SchoolDiaryApp({ user, onLogout }) {
   const [form, setForm] = useState({});
   const [showFilters, setShowFilters] = useState(false);
   const [currentView, setCurrentView] = useState(() => {
-    const saved = readSavedNavigation(user);
+    const saved = readSavedNavigation();
     return ["module", "manage", "edit", "admission"].includes(saved?.currentView) ? saved.currentView : "module";
   });
   const [editingStudent, setEditingStudent] = useState(null);
-  const [activeSidebarModule, setActiveSidebarModule] = useState(() => readSavedNavigation(user)?.activeSidebarModule || "Dashboard");
+  const [activeSidebarModule, setActiveSidebarModule] = useState(() => readSavedNavigation()?.activeSidebarModule || "Dashboard");
   const [navigationRestored, setNavigationRestored] = useState(false);
-  const [feesDueThroughTodayOnOpen, setFeesDueThroughTodayOnOpen] = useState(() => Boolean(readSavedNavigation(user)?.dueThroughToday));
+  const [feesDueThroughTodayOnOpen, setFeesDueThroughTodayOnOpen] = useState(() => Boolean(readSavedNavigation()?.dueThroughToday));
   const [moduleReturnView, setModuleReturnView] = useState("notice-landing");
-  const [moduleParentView, setModuleParentView] = useState(() => readSavedNavigation(user)?.moduleParentView || null);
+  const [moduleParentView, setModuleParentView] = useState(() => readSavedNavigation()?.moduleParentView || null);
   const [admissionReturnView, setAdmissionReturnView] = useState("edit");
   const [admissionReturnModule, setAdmissionReturnModule] = useState("My Branch");
-  const [editReturnModule, setEditReturnModule] = useState(() => readSavedNavigation(user)?.activeSidebarModule || "My Branch");
+  const [editReturnModule, setEditReturnModule] = useState(() => readSavedNavigation()?.activeSidebarModule || "My Branch");
   const initialBrowserLocation = useRef(null);
   if (initialBrowserLocation.current === null) {
     initialBrowserLocation.current = {
@@ -203,7 +204,7 @@ function SchoolDiaryApp({ user, onLogout }) {
 
   useEffect(() => {
     if (!dbReady || navigationRestored) return;
-    const saved = readSavedNavigation(user);
+    const saved = readSavedNavigation();
     if (saved?.fromUrl) {
       if (saved.currentView === "edit" && saved.editingStudentId != null) {
         const targetStudent = students.find(student => String(student.id) === String(saved.editingStudentId));
@@ -217,15 +218,12 @@ function SchoolDiaryApp({ user, onLogout }) {
       setNavigationRestored(true);
       return;
     }
-    if (saved) {
-      const savedStudent = saved.editingStudentId == null ? null : students.find(student => String(student.id) === String(saved.editingStudentId));
-      if ((saved.currentView === "edit" || saved.currentView === "admission") && savedStudent) setEditingStudent(savedStudent);
-      else if (saved.currentView === "edit" || saved.currentView === "admission") { setCurrentView("module"); setActiveSidebarModule("Dashboard"); }
-      if (saved.activeTab) setActiveTab(saved.activeTab);
-      if (saved.classFilter) setClassFilter(saved.classFilter);
-      if (saved.yearFilter) setYearFilter(saved.yearFilter);
-      if (typeof saved.query === "string") setQuery(saved.query);
-      if (saved.currentView === "manage") setEditingStudent(null);
+    const stored = readStoredNavigation(user);
+    if (stored) {
+      if (stored.activeTab) setActiveTab(stored.activeTab);
+      if (stored.classFilter) setClassFilter(stored.classFilter);
+      if (stored.yearFilter) setYearFilter(stored.yearFilter);
+      if (typeof stored.query === "string") setQuery(stored.query);
     }
     setNavigationRestored(true);
   }, [dbReady, navigationRestored, students]);
@@ -483,14 +481,7 @@ function SchoolDiaryApp({ user, onLogout }) {
     return action.label;
   }
 
-  const navItems = [
-    [Home, "Dashboard"], [MessageCircle, "Notice Board"], [CalendarDays, "Events"], [MessageCircle, "Messages"],
-    [Building2, "My Branch"], [Users, "Contacts"], [Wallet, "Fees"], [Star, "Attendance"],
-    [ChartNoAxesColumn, "Attendance Dashboard"], [Users, "Day Care"], [Search, "Search Users"],
-    [ChartNoAxesColumn, "Performance Report"], [FileText, "Reports"], [BookOpen, "Admission/Enquiry Form"],
-    [Truck, "Transport"], [ClipboardList, "Questionnaires"], [Package, "Manage Store"], [Store, "Store Vendor"],
-    [LayoutGrid, "Campus desk"], [Wallet, "Employee Payroll"]
-  ];
+  const navItems = schoolNavItems;
 
   async function saveEditedStudent(data, scope, photoDataUrl) {
     if (!editingStudent) return false;

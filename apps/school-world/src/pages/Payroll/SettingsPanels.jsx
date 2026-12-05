@@ -6,10 +6,11 @@ import WageRules from './WageRules.jsx';
 import ProfessionalTaxRules from './ProfessionalTaxRules.jsx';
 import SettingsStateChoice from './SettingsStateChoice.jsx';
 import {formatIncomeAmount,incomeSlabsAreContiguous,nextIncomeSlabStart} from './incomeTaxUtils.js';
+import { currencyCode, currencySymbol } from "../../school-locale.js";
 
 const present=value=>value!==''&&value!==null&&value!==undefined;
 export default function SettingsPanels({section,policy,setPolicy,meta,update,editable,saving,save,saveIncomeTaxSettings,saveNotes,field,calculationDirty}){
- const currency=policy.currency==='INR'?'₹':policy.currency||'';
+ const currency=policy.currency===currencyCode()?`${currencySymbol()}`:policy.currency||'';
  const definitions=meta.policyKeys,contributionId=React.useId();
  const invalidDefault=key=>{const value=policy.values[key],definition=definitions.find(item=>item.key===key);if(!present(value)||!definition)return false;const decimal=String(value).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');const number=Number(value);return !/^\d{1,12}(?:\.\d{1,4})?$/.test(decimal)||!Number.isFinite(number)||(definition.min_value!=null&&number<Number(definition.min_value))||(definition.max_value!=null&&number>Number(definition.max_value));};
  const input=(name,label,options={})=><PolicyInput key={name} name={name} label={label} policy={policy} definition={definitions.find(key=>key.key===name)} update={update} choices={meta.choices} {...options}/>;

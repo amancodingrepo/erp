@@ -4,7 +4,8 @@ const KNOWN_MODULES = new Set([
   "Reports", "Transport", "Questionnaires", "Manage Store", "Store Vendor",
   "Admission/Enquiry Form", "Campus desk",
   "Departments", "Programs", "Sessions", "Timetable", "Exams", "Fee Masters",
-  "Collect Fee", "Staff Directory", "Users", "Roles", "Promotion", "Campus Settings"
+  "Collect Fee", "Staff Directory", "Users", "Roles", "Promotion", "Campus Settings",
+  "Employee Payroll"
 ]);
 
 export function getNavigationHref(target = {}) {

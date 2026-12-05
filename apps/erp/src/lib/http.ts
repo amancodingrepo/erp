@@ -10,16 +10,33 @@ export function created<T>(data: T) {
   return NextResponse.json(data, { status: 201 });
 }
 
+function asHttpError(error: unknown) {
+  if (error instanceof HttpError) return error;
+  if (!error || typeof error !== "object") return null;
+  const row = error as { name?: unknown; status?: unknown; code?: unknown; message?: unknown; fields?: unknown; errors?: unknown; constructor?: { name?: string } };
+  const named = row.name === "HttpError" || row.constructor?.name === "HttpError";
+  const shaped = typeof row.status === "number" && row.status >= 400 && row.status <= 599 && typeof row.code === "string" && row.code.length > 0;
+  if ((!named && !shaped) || typeof row.status !== "number" || typeof row.code !== "string") return null;
+  return {
+    status: row.status,
+    code: row.code,
+    message: typeof row.message === "string" ? row.message : row.code,
+    fields: row.fields && typeof row.fields === "object" && !Array.isArray(row.fields) ? row.fields as Record<string, string> : undefined,
+    errors: row.errors,
+  };
+}
+
 export function fail(error: unknown) {
-  if (error instanceof HttpError) {
+  const httpError = asHttpError(error);
+  if (httpError) {
     return NextResponse.json(
       {
-        error: error.code,
-        message: error.message,
-        ...(error.fields ? { fields: error.fields } : {}),
-        ...(error.errors ? { errors: error.errors } : {}),
+        error: httpError.code,
+        message: httpError.message,
+        ...(httpError.fields ? { fields: httpError.fields } : {}),
+        ...(httpError.errors ? { errors: httpError.errors } : {}),
       },
-      { status: error.status },
+      { status: httpError.status },
     );
   }
   if (prismaErrorCode(error) === "P2002") {

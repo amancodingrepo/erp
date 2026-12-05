@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import PayrollLossOfPay from './PayrollLossOfPay.jsx';
 import {ArrowLeft,CalendarDays,Check,CheckCircle2,ChevronDown,ChevronRight,ChevronsUpDown,Clock3,HelpCircle,Info,Search,SlidersHorizontal,Tags,TriangleAlert,UserRoundCheck,UsersRound} from 'lucide-react';
+import { appLocale } from "../../school-locale.js";
 
 const useBrowserLayoutEffect=typeof window==='undefined'?useEffect:useLayoutEffect;
 export const WizardIcon=({as:Icon,...props})=><Icon aria-hidden="true" size={13} strokeWidth={1.7} {...props}/>;
@@ -28,7 +29,7 @@ export const scopeModes=[['all','All',UsersRound],['category','Category',Tags],[
 export {ArrowLeft,CalendarDays,CheckCircle2,ChevronDown,ChevronRight,Info,TriangleAlert};
 
 export function PreviewHeading({people,rows,totals,onBack,onGenerate,disabled,generateLabel='Generate Payroll'}){
- const counts=scopeCounts(people,rows),facts=new Map(rows.map(row=>[row.staff_id,row])),money=(value,currency)=>new Intl.NumberFormat('en-IN',{style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(value);
+ const counts=scopeCounts(people,rows),facts=new Map(rows.map(row=>[row.staff_id,row])),money=(value,currency)=>new Intl.NumberFormat(appLocale(),{style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(value);
  return <div className="pr-wizard-preview-heading"><div className="pr-wizard-preview-summary"><h3>Step 3 — Preview &amp; Generate</h3><div className="pr-wizard-chips">
   <span className="green"><WizardIcon as={CheckCircle2}/>{counts.withSalary} With Salary</span><span className="amber">{counts.noEarnings} No Earnings</span><span className="neutral">{counts.noSalary} No Salary</span>
   {Object.entries(totals).map(([currency,total])=><span className="pr-wizard-gross" key={currency}>Total gross: {money(total,currency)}</span>)}{!Object.keys(totals).length&&<span className="pr-wizard-gross">Total gross: —</span>}
@@ -72,7 +73,7 @@ export function PreviewList({people,rows,entries,issues,categories,shifts,depart
       const row = calculated.get(person.id);
       const employeeIssues = problems.get(person.id) || [];
       const basis = facts.get(person.id)?.basis;
-      const gross = row ? new Intl.NumberFormat('en-IN',{style:'currency',currency:row.currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(row.gross)) : '—';
+      const gross = row ? new Intl.NumberFormat(appLocale(),{style:'currency',currency:row.currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(row.gross)) : '—';
       return <tr key={person.id}>
        <td>{person.employee_code || '—'}</td>
        <td>{person.label}</td>

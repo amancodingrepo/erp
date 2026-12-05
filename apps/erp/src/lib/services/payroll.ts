@@ -249,6 +249,9 @@ export async function listPayrollRuns(campusId: string) {
       slips: {
         include: { staff: { select: { employeeId: true, firstName: true } } },
       },
+      entries: {
+        include: { staff: { select: { employeeId: true, firstName: true } } },
+      },
     },
     orderBy: [{ year: "desc" }, { month: "desc" }],
   });

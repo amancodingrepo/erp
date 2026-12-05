@@ -29,6 +29,14 @@ export async function GET(request: Request) {
           tds: s.tds.toString(),
           net: s.net.toString(),
         })),
+        entries: r.entries.map((entry) => ({
+          id: entry.id,
+          staffId: entry.staffId,
+          employeeId: entry.staff.employeeId,
+          gross: entry.gross?.toString() ?? null,
+          net: entry.net?.toString() ?? null,
+          status: entry.status,
+        })),
       })),
     });
   } catch (error) {

@@ -2,7 +2,7 @@ import { ApiError, apiRequest as transport } from '../../api.js';
 
 const STAFF_PATH = '/v1/staff?status=all';
 const STRUCTURE_PATH = '/v1/payroll/structure';
-const ELEMENTS_PATH = '/v1/payroll/elements';
+const COMPONENTS_PATH = '/v1/payroll/records/components';
 const RUNS_PATH = '/v1/payroll/runs';
 const LOANS_PATH = '/v1/payroll/loans';
 const SLABS_PATH = '/v1/payroll/slabs';
@@ -48,19 +48,22 @@ function mapStaff(rows) {
 }
 
 function mapComponent(row) {
+  const type = row.type || (row.kind === 'DEDUCTION' ? 'deduction' : 'earning');
   return {
     id: row.id,
-    label: row.name ?? null,
+    label: row.label ?? row.name ?? null,
     name: row.name ?? null,
     code: row.code ?? null,
-    type: row.kind === 'DEDUCTION' ? 'deduction' : 'earning',
-    is_active: true,
-    archived_at: null,
-    value: null,
-    calculation: null,
-    base: null,
-    primary_component: false,
-    is_statutory: row.isStatutory === true,
+    type,
+    is_active: row.is_active !== false,
+    archived_at: row.archived_at ?? null,
+    value: row.value ?? null,
+    calculation: row.calculation ?? null,
+    base: row.base ?? null,
+    rounding: row.rounding ?? null,
+    primary_component: row.primary_component === true,
+    entry_mode: row.entry_mode || 'month',
+    is_statutory: row.is_statutory === true || row.isStatutory === true,
   };
 }
 
@@ -170,20 +173,27 @@ function salarySummary(staffRows, structureRows, asOf) {
   };
 }
 
+function amountSum(rows, key) {
+  if (!rows.length || rows.every(row => row[key] == null || row[key] === '')) return null;
+  return rows.reduce((total, row) => total + Number(row[key] || 0), 0);
+}
+
 function mapRun(run) {
   const slips = Array.isArray(run.slips) ? run.slips : [];
+  const entries = Array.isArray(run.entries) ? run.entries : [];
+  const people = slips.length ? slips : entries;
   const month = String(run.month).padStart(2, '0');
-  const sum = key => slips.reduce((total, slip) => total + Number(slip[key] || 0), 0);
   return {
     id: run.id,
     month: `${run.year}-${month}-01`,
     status: String(run.status || '').toLowerCase(),
-    employees: slips.length,
+    employees: people.length,
     run_sequence: null,
-    gross: slips.length ? sum('gross') : null,
-    net: slips.length ? sum('net') : null,
-    staff_ids: slips.map(slip => slip.staffId),
+    gross: amountSum(people, 'gross'),
+    net: amountSum(people, 'net'),
+    staff_ids: people.map(person => person.staffId),
     slips,
+    entries,
     created_at: null,
     created_by_name: null,
   };
@@ -241,6 +251,87 @@ function mapSlab(row) {
   };
 }
 
+function unwrapData(body) {
+  if (body && typeof body === 'object' && Object.prototype.hasOwnProperty.call(body, 'data')) return body.data;
+  return body;
+}
+
+function asRows(body) {
+  const data = unwrapData(body);
+  if (Array.isArray(data)) return { rows: data };
+  if (data && Array.isArray(data.rows)) return data;
+  return { rows: [] };
+}
+
+function applyRevisions(summary, revisions, asOf) {
+  const latest = new Map();
+  for (const row of revisions) {
+    if (asOf && row.effective_from && row.effective_from > asOf) continue;
+    const current = latest.get(row.staff_id);
+    if (!current || String(row.effective_from || '') > String(current.effective_from || '')) latest.set(row.staff_id, row);
+  }
+  return {
+    ...summary,
+    rows: summary.rows.map(row => {
+      const revision = latest.get(row.staff_id);
+      if (!revision) return row;
+      const type = String(revision.input_type || '').toLowerCase();
+      const amount = revision.input_amount == null ? null : Number(revision.input_amount);
+      return {
+        ...row,
+        revision_id: revision.id || row.revision_id,
+        input_type: revision.input_type ?? null,
+        gross: type === 'gross' && amount != null ? amount : row.gross,
+        ctc: type === 'ctc' && amount != null ? amount : row.ctc,
+        total_ctc: type === 'ctc' && amount != null ? amount : row.total_ctc,
+      };
+    }),
+  };
+}
+
+const WRITE_ROOTS = [
+  '/payroll/records',
+  '/payroll/import',
+  '/payroll/policies',
+  '/payroll/increments',
+  '/payroll/runs',
+  '/payroll/payments',
+  '/payroll/professional-tax',
+  '/payroll/salary-preview',
+  '/payroll/bank-masters',
+  '/payroll/components',
+  '/payroll/assignments',
+  '/payroll/wage-skills',
+  '/payroll/wage-zones',
+  '/payroll/wage-rates',
+  '/payroll/wage-assignments',
+  '/payroll/leave-packages',
+  '/payroll/leave-package-policies',
+  '/payroll/benefits',
+  '/payroll/mappings',
+];
+
+const V1_READS = [
+  '/payroll/leave-packages',
+  '/payroll/wage-catalog',
+  '/payroll/benefits',
+  '/payroll/benefit-schedules',
+  '/payroll/mappings',
+  '/payroll/muster',
+  '/payroll/salary-register',
+  '/payroll/challans',
+  '/payroll/export',
+];
+
+export function resolvePayrollWrite(method, path) {
+  const [pathname] = splitPath(path);
+  const verb = String(method || 'GET').toUpperCase();
+  if (verb === 'GET' || verb === 'HEAD') return null;
+  if (verb === 'POST' && pathname === '/payroll/runs') return '/v1/payroll/runs/draft';
+  if (WRITE_ROOTS.some(root => pathname === root || pathname.startsWith(root + '/'))) return `/v1${pathname}`;
+  return null;
+}
+
 function splitPath(path) {
   const value = String(path || '');
   const mark = value.indexOf('?');
@@ -250,7 +341,6 @@ function splitPath(path) {
 function emptyCollection(pathname) {
   if (pathname === '/payroll/leave-packages') return { policies: [], assignments: [] };
   if (pathname === '/payroll/wage-catalog') return { zones: [], skills: [], rates: [], assignments: [] };
-  if (pathname === '/payroll/payslip-register') return { entries: [], months: [], runs: [] };
   if (pathname === '/payroll/benefits') return { entries: [], months: [], locked: false, currency: null, policy_id: null };
   if (pathname === '/payroll/mappings') return { rows: [], members: [] };
   if (pathname === '/payroll/runs/scope') return null;
@@ -296,47 +386,37 @@ export function createPayrollApi(request) {
     const page = payrollPage();
     if (pathname === '/payroll/meta') {
       const bundle = await staffBundle();
-      const components = componentPages.has(page) ? rowsOf(await read(ELEMENTS_PATH)).map(mapComponent) : [];
-      return emptyMeta(bundle, components);
+      const components = componentPages.has(page) ? asRows(await read(COMPONENTS_PATH)).rows.map(mapComponent) : [];
+      const meta = emptyMeta(bundle, components);
+      if (page === 'settings' || page === 'runs') {
+        const catalog = unwrapData(await read('/v1/payroll/catalog')) || {};
+        meta.academicYears = Array.isArray(catalog.academicYears) ? catalog.academicYears : [];
+        meta.policies = Array.isArray(catalog.policies) ? catalog.policies : [];
+        meta.policyKeys = Array.isArray(catalog.policyKeys) ? catalog.policyKeys : [];
+      }
+      if (page === 'bank-masters') {
+        meta.options.bankMasters = asRows(await read('/v1/payroll/records/bankMasters')).rows;
+      }
+      return meta;
     }
     if (pathname === '/payroll/salary-summary') {
       const asOf = new URLSearchParams(search).get('as_of');
-      const [bundle, structure] = await Promise.all([staffBundle(), read(STRUCTURE_PATH)]);
-      return salarySummary(bundle.staff, rowsOf(structure), asOf);
+      const [bundle, structure, revisions] = await Promise.all([
+        staffBundle(),
+        read(STRUCTURE_PATH),
+        read('/v1/payroll/records/revisions'),
+      ]);
+      return applyRevisions(salarySummary(bundle.staff, rowsOf(structure), asOf), rowsOf(revisions), asOf);
     }
     if (pathname === '/payroll/runs') {
       return { rows: rowsOf(await read(RUNS_PATH)).map(mapRun) };
     }
     if (pathname === '/payroll/runs/scope') {
-      const month = new URLSearchParams(search).get('month') || '';
-      return { month: /^\d{4}-\d{2}$/.test(month) ? `${month}-01` : null, rows: [], school_name: null };
+      return unwrapData(await read(`/v1/payroll/runs/scope?${search}`));
     }
     const runMatch = pathname.match(/^\/payroll\/runs\/([^/]+)$/);
-    if (runMatch) {
-      const [runsBody, bundle] = await Promise.all([read(RUNS_PATH), staffBundle()]);
-      const run = rowsOf(runsBody).map(mapRun).find(item => item.id === runMatch[1]);
-      if (!run) throw new ApiError('Payroll run not found.', 404, 'not_found');
-      const people = new Map(bundle.staff.map(person => [person.id, person]));
-      return {
-        run,
-        lines: [],
-        entries: run.slips.map(slip => {
-          const person = people.get(slip.staffId);
-          const parts = [slip.pf, slip.esi, slip.pt, slip.tds];
-          return {
-            id: slip.id,
-            staff_id: slip.staffId,
-            employee_name: person?.label ?? null,
-            employee_code: slip.employeeId ?? person?.employee_code ?? null,
-            gross: slip.gross ?? null,
-            net: slip.net ?? null,
-            deductions: parts.every(part => part == null || part === '') ? null : parts.reduce((total, part) => total + Number(part || 0), 0),
-            paid_days: null,
-            base_days: null,
-            currency: null,
-          };
-        }),
-      };
+    if (runMatch && !['preview', 'draft', 'scope'].includes(runMatch[1])) {
+      return unwrapData(await read(`/v1/payroll/runs/${runMatch[1]}`));
     }
     if (pathname === '/payroll/slabs') {
       // Existing slabs GET can still insert defaults. This client adds none.
@@ -356,8 +436,24 @@ export function createPayrollApi(request) {
       if (!loan) throw new ApiError('Loan not found.', 404, 'not_found');
       return loanDetail(mapLoanRow(loan, people));
     }
-    if (pathname.startsWith('/payroll/policies/')) {
-      throw new ApiError('No payroll policy is saved.', 404, 'not_found');
+    if (pathname.startsWith('/payroll/records') || pathname === '/payroll/payments' || pathname.startsWith('/payroll/policies/')) {
+      const query = search ? `?${search}` : '';
+      const body = await read(`/v1${pathname}${query}`);
+      if (pathname.startsWith('/payroll/policies/')) return unwrapData(body);
+      return asRows(body);
+    }
+    const slip = pathname.match(/^\/payroll\/payslips\/([^/]+)$/);
+    if (slip && slip[1] !== 'pdf') {
+      return read(`/v1/payroll/payslips/${encodeURIComponent(slip[1])}?format=html`);
+    }
+    if (pathname === '/payroll/payslip-print') {
+      return read(`/v1/payroll/payslip-print${search ? `?${search}` : ''}`);
+    }
+    if (pathname === '/payroll/payslip-register') {
+      return unwrapData(await read(`/v1/payroll/payslip-register${search ? `?${search}` : ''}`));
+    }
+    if (V1_READS.some(root => pathname === root)) {
+      return unwrapData(await read(`/v1${pathname}${search ? `?${search}` : ''}`));
     }
     return emptyCollection(pathname);
   }
@@ -369,21 +465,89 @@ function unavailable() {
   return Promise.reject(new ApiError('This payroll action is not available yet.', 501, 'not_available'));
 }
 
+function write(method, path, body) {
+  const target = resolvePayrollWrite(method, path);
+  if (!target) return unavailable();
+  return transport(target, { method, body }).then(unwrapData);
+}
+
 const live = createPayrollApi(path => transport(path, { method: 'GET' }));
 
 export const invalidatePayrollReads = () => live.invalidate();
 export const apiGet = path => live.apiGet(path);
-export const apiPost = () => unavailable();
-export const apiPut = () => unavailable();
-export const apiPatch = () => unavailable();
-export const apiDelete = () => unavailable();
-export function apiRequest(path, options = {}) {
-  const method = String(options.method || 'GET').toUpperCase();
-  if (method === 'GET') return apiGet(path);
-  return unavailable();
+export const apiPost = (path, body) => write('POST', path, body);
+export const apiPut = (path, body) => write('PUT', path, body);
+export const apiPatch = (path, body) => write('PATCH', path, body);
+export const apiDelete = path => write('DELETE', path);
+async function fetchPayrollFile(target) {
+  const response = await fetch(`/api${target}`, { method: 'GET', credentials: 'same-origin' });
+  const type = response.headers.get('content-type') || '';
+  if (!response.ok) {
+    let code = 'API_ERROR';
+    let message = `Request failed (${response.status}).`;
+    if (type.includes('application/json')) {
+      const body = await response.json().catch(() => ({}));
+      code = body.error || code;
+      message = body.message || message;
+    }
+    throw new ApiError(message, response.status, code);
+  }
+  return response;
 }
-export function downloadApiFile() {
-  return unavailable();
+
+export async function apiRequest(path, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  if (method === 'GET') {
+    const target = payrollDownloadPath(path);
+    if (target) return fetchPayrollFile(target);
+    return apiGet(path);
+  }
+  return write(method, path, options.body);
+}
+export function payrollDownloadPath(path) {
+  const payslip = payslipPdfPath(path);
+  if (payslip) return payslip;
+  const [pathname, search] = splitPath(path);
+  const query = search ? `?${search}` : '';
+  if (pathname === '/payroll/benefits/pdf' || pathname === '/payroll/benefits/export' || pathname === '/payroll/bill-book/salary-journal.pdf') {
+    return `/v1${pathname}${query}`;
+  }
+  if (['/payroll/muster', '/payroll/salary-register', '/payroll/challans', '/payroll/export'].includes(pathname) && /(^|&)format=/.test(search)) {
+    return `/v1${pathname}${query}`;
+  }
+  return null;
+}
+
+export function payslipPdfPath(path) {
+  const [pathname, search] = splitPath(path);
+  if (pathname === '/payroll/payslips/pdf') {
+    return `/v1/payroll/payslips?format=pdf${search ? `&${search}` : ''}`;
+  }
+  const folder = pathname.match(/^\/payroll\/payslips\/([^/]+)\/pdf$/);
+  if (folder) return `/v1/payroll/payslips/${encodeURIComponent(folder[1])}?format=pdf`;
+  const dotted = pathname.match(/^\/payroll\/payslips\/([^/]+)\.pdf$/);
+  if (dotted) return `/v1/payroll/payslips/${encodeURIComponent(dotted[1])}?format=pdf`;
+  return null;
+}
+
+export async function downloadApiFile(path, fallbackName = 'export.csv') {
+  const target = payrollDownloadPath(path);
+  if (!target) return unavailable();
+  const response = await fetchPayrollFile(target);
+  const type = response.headers.get('content-type') || '';
+  const file = type.includes('application/pdf') || type.includes('text/csv') || type.includes('spreadsheet') || type.includes('octet-stream');
+  if (!file) throw new ApiError('The download endpoint did not return a file.', 502, 'not_pdf');
+  if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return response;
+  const blob = await response.blob();
+  const disposition = response.headers.get('content-disposition') || '';
+  const name = disposition.match(/filename="?([^";]+)"?/i)?.[1] || fallbackName;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  if (typeof window !== 'undefined') window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return response;
 }
 
 export { ApiError };
