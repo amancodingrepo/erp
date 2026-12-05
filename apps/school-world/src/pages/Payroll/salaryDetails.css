@@ -72,7 +72,7 @@
 .mh-page-salary .mh-metrics { background: #fcfdfd; border-top: 1px solid #e9eef0; }
 .mh-page-salary .mh-metrics > div { border-radius: 7px; border-inline-start-width: 3px; }
 .mh-page-salary .mh-metrics small { color: #426778; }
-.mh-page-salary .mh-table { min-width: 890px; }
+.mh-page-salary .mh-table { min-width: 0; }
 .mh-page-salary .mh-table th { font-size: 10px; color: #465d70; }
 .mh-page-salary .mh-table th small { display: block; text-transform: none; color: #556979; }
 .mh-page-salary .mh-employee strong { font-size: 12px; overflow-wrap: anywhere; }
@@ -134,8 +134,10 @@ html:has(.payroll-module-app) { scroll-padding-top: 72px; }
 .mh-page-salary .sw-salary-range { padding-bottom: 9px; font-size: 11px; }
 .mh-page-salary .mh-metrics { padding: 9px 15px; }
 .mh-page-salary .mh-metrics > div { border-inline-start-width: 1px; border-radius: 8px; }
-.monitor-payroll.mh-page-salary .mh-register .mh-table { width: 100%; min-width: 880px; table-layout: fixed; }
-html body #root .mh-page-salary .mh-register thead th { height: 50px; min-width: 0; padding: 8px !important; font-size: 10px !important; line-height: 1.25 !important; font-weight: 550 !important; white-space: normal; }
+.mh-page-salary .mh-register,
+.mh-page-salary .mh-table-wrap { min-width: 0; max-width: 100%; }
+.monitor-payroll.mh-page-salary .mh-register .mh-table { width: 100%; min-width: 640px; table-layout: fixed; }
+html body #root .mh-page-salary .mh-register thead th { height: auto; min-height: 50px; min-width: 0; padding: 8px !important; font-size: 10px !important; line-height: 1.25 !important; font-weight: 550 !important; white-space: normal; overflow-wrap: anywhere; }
 html body #root .mh-page-salary .mh-register tbody td { min-width: 0; padding: 8px !important; height: 72px; font-size: 12px !important; line-height: 1.35 !important; overflow-wrap: anywhere; }
 .mh-page-salary .mh-employee strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .monitor-payroll.mh-page-salary .mh-salary-value { width: 100%; min-width: 0; min-height: 36px; font-size: 13px; }
@@ -143,7 +145,10 @@ html body #root .mh-page-salary .mh-register tbody td { min-width: 0; padding: 8
 .mh-page-salary .mh-salary-auto small { font-size: 9px; }
 .mh-page-salary .mh-salary-auto strong { font-size: 12px; white-space: normal; }
 .mh-page-salary .sw-salary-badges .mh-badge { font-size: 10px; padding: 2px 6px; }
-.mh-page-salary .mh-row-actions { gap: 2px; min-width: 0; }
+.monitor-payroll.mh-page-salary .mh-salary-value,
+.monitor-payroll.mh-page-salary .sw-salary-effective,
+.mh-page-salary .sw-no-salary { white-space: normal; }
+.mh-page-salary .mh-row-actions { gap: 2px; min-width: 0; flex-wrap: wrap; }
 .mh-page-salary .mh-row-actions button { padding: 4px; flex: none; }
 .mh-page-salary .mh-row-actions svg { width: 14px; height: 14px; }
 
@@ -151,7 +156,7 @@ html body #root .mh-page-salary .mh-register tbody td { min-width: 0; padding: 8
 .monitor-payroll.mh-page-salary .mh-metrics strong { font-weight: 700; }
 
 /* Salary Details reference treatment. Keep these overrides inside the drawer. */
-.monitor-payroll .sw-salary-drawer { width:min(672px,100vw);color:#344767;font-size:13px;--mh-accent:#24247b; }
+.monitor-payroll .sw-salary-drawer { width:min(672px,100%);color:#344767;font-size:13px;--mh-accent:#24247b; }
 .sw-salary-drawer > header { padding:18px 22px 10px;border-bottom:0; }
 .sw-salary-drawer > header h2 { color:#111;font-size:16px;font-weight:600; }
 .sw-salary-drawer > header p { color:#808080; }
