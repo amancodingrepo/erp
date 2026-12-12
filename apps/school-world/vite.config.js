@@ -14,6 +14,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         app: resolve(projectRoot, 'index.html'),
+        library: resolve(projectRoot, 'library.html'),
         performanceReportLab: resolve(projectRoot, 'lab/performance-report/index.html')
       }
     }

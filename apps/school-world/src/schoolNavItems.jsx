@@ -1,5 +1,5 @@
 import {
-  BookOpen, Home, MessageCircle, CalendarDays, Building2, Users, Wallet, Star,
+  BookOpen, Home, Library, MessageCircle, CalendarDays, Building2, Users, Wallet, Star,
   ChartNoAxesColumn, Search, FileText, Truck, ClipboardList, Package, Store, LayoutGrid,
 } from "lucide-react";
 
@@ -24,6 +24,7 @@ export const schoolNavItems = [
   [Package, "Manage Store"],
   [Store, "Store Vendor"],
   [LayoutGrid, "Campus desk"],
+  [Library, "Library Management"],
   [Wallet, "Employee Payroll"],
   [Building2, "Departments"],
   [BookOpen, "Programs"],

@@ -1,4 +1,6 @@
 const API_PREFIX = '/api';
+let workspaceSchoolId = null;
+export function setWorkspaceSchool(id) { workspaceSchoolId = id || null; }
 
 export class ApiError extends Error {
   constructor(message, status = 500, code = 'API_ERROR') { super(message); this.name = 'ApiError'; this.status = status; this.code = code; }
@@ -8,6 +10,7 @@ export async function apiRequest(path, options = {}) {
   const headers = new Headers(options.headers || {});
   const hasBody = options.body !== undefined && options.body !== null;
   if (hasBody && !(options.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (workspaceSchoolId) headers.set('X-Workspace-School', workspaceSchoolId);
   const response = await fetch(`${API_PREFIX}${path.startsWith('/') ? path : `/${path}`}`, {
     ...options, headers, credentials: 'same-origin',
     body: hasBody && typeof options.body !== 'string' && !(options.body instanceof FormData) ? JSON.stringify(options.body) : options.body
