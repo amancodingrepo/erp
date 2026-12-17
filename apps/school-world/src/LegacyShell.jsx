@@ -8,15 +8,15 @@ import { getNavigationHref, getModuleNavigationTarget, handleNavigationClick } f
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { schoolNavItems } from "./schoolNavItems.jsx";
 
-export function LegacyHeader({ onBack, isAdmission = false, onNotify }) {
+export function LegacyHeader({ onBack, isAdmission = false, onNotify, navToggle = null }) {
   const schoolName = useSchoolName();
   return <header className="legacy-topbar">
-    <div className="legacy-brand"><BookOpen size={20}/><span>School World</span></div>
+    <div className="legacy-brand">{navToggle}<BookOpen size={20}/><span>School World</span></div>
     <div className="legacy-school-name">{schoolName}</div>
     <TopbarActions onNotify={onNotify} />
   </header>;
 }
-export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSelect, onOpenAdmission, activeModule = "", backLabel, payrollNav = null }) {
+export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSelect, onOpenAdmission, activeModule = "", backLabel, payrollNav = null, collapsed = false }) {
   const links = schoolNavItems;
   const schoolName = useSchoolName();
   const session = useDatabaseSession();
@@ -36,7 +36,7 @@ export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSel
   const schoolLinks = payrollNav && payrollAt >= 0
     ? <div className="app-sidebar-modules"><div className="app-sidebar-chip-row">{links.slice(0, payrollAt + 1).map(item)}</div>{payrollNav}<div className="app-sidebar-chip-row">{links.slice(payrollAt + 1).map(item)}</div></div>
     : links.map(item);
-  return <aside className="legacy-sidebar app-sidebar-parity">
+  return <aside id="school-module-sidebar" className="legacy-sidebar app-sidebar-parity" aria-hidden={collapsed ? "true" : undefined} inert={collapsed ? "" : undefined}>
     <div className="school-logo school-logo-tenant">
       <SchoolLogo />
     </div>

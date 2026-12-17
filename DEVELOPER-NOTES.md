@@ -557,7 +557,7 @@ Status: all 323 Campus desk entries now open a native School World screen, and n
 5. **Afterwards:**
    - Reset staff passwords, because older versions sent password hashes in staff API responses.
    - Save the campus mail server under Email Setting so login emails go out.
-   - Fix the nightly backup: point `ERP_BACKUP_URL` at the Lightsail host's `/api/v1/backup/job` and put a matching `BACKUP_JOB_TOKEN` (16+ characters) in `/opt/campus-erp/app.env`. This is a server setting, so the owner does it.
+   - The nightly backup URL is `https://erp.schoolworld.online/api/v1/backup/job` (`ERP_BACKUP_URL`, updated 2026-12-17). The remaining server setting is a matching `BACKUP_JOB_TOKEN` (16+ characters) in `/opt/campus-erp/app.env` and `ERP_BACKUP_TOKEN`. Until those match, the job answers 401 instead of writing a dump.
 
 **Rollback:**
 - **App only:** this release has no database migration, so going back is safe at any time. Revert the merge commit on `main` (`git revert -m 1 <merge sha>`) and push. That deploys the previous code, again behind CI and the health check.

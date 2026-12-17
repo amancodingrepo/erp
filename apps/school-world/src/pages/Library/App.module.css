@@ -229,6 +229,24 @@
   color: #64748b;
 }
 
+.breadcrumbLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.breadcrumbLink:hover {
+  color: #0f172a;
+}
+
+.loadingPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+}
+
 .breadcrumbCurrent {
   color: #0f172a;
   font-weight: 600;

@@ -32,5 +32,5 @@ export default function LibraryModule(){
   window.addEventListener('library:navigate',update);window.addEventListener('popstate',update);window.addEventListener('message',receive);
   return()=>{window.removeEventListener('library:navigate',update);window.removeEventListener('popstate',update);window.removeEventListener('message',receive);};
  },[]);
- return <iframe ref={frame} title="Library Management" src={src} style={{display:'block',border:0,width:'100%',height:'calc(100vh - 90px)',minHeight:500}}/>;
+ return <iframe ref={frame} className="library-frame" title="Library Management" src={src}/>;
 }

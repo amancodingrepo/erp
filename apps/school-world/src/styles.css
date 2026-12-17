@@ -9214,3 +9214,91 @@ html[data-sd-theme] .db-auth-steps li::before{background:var(--sd-primary)!impor
 html[data-sd-theme] .db-auth-steps strong{color:var(--sd-text)!important}
 html[data-sd-theme] .db-auth-steps span{color:var(--sd-muted)!important}
 html[data-sd-theme] .db-auth-secondary{background:var(--sd-surface)!important;color:var(--sd-text)!important;border-color:var(--sd-border)!important}
+
+/* Library keeps its own sidebar. The school sidebar starts hidden and opens
+   beside it from the top-bar control, the same two-column pattern as Shopify. */
+.library-nav-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-right:4px;
+  min-height:34px;
+  padding:0 10px;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:8px;
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  font-size:13px;
+  font-weight:650;
+  line-height:1;
+}
+.library-nav-toggle:hover{background:rgba(255,255,255,.16)}
+.library-nav-toggle:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.legacy-app.library-module-app{--school-nav-width:236px}
+.legacy-app.library-module-app .module-footer-note{display:none}
+.legacy-app.library-module-app .module-main{margin-left:0;padding:64px 0 0;background:#f8fafc}
+.legacy-app.library-module-app .library-frame{display:block;width:100%;height:calc(100vh - 64px);min-height:480px;border:0;background:#f8fafc}
+.legacy-app.library-module-app .app-sidebar-parity{
+  width:var(--school-nav-width);
+  transform:translateX(-100%);
+  visibility:hidden;
+  pointer-events:none;
+  transition:transform .18s ease, visibility .18s ease;
+}
+.legacy-app.library-module-app.library-school-nav-open .app-sidebar-parity{
+  transform:none;
+  visibility:visible;
+  pointer-events:auto;
+}
+.legacy-app.library-module-app.library-school-nav-open .legacy-main{margin-left:var(--school-nav-width)}
+.legacy-app.library-module-app .library-school-nav-backdrop{display:none}
+@media (min-width:901px) and (max-width:1250px){
+  .legacy-app.library-module-app{--school-nav-width:205px}
+}
+@media (max-width:900px){
+  .legacy-app.library-module-app .app-sidebar-parity{
+    position:fixed;
+    top:64px;
+    left:0;
+    bottom:0;
+    width:min(280px,86vw);
+    height:auto;
+    max-height:none;
+    margin-top:0;
+    display:flex;
+    overflow:hidden;
+    border-right:1px solid #e4eaf3;
+    border-bottom:0;
+    z-index:28;
+  }
+  .legacy-app.library-module-app .app-sidebar-parity .school-logo{display:block}
+  .legacy-app.library-module-app .app-sidebar-parity .app-sidebar-nav{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    height:0;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+  .legacy-app.library-module-app .app-sidebar-parity .nav-item{width:100%;white-space:normal}
+  .legacy-app.library-module-app.library-school-nav-open .legacy-main{margin-left:0}
+  .legacy-app.library-module-app .library-school-nav-backdrop{
+    display:block;
+    position:fixed;
+    inset:64px 0 0;
+    z-index:27;
+    border:0;
+    padding:0;
+    background:rgba(15,23,42,.35);
+    cursor:pointer;
+  }
+}
+@media (max-width:760px){
+  .library-nav-toggle span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .legacy-app.library-module-app .module-main{padding-top:56px}
+  .legacy-app.library-module-app .library-frame{height:calc(100vh - 56px)}
+  .legacy-app.library-module-app .app-sidebar-parity,
+  .legacy-app.library-module-app .library-school-nav-backdrop{top:56px}
+  .legacy-app.library-module-app .library-school-nav-backdrop{inset:56px 0 0}
+}

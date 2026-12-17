@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import {readLibraryPage,validLibraryPage} from './libraryNavigation.js';
+import {hrefOneLayerAbove} from '../../navigation.js';
 import LibrarySidebar from './LibrarySidebar.jsx';
 import {
   Armchair,
@@ -281,7 +282,8 @@ export default function App() {
   async function refreshAfter<T>(action:()=>Promise<T>){const result=await action();await reloadData();return result;}
 
 
-  if(!settings) return <div className={styles.shell} role="status">{toastMsg || 'Loading library…'}</div>;
+  const parentHref = hrefOneLayerAbove(window.location.href);
+  if(!settings) return <div className={styles.shell}><div className={styles.loadingPanel} role="status"><a className={styles.breadcrumbLink} href={parentHref || '/'} target="_top">School World</a><p>{toastMsg || 'Loading library…'}</p></div></div>;
   if(opacViewOpen&&opacData)return <>
     <StudentOpacPortal schoolName={opacData.school?.schoolName||settings.libraryName} schoolCode={opacData.school?.schoolCode||settings.branchCode}
       activeSchoolId={opacData.activeSchoolId} books={opacData.books||[]} members={opacData.members||[]} circulations={opacData.circulations||[]}
@@ -316,6 +318,8 @@ export default function App() {
             </button>
             <div>
               <div className={styles.breadcrumbs}>
+                <a className={styles.breadcrumbLink} href={parentHref || '/'} target="_top">School World</a>
+                <ChevronRight size={13} />
                 <button
                   type="button"
                   onClick={() => navigateModule('dashboard')}

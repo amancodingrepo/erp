@@ -28,7 +28,7 @@ import { Toaster } from "sileo";
 import { showToast } from "./notify.js";
 
 import { parseCsvRows, downloadCsvFile } from "./shared/csvUtils.js";
-import { getNavigationHref, getModuleNavigationTarget, readUrlNavigation } from "./navigation.js";
+import { getNavigationHref, getModuleNavigationTarget, installCanonicalParent, readUrlNavigation } from "./navigation.js";
 import { currentAcademicYear, optionsFromBootstrap } from "./school-options.js";
 import SchoolTabIcon from "./components/topbar/SchoolTabIcon.jsx";
 import { clearLegacyStorage, readStoredNavigation, saveStoredNavigation } from "./browser-storage.js";
@@ -75,6 +75,7 @@ function syncNavigationUrl(target) {
     if (nextUrl === currentUrl) return;
     // Each meaningful in-app page visit gets its own browser-history entry.
     window.history.pushState({ schoolWorldNavigation: target }, "", nextUrl);
+    window.dispatchEvent(new Event("schoolworld:navigate"));
   } catch (error) {
     console.warn("Could not update the current navigation URL.", error);
   }
@@ -726,6 +727,20 @@ function SchoolDiaryApp({ user, onLogout }) {
   return <ManageStudentsPage context={manageStudentsContext} />;
 }
 
+function CanonicalParentLink() {
+  useEffect(() => {
+    const apply = () => installCanonicalParent(window.location.href);
+    apply();
+    window.addEventListener("popstate", apply);
+    window.addEventListener("schoolworld:navigate", apply);
+    return () => {
+      window.removeEventListener("popstate", apply);
+      window.removeEventListener("schoolworld:navigate", apply);
+    };
+  }, []);
+  return null;
+}
+
 function ApplicationRoot() {
   const { user, loading, logout } = useDatabaseSession();
   if (loading) return <SchoolWorldLoadingSkeleton mode="session" label="Checking your session" />;
@@ -737,4 +752,4 @@ function ApplicationRoot() {
   return <SchoolDiaryApp user={user} onLogout={logout} />;
 }
 
-createRoot(document.getElementById("root")).render(<LanguageProvider><DatabaseSessionProvider><SchoolTabIcon /><DialogProvider><ApplicationRoot /><Toaster position="top-right" offset={{ top: 76, right: 16 }} options={{ duration: 4500 }} /></DialogProvider></DatabaseSessionProvider></LanguageProvider>);
+createRoot(document.getElementById("root")).render(<LanguageProvider><DatabaseSessionProvider><SchoolTabIcon /><CanonicalParentLink /><DialogProvider><ApplicationRoot /><Toaster position="top-right" offset={{ top: 76, right: 16 }} options={{ duration: 4500 }} /></DialogProvider></DatabaseSessionProvider></LanguageProvider>);

@@ -25,7 +25,7 @@ import CampusDeskPage from "../pages/CampusDesk/CampusDeskPage.jsx";
 import PayrollModule from "../pages/Payroll/PayrollModule.jsx";
 import LibraryModule from "../pages/Library/LibraryModule.jsx";
 import PayrollSidebar from "../pages/Payroll/PayrollSidebar.jsx";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, PanelLeft } from "lucide-react";
 
 
 const moduleDescriptions = {
@@ -172,9 +172,22 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
   const isMyBranchFlow = moduleName === "My Branch" || backLabel === "Back to My Branch";
   const payrollModule = moduleName === "Employee Payroll";
   const libraryModule = moduleName === "Library Management";
-  return <div className={`legacy-app sidebar-module-app${isMyBranchFlow ? " my-branch-page" : ""}${payrollModule ? " payroll-module-app" : ""}${moduleName === "Dashboard" ? " dashboard-module-app" : ""}${moduleName === "Notice Board" ? " notice-board-module-app" : ""}${moduleName === "Contacts" ? " contacts-module-app" : ""}${moduleName === "Messages" ? " messages-module-app" : ""}`}>
-    <LegacyHeader />
-    <LegacySidebar onBack={onBack} onNotify={notify} onModuleSelect={onSelectModule} onOpenAdmission={onOpenAdmission} activeModule={isMyBranchFlow ? "My Branch" : moduleName} backLabel={backLabel} payrollNav={payrollModule ? <PayrollSidebar /> : null} />
+  const [schoolNavOpen, setSchoolNavOpen] = useState(() => {
+    if (moduleName !== "Library Management") return false;
+    try { return sessionStorage.getItem("schoolworld.librarySchoolNav") === "open"; } catch { return false; }
+  });
+  const toggleSchoolNav = () => {
+    setSchoolNavOpen(open => {
+      const next = !open;
+      try { sessionStorage.setItem("schoolworld.librarySchoolNav", next ? "open" : "closed"); } catch { /* keep the click working */ }
+      return next;
+    });
+  };
+  const schoolNavToggle = libraryModule ? <button type="button" className="library-nav-toggle" aria-expanded={schoolNavOpen} aria-controls="school-module-sidebar" onClick={toggleSchoolNav}><PanelLeft size={18}/><span>{schoolNavOpen ? t("Hide modules") : t("School modules")}</span></button> : null;
+  return <div className={`legacy-app sidebar-module-app${isMyBranchFlow ? " my-branch-page" : ""}${payrollModule ? " payroll-module-app" : ""}${libraryModule ? " library-module-app" : ""}${libraryModule && schoolNavOpen ? " library-school-nav-open" : ""}${moduleName === "Dashboard" ? " dashboard-module-app" : ""}${moduleName === "Notice Board" ? " notice-board-module-app" : ""}${moduleName === "Contacts" ? " contacts-module-app" : ""}${moduleName === "Messages" ? " messages-module-app" : ""}`}>
+    <LegacyHeader navToggle={schoolNavToggle} />
+    {libraryModule && schoolNavOpen ? <button type="button" className="library-school-nav-backdrop" aria-label={t("Hide modules")} onClick={toggleSchoolNav} /> : null}
+    <LegacySidebar onBack={onBack} onNotify={notify} onModuleSelect={onSelectModule} onOpenAdmission={onOpenAdmission} activeModule={isMyBranchFlow ? "My Branch" : moduleName} backLabel={backLabel} payrollNav={payrollModule ? <PayrollSidebar /> : null} collapsed={libraryModule && !schoolNavOpen} />
     <main className="legacy-main module-main">
       {!isMyBranchSubpage && !payrollModule && !libraryModule && <div className={"module-page-heading" + (backLabel === "Back to Notice Board" || backLabel === "Back to Manage Students" ? " no-back" : "")}><div>{backLabel !== "Back to Notice Board" && backLabel !== "Back to Manage Students" && <button type="button" className="edit-back-button" onClick={onBack}><ArrowLeft size={15}/> {t(backLabel)}</button>}<h1>{t(moduleName)}</h1><p>{t(moduleDescriptions[moduleName] || "School World module")}</p></div></div>}
       

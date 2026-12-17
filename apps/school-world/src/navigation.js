@@ -35,6 +35,39 @@ export function handleNavigationClick(event, navigate) {
   navigate?.();
 }
 
+/** The School World page one layer above a library visit. Null on other pages. */
+export function hrefOneLayerAbove(href) {
+  const current = new URL(href, window.location.origin);
+  const onLibraryFile = current.pathname.endsWith("/library.html");
+  const onLibraryModule = current.searchParams.get("module") === "Library Management";
+  if (!onLibraryFile && !onLibraryModule) return null;
+  const parent = new URL(current.href);
+  parent.hash = "";
+  if (onLibraryFile) {
+    parent.pathname = current.pathname.replace(/library\.html$/, "index.html");
+    parent.search = "";
+    parent.searchParams.set("module", "Library Management");
+    return parent.href;
+  }
+  parent.searchParams.delete("libraryPage");
+  return parent.href;
+}
+
+export function installCanonicalParent(href) {
+  const target = hrefOneLayerAbove(href);
+  const existing = document.head.querySelector('link[rel="canonical"][data-school-world="parent"]');
+  if (!target) {
+    existing?.remove();
+    return null;
+  }
+  const link = existing || document.createElement("link");
+  link.rel = "canonical";
+  link.dataset.schoolWorld = "parent";
+  link.href = target;
+  if (!existing) document.head.appendChild(link);
+  return target;
+}
+
 export function readUrlNavigation() {
   const params = new URLSearchParams(window.location.search);
   const requestedView = params.get("view");
