@@ -37,6 +37,34 @@ A Parent Phone may be shared by up to 3 students. The fourth use is rejected. Th
 
 ---
 
+## Library desk stays on “Loading library…” (2026-12-17)
+
+The School World library page (`/school-world/library.html`) stays on “Loading library…”. That text is the fallback in `LibraryApp` when `settings` never arrives. The page does call `GET /api/library/state`. A signed-in call on the live desk returned **500 in 367ms**, body exactly `{"error":"internal_error","message":"Library request failed."}`. The toast shows that sentence for 2.8 seconds, then the loader comes back because `settings` is still missing. Logged out, the same call is 401.
+
+The sentence is useless on purpose. The library route replaces any status-500 message with “Library request failed.” The real Postgres or TLS error never reaches the browser.
+
+### What we ruled out
+
+A local copy of the deployed schema does not 500. Database `erp_aws_emu` on local Postgres 18 got all 28 Prisma migrations (including `20261210120000_library_management`) and the seed. `next dev` on `127.0.0.1:3010` against that database: signed-in `GET /api/library/state` returned **200** with `settings` (revision 0, OPAC off). The same `readLibraryState` path on a stub probe database also returned settings and `JSON.stringify` succeeded.
+
+Also ruled out: the iframe path, a missing `/api` prefix in the live bundle, the library origin check on GET state, Next middleware blocking `/api`, the campus id type, `ON CONFLICT DO NOTHING` on the partial policy index, and Prisma’s `schema` / `connection_limit` query params. Docker’s `postgres:16` image was not the emulator. `com.docker.service` needs elevation on this machine, so local Postgres 18 stood in.
+
+### The real issue
+
+Login uses Prisma. The library desk uses its own `node-pg` pool (`pg` 8.16) in `apps/erp/src/app/api/library/[[...slug]]/route.ts`. Those two clients do not treat `sslmode=require` the same way.
+
+`pg` 8.16 (via `pg-connection-string`) turns `sslmode=require` and `sslmode=prefer` into `ssl: {}`. Node’s default is `rejectUnauthorized: true`, so the pool verifies the server certificate. Prisma and libpq treat `sslmode=require` as “encrypt, do not verify the CA.” Lightsail’s usual URL is that form. Sign-in therefore works, and the first library query is the one that dies. The route then masks it as “Library request failed.”
+
+We did not read production `app.env` or a production stack trace. The live URL was not opened again after the 500 was recorded. The certificate failure was reproduced locally: `tls.connect` with the raw `sslmode=require` config fails `DEPTH_ZERO_SELF_SIGNED_CERT`; the same handshake with `uselibpqcompat=true` completes. Passing an `ssl` object next to `connectionString` does not override the string. `pg` parses the URL last and writes `ssl` on top of the options you passed.
+
+### The fix
+
+`apps/erp/src/lib/library-pool.ts` exports `libraryConnectionString`. For `sslmode=require` and `sslmode=prefer` it appends `uselibpqcompat=true`, which is the switch `pg` documents for libpq-compatible behavior (`rejectUnauthorized: false` when no `sslrootcert` is set). It leaves the string alone when `uselibpqcompat=true` or `sslrootcert` is already present, and it leaves `sslmode=verify-full` alone. The library route’s `getPool` uses that helper. `apps/erp/src/lib/library-pool.test.ts` covers the three cases (3 passed). The local signed-in state call still returns 200 with `settings`.
+
+This build is not deployed. The live desk keeps the 500 until this change is released.
+
+---
+
 ## 1. What this product is
 
 A **web campus SIS** (student information system) for one school group with several campuses.

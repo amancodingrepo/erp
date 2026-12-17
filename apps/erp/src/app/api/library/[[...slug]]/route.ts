@@ -1,5 +1,6 @@
 import { Pool, type PoolClient } from "pg";
 import { prisma } from "@/lib/db";
+import { libraryConnectionString } from "@/lib/library-pool";
 import { HttpError } from "@/lib/errors";
 import { requireCampusUser } from "@/lib/school-world-bridge";
 import { schoolWorldRole } from "@/lib/school-world-shape";
@@ -51,7 +52,7 @@ let routes: Route[] | null = null;
 function getPool() {
   const url = process.env.DATABASE_URL;
   if (!url) throw Object.assign(new Error("DATABASE_URL is not configured."), { status: 500 });
-  if (!pool) pool = new Pool({ connectionString: url, max: 2 });
+  if (!pool) pool = new Pool({ connectionString: libraryConnectionString(url), max: 2 });
   return pool;
 }
 
