@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { notFound, unauthenticated, validationError } from "@/lib/errors";
+import { assertCampusModule } from "@/lib/org-modules";
 import {
   listStaffCategories,
   resolveStaffCategoryName,
@@ -487,6 +488,7 @@ export async function recordTrackerPing(input: {
     where: { code: input.campusCode.trim() },
   });
   if (!campus) throw notFound("campus");
+  await assertCampusModule(campus.id, "transport");
   const trackerId = input.trackerId.trim();
   const matches = (await listVehicleExtras(campus.id)).filter(
     (row) => row.trackerId === trackerId && tokenMatches(row.trackerToken, input.token),

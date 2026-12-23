@@ -27,9 +27,10 @@ function parts(message) {
 
 /** One Sileo toast for a School World notice. Replaces the previous toast. */
 export function showToast(message, options = {}) {
-  const view = parts(message);
+  const text = String(message || "");
+  const view = parts(text);
   if (!view) return "";
-  const tone = options.tone || toastTone(view.description || view.title);
+  const tone = options.tone || toastTone(text);
   const method = sileo[tone] || sileo.info;
   if (activeId) {
     sileo.dismiss(activeId);

@@ -1,15 +1,14 @@
 import { fail, ok } from "@/lib/http";
-import { assertStaff, principalFromRequest } from "@/lib/principal";
 import { parseReportFilters, runPresentedReport } from "@/lib/reports";
+import { requireReport } from "@/lib/reports/access";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ name: string }> },
 ) {
   try {
-    const user = await principalFromRequest(request);
-    assertStaff(user);
     const { name } = await context.params;
+    const user = await requireReport(request, name);
     const params = new URL(request.url).searchParams;
     return ok(
       await runPresentedReport(

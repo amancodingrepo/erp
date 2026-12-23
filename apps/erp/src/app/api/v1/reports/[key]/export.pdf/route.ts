@@ -1,23 +1,22 @@
 import { NextResponse } from "next/server";
 import { fail } from "@/lib/http";
-import { assertStaff, principalFromRequest } from "@/lib/principal";
 import { parseReportFilters, pdfFilename, reportPdfDocument, runPresentedReport, toPdf } from "@/lib/reports";
+import { requireReport } from "@/lib/reports/access";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ key: string }> },
 ) {
   try {
-    const user = await principalFromRequest(request);
-    assertStaff(user);
     const { key } = await context.params;
+    const user = await requireReport(request, key);
     const params = new URL(request.url).searchParams;
     const filters = parseReportFilters({
-      classId: params.get("classId"),
-      sectionId: params.get("sectionId"),
+      classId: params.get("classId") ?? params.get("class_id"),
+      sectionId: params.get("sectionId") ?? params.get("section_id"),
       from: params.get("from"),
       to: params.get("to"),
-      feeGroupId: params.get("feeGroupId"),
+      feeGroupId: params.get("feeGroupId") ?? params.get("fee_group_id"),
       category: params.get("category"),
     });
     const report = await runPresentedReport(key, user.campusId, filters);

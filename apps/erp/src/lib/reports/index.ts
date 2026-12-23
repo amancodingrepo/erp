@@ -49,6 +49,7 @@ import { listRegister } from "@/lib/services/registers-store";
 import { admissionTestReportGrain } from "@/lib/services/campus-admission-tests";
 import { attendanceVariant, definitionFor, examVariant, feeVariant, moduleVariant, readReportSettings, statutoryVariant, studentVariant, type AttendanceVariant, type ExamVariant, type FeeVariant, type ModuleVariant, type StatutoryVariant, type StudentVariant } from "./definitions";
 import { type ReportResult } from "./keys";
+import { assertReportFilters } from "./access";
 import { pickReportColumns, reportDayBounds, resolveReportKey } from "./schema";
 
 export type { ReportKey, ReportResult } from "./keys";
@@ -114,6 +115,7 @@ export async function runReport(
   filters: Filters,
   groupBy?: string[],
 ): Promise<ReportResult> {
+  await assertReportFilters(campusId, filters);
   const variant = studentVariant(key);
   if (variant) return runStudentVariant(variant, campusId, filters, groupBy);
   const fee = feeVariant(key);

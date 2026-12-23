@@ -31,3 +31,6 @@ graphify-out/
 
 # Local Vite prebundle cache
 .vite/
+
+# Superadmin run notes stay on disk. They are not a public page and are not committed.
+docs/superadmin/

@@ -1,6 +1,7 @@
 import { AttendanceStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { notFound, unauthenticated, validationError } from "@/lib/errors";
+import { assertCampusModule } from "@/lib/org-modules";
 import { parseDateOnly } from "@/lib/campus";
 import type { AuthPrincipal } from "@/lib/permissions";
 import { assertMarkableDate } from "@/lib/services/attendance";
@@ -83,6 +84,7 @@ export async function recordAttendancePunch(input: {
     where: { code: input.campusCode.trim() },
   });
   if (!campus) throw notFound("campus");
+  await assertCampusModule(campus.id, "attendance");
   const stored = await readToken(campus.id);
   if (!stored || !tokenMatches(stored, input.token)) throw unauthenticated();
   const at = input.at?.trim() || new Date().toISOString();

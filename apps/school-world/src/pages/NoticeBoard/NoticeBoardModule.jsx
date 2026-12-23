@@ -42,7 +42,6 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
   const [newRoute, setNewRoute] = useState("");
   const [routeBeingEdited, setRouteBeingEdited] = useState("");
   const [routeNameEdit, setRouteNameEdit] = useState("");
-
   const [openNoticeId, setOpenNoticeId] = useState("");
   const [viewFeedback, setViewFeedback] = useState("");
   const [demoViewerId, setDemoViewerId] = useState("");

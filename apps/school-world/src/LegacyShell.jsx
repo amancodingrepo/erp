@@ -5,6 +5,7 @@ import { useDatabaseSession } from "./DatabaseSession.jsx";
 import TopbarActions from "./components/topbar/TopbarActions.jsx";
 import SchoolLogo from "./components/topbar/SchoolLogo.jsx";
 import { getNavigationHref, getModuleNavigationTarget, handleNavigationClick } from "./navigation.js";
+import { navLabelVisible } from "./org-modules.js";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { schoolNavItems } from "./schoolNavItems.jsx";
 
@@ -17,9 +18,9 @@ export function LegacyHeader({ onBack, isAdmission = false, onNotify, navToggle 
   </header>;
 }
 export function LegacySidebar({ onBack, onNotify, admission = false, onModuleSelect, onOpenAdmission, activeModule = "", backLabel, payrollNav = null, collapsed = false }) {
-  const links = schoolNavItems;
   const schoolName = useSchoolName();
   const session = useDatabaseSession();
+  const links = schoolNavItems.filter(([, label]) => navLabelVisible(label, session.user?.school?.modules, session.user?.role));
   const handleLinkClick = (label) => {
     if (label === "Admission/Enquiry Form" && onModuleSelect) {
       onModuleSelect(label);
