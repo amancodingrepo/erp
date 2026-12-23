@@ -9,10 +9,12 @@ import TemplateAssignmentsPanel from "../Templates/Assignments/TemplateAssignmen
 const blankSchoolForm = () => ({
   name:'', code:'', adminEmail:'', adminPassword:'',
   address:'', phone:'', email:'', timezone:'Asia/Kolkata',
+  board:'', boardName:'', affiliationNo:'',
   logoDataUrl:'', logoFileName:''
 });
 const blankProfile = () => ({
   id:'', name:'', code:'', address:'', phone:'', email:'', timezone:'Asia/Kolkata',
+  board:'', boardName:'', affiliationNo:'',
   logoDataUrl:'', logoFileName:''
 });
 
@@ -61,6 +63,7 @@ export default function SuperAdminPage({user,onLogout}){
      setProfile({
        id:saved.id,name:saved.name||'',code:saved.code||'',address:saved.address||'',
        phone:saved.phone||'',email:saved.email||'',timezone:saved.timezone||config.timezone||'Asia/Kolkata',
+       board:config.board||'',boardName:config.board==='state'?(config.boardName||''):'',affiliationNo:config.affiliationNo||'',
        logoDataUrl:config.logoDataUrl||'',logoFileName:config.logoFileName||''
      });
    } catch(e){setError(e.message);setEditingSchoolId('');}
@@ -73,6 +76,7 @@ export default function SuperAdminPage({user,onLogout}){
    setProfileSaving(true);setError('');setSuccess('');
    try {
      const payload={name:profile.name,address:profile.address,phone:profile.phone,email:profile.email,timezone:profile.timezone};
+     if(profile.board){payload.board=profile.board;payload.boardName=(profile.boardName||'').trim();payload.affiliationNo=(profile.affiliationNo||'').trim();}
      if(profileLogoDirty){
        if(profile.logoDataUrl){payload.logoDataUrl=profile.logoDataUrl;payload.logoFileName=profile.logoFileName;}
        else payload.removeLogo=true;

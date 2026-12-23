@@ -21,6 +21,7 @@ function extrasFromBody(body: {
   driverId?: string;
   caretakerId?: string;
   fuelType?: string;
+  trackerToken?: string;
 }) {
   return {
     ...(body.capacity !== undefined ? { capacity: body.capacity } : {}),
@@ -31,6 +32,7 @@ function extrasFromBody(body: {
     ...(body.driverId ? { driverId: body.driverId } : {}),
     ...(body.caretakerId ? { caretakerId: body.caretakerId } : {}),
     ...(body.fuelType ? { fuelType: body.fuelType } : {}),
+    ...(body.trackerToken ? { trackerToken: body.trackerToken } : {}),
   };
 }
 

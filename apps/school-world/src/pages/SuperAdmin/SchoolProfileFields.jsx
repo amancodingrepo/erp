@@ -9,7 +9,7 @@ const TIMEZONE_OPTIONS = [
   ["UTC", "UTC"]
 ];
 
-export default function SchoolProfileFields({ record, onChange, showCode = false, codeReadOnly = false }) {
+export default function SchoolProfileFields({ record, onChange, showCode = false, codeReadOnly = false, boardRequired = false }) {
   const update = (field, value) => onChange?.(field, field === "code" ? value.toUpperCase() : value);
   return (
     <>
@@ -22,6 +22,15 @@ export default function SchoolProfileFields({ record, onChange, showCode = false
         <label>School contact email<input type="email" maxLength={254} value={record.email || ""} onChange={event => update("email", event.target.value)} placeholder="office@school.edu"/></label>
       </div>
       <label>Timezone<select value={record.timezone || "Asia/Kolkata"} onChange={event => update("timezone", event.target.value)}>{TIMEZONE_OPTIONS.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label>Board<select required={boardRequired} value={record.board || ""} onChange={event => update("board", event.target.value)}>
+        <option value="">{boardRequired ? "Choose a board" : "Not set"}</option>
+        <option value="cbse">CBSE</option>
+        <option value="icse">ICSE</option>
+        <option value="mpbse">Madhya Pradesh Board</option>
+        <option value="state">Another state board</option>
+      </select></label>
+      <label>State board name<input maxLength={160} required={record.board === "state"} value={record.board === "state" ? (record.boardName || "") : ""} onChange={event => update("boardName", event.target.value)} placeholder="Required for another state board"/></label>
+      <label>Affiliation number<input maxLength={60} value={record.affiliationNo || ""} onChange={event => update("affiliationNo", event.target.value)} placeholder="Optional"/></label>
     </>
   );
 }

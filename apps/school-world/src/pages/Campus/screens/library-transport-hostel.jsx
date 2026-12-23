@@ -320,7 +320,8 @@ function VehiclesScreen({ assignOnly }) {
     if (vehicles.some((row) => String(row.registrationNo).toUpperCase() === reg)) { run(() => Promise.reject(new Error(reg + " is already listed."))); return; }
     const { ok } = await run(() => apiCall("POST", "/v1/vehicles", {
       registration_no: reg, route_id: v.routeId || undefined, insurance_due: v.insuranceDue || undefined, fitness_due: v.fitnessDue || undefined,
-      puc_due: v.pucDue || undefined, capacity: v.capacity || undefined, tracker_id: v.trackerId || undefined, cctv: v.cctv === "on", fuel_type: v.fuelType || undefined,
+      puc_due: v.pucDue || undefined, capacity: v.capacity || undefined, tracker_id: v.trackerId || undefined,
+      tracker_token: v.trackerToken || undefined, cctv: v.cctv === "on", fuel_type: v.fuelType || undefined,
     }), "Vehicle saved");
     if (ok) { form.reset(); reload(); }
   }
@@ -332,6 +333,13 @@ function VehiclesScreen({ assignOnly }) {
   async function remove(row) {
     const { ok } = await run(() => apiCall("DELETE", "/v1/vehicles/" + row.id), "Vehicle removed");
     if (ok) reload();
+  }
+  async function saveToken(row, event) {
+    event.preventDefault();
+    const token = String(formObject(event).trackerToken || "").trim();
+    if (token.length < 8) { run(() => Promise.reject(new Error("Tracker token needs at least 8 characters."))); return; }
+    const { ok } = await run(() => apiCall("PATCH", "/v1/vehicles/" + row.id, { trackerToken: token }), "Tracker token saved");
+    if (ok) { event.currentTarget.reset(); reload(); }
   }
 
   return (
@@ -353,6 +361,7 @@ function VehiclesScreen({ assignOnly }) {
             <Field label="Fitness due"><input name="fitnessDue" type="date" /></Field>
             <Field label="PUC due"><input name="pucDue" type="date" /></Field>
             <Field label="GPS tracker id"><input name="trackerId" /></Field>
+            <Field label="GPS tracker token"><input name="trackerToken" type="password" autoComplete="new-password" /></Field>
             <Check name="cctv" label="CCTV fitted" />
             <Button type="submit">Add vehicle</Button>
           </Form>
@@ -369,7 +378,13 @@ function VehiclesScreen({ assignOnly }) {
         ...(assignOnly ? [] : [
           { key: "seats", label: "Seats", render: (row) => row.extras?.capacity ?? "-" },
           { key: "due", label: "Certificates", render: (row) => <Row>{[dueBadge("Insurance", row.compliance?.insuranceDue), dueBadge("Fitness", row.compliance?.fitnessDue), dueBadge("PUC", row.compliance?.pucDue)]}{!row.compliance?.insuranceDue && !row.compliance?.fitnessDue && !row.compliance?.pucDue && "-"}</Row> },
-          { key: "extra", label: "Other", render: (row) => [row.extras?.fuelType, row.extras?.cctv ? "CCTV" : "", row.extras?.trackerId ? "GPS " + row.extras.trackerId : ""].filter(Boolean).join(" · ") || "-" },
+          { key: "extra", label: "Other", render: (row) => [row.extras?.fuelType, row.extras?.cctv ? "CCTV" : "", row.extras?.trackerId ? "GPS " + row.extras.trackerId : "", row.extras?.trackerToken ? "token set" : ""].filter(Boolean).join(" · ") || "-" },
+          { key: "token", label: "Tracker token", render: (row) => (
+            <Form onSubmit={(event) => saveToken(row, event)}>
+              <input name="trackerToken" type="password" autoComplete="new-password" aria-label={"Tracker token for " + row.registrationNo} placeholder={row.extras?.trackerToken ? "Replace token" : "Set token"} />
+              <Button type="submit">Save</Button>
+            </Form>
+          ) },
           { key: "act", label: "", render: (row) => <RemoveButton onRemove={() => remove(row)} /> },
         ]),
       ]} />

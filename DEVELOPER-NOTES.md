@@ -272,7 +272,7 @@ Notices: `diary.ts` + `/api/v1/notices` and nested `/channels/{id}/notices`.
 Private parent mail is **ParentRequest** at `/staff/messages` (`/api/v1/messages`). That is not WhatsApp and not push.
 
 ### Transport
-Routes, stops, assign in/out. GPS is **staff pings** in Setting `transport.pings`, not a vendor live stream.
+Routes, stops, assign in/out. Positions live in Setting `transport.pings`. Staff can still post with a session at `POST /api/v1/transport/pings`. A tracker posts `POST /api/v1/transport/device-pings` (campus code, tracker id, token). Parent Bus polls `GET /api/v1/portal/transport` and shows an ETA from the saved stop coordinates. No vendor GPS SDK is bundled.
 
 ### Reports
 One runner: `GET /api/v1/reports/{key}` (csv/xlsx/pdf via query). Grains in `src/lib/reports/`. **Do not add 80 unique report pages.** Wire a new key on the runner.
@@ -411,11 +411,11 @@ Always sign out before switching people.
 These are product choices, not unfinished bugs:
 
 - Native iOS/Android parent apps
-- Live GPS vendor / device stream / ETA (staff pings exist)
+- A third-party bus-vendor SDK or map embed (the school’s own tracker URL and ETA are in section 15)
 - ~80 unique `/Reports/*` pages (one runner + PDF/XLSX)
 - CCTV live stream proxy (HTTPS camera URLs only)
 - Push notifications
-- Full store payment-gateway checkout for parents (order record exists)
+- Checkout.js opening when `GATEWAY_LIVE` is unset (a local order id is returned on purpose)
 
 Do not “fix” those by copying vendor apps.
 
@@ -446,6 +446,57 @@ Do not “fix” those by copying vendor apps.
 | `erp-spec/` | Old college demo map (catalog generator) |
 
 If this notes file and the running code disagree, **trust the code** and update this file.
+
+---
+
+## 15. Testing store checkout, bus ETA, and biometric punches
+
+These three sit on data that was already there: `GatewayOrder` purpose `STORE`, Setting `transport.pings`, and biometric id strings on the staff profile. They do not add a Prisma column. Stock still moves only when a store order is **delivered**, not when it is paid. The ERP does not store fingerprint images. The machine matches the finger and posts the id.
+
+`npm run test:unit` covers the pure helpers and does not call Razorpay, Cashfree, or Postgres. A browser pass needs Postgres and `npm run dev`.
+
+### Store and fee checkout
+
+Leave `GATEWAY_LIVE` unset for the usual tests. `createFeeOrder`, `createStoreCheckout`, and `createApplicationOrder` then return `live: false` and a local `order_…` id. Parent **Pay** and **Order** show that id and do not open a payment window. A ₹0 store line returns `pay: null`.
+
+To open Razorpay or Cashfree Checkout.js:
+
+1. Set `GATEWAY_LIVE=1` and restart the app.
+2. Razorpay: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`, or a `PaymentMerchant` row for the campus (same key id, encrypted secret).
+3. Cashfree: the merchant key id and secret, plus `CASHFREE_ENV=sandbox` when you want `https://sandbox.cashfree.com`. The pay object’s `mode` is what the parent page passes to Cashfree.js.
+4. Sign in as `parent1` (campus MAIN). Fees → pay an unpaid invoice, or Store → order an item with a price. The widget opens only when `pay.live` is true.
+5. Point the provider webhook at `POST /api/v1/webhooks/razorpay` or `POST /api/v1/webhooks/cashfree`. The order is marked paid when that webhook verifies. Deliver the store order from the staff store desk to issue stock.
+
+### Bus position and ETA
+
+1. Vehicles: set **GPS tracker id** and **GPS tracker token** (at least 8 characters). The table says “token set” and does not print the token. Replacing it is the password field on that row (`PATCH /api/v1/vehicles/{id}` body `{ "trackerToken": "…" }`). `tracker_token` is accepted on create.
+2. Give the student’s pickup stop coordinates. `PUT /api/v1/routes/{routeId}/stops` with `{ "stops": [{ "name": "Gate", "lat": 23.25, "lng": 77.41 }] }`. The stop **name** must match the assigned pickup. ETA is blank until both lat and lng are saved.
+3. Post a position (no staff cookie):
+
+```bash
+curl -X POST http://localhost:3000/api/v1/transport/device-pings \
+  -H "content-type: application/json" \
+  -H "x-tracker-token: YOUR_TRACKER_TOKEN" \
+  -d "{\"campusCode\":\"MAIN\",\"trackerId\":\"TRACKER-1\",\"lat\":23.2,\"lng\":77.4}"
+```
+
+Unknown or two vehicles with the same id and token is 401. A staff session can still `POST /api/v1/transport/pings`.
+4. Parent Bus (`parent1` or `student1`) polls every 20 seconds. It links the last point on OpenStreetMap. ETA uses a straight line at 25 km/h. Under about 50 m it says the bus is at the stop. A ping older than 5 minutes keeps the distance and clears the minutes. There is no live vendor stream.
+
+### Staff fingerprint punches
+
+1. Add Staff: put the machine’s person id in **Biometric IDs**. That is `metadata.staffDetails.biometricIds` on the `staff-profile` screen record. Two staff with the same id are ambiguous and nobody is marked.
+2. Staff attendance: **Fingerprint device** → save a token of at least 8 characters (`PUT /api/v1/attendance/device`). The page says a token is saved and does not show it again.
+3. The machine posts:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/attendance/punches \
+  -H "content-type: application/json" \
+  -H "x-device-token: YOUR_DEVICE_TOKEN" \
+  -d "{\"campusCode\":\"MAIN\",\"biometricId\":\"EMP-100\"}"
+```
+
+Optional `at` is an ISO time. The clock uses the campus timezone. The first punch of the day is Present and sets in-time. A later time sets out-time. The same minute is a replay and does not write again. An earlier punch is ignored. An unknown id returns `matched: false` (HTTP 200) and is appended to Setting `attendance.unmatchedPunches` (last 50). A holiday or attendance lock still blocks the write. The manual staff grid (`PUT /api/v1/attendance/day` with `Idempotency-Key`) is unchanged and does not use this token.
 
 ---
 

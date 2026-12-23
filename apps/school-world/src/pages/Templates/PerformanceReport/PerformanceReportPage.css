@@ -230,6 +230,21 @@
   .performance-report-workspace .pr-studio-preview { display: none !important; }
 }
 
+.pr-report-card { margin: 0 17px 18px; padding: 16px; border: 1px solid var(--pr-border, #d7deea); border-radius: 12px; background: #fff; break-inside: avoid; }
+.pr-report-card-head { display: flex; gap: 14px; align-items: flex-start; }
+.pr-report-card-head img { width: 64px; height: 64px; object-fit: contain; }
+.pr-report-card-head h4 { margin: 0; font-size: 18px; }
+.pr-report-card-head p, .pr-report-card footer p, .pr-report-card-student { margin: 2px 0; font-size: 12px; }
+.pr-report-card-table { margin-top: 10px; }
+.pr-report-card-table caption { text-align: left; font-weight: 750; padding: 6px 0; }
+@media print {
+  .printing-progress-cards .pr-intro,
+  .printing-progress-cards .pr-tabs,
+  .printing-progress-cards .pr-filters,
+  .printing-progress-cards .pr-panel-header { display: none !important; }
+  .printing-progress-cards .pr-report-card { border-color: #111; }
+}
+
 
 /* Primary / optional subject classifications in the database-backed Performance Report. */
 .pr-subject-average { display:inline-flex;align-items:center;padding:4px 7px;border-radius:999px;background:#eaf6ef;color:#216849;font-size:12px;font-weight:800;white-space:nowrap; }

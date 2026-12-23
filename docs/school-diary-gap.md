@@ -188,4 +188,4 @@ Campus in this product = spec **Branch**. Academic session = spec **Academic yea
 
 ## Still later (spec should-have / later)
 
-Live GPS vendor / device stream / ETA, 80 unique report pages, native parent apps, CCTV live streams, push notifications, store payment-gateway checkout.
+A third-party bus-vendor SDK (the school tracker URL, ETA, store Checkout.js behind GATEWAY_LIVE, and biometric id punches are in DEVELOPER-NOTES section 15), 80 unique report pages, native parent apps, CCTV live streams, push notifications.

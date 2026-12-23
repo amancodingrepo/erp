@@ -1,10 +1,13 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { notFound, validationError } from "@/lib/errors";
+import { notFound, unauthenticated, validationError } from "@/lib/errors";
 import {
   listStaffCategories,
   resolveStaffCategoryName,
 } from "@/lib/services/campus-staff-categories";
+import { listRouteStopExtras } from "@/lib/services/campus-route-stops";
+import { etaFromPing } from "@/lib/services/transport-eta";
+import { tokenMatches } from "@/lib/services/campus-attendance-punch";
 
 export const STAFF_EXTRAS_KEY = "hr.staffExtras";
 export const VEHICLE_COMPLIANCE_KEY = "transport.vehicleCompliance";
@@ -36,6 +39,7 @@ export type VehicleExtra = {
   driverId: string;
   caretakerId: string;
   fuelType: string;
+  trackerToken: string;
 };
 
 export type VehiclePing = {
@@ -177,6 +181,7 @@ export function parseVehicleExtras(value: unknown): VehicleExtra[] {
       driverId: String(rec.driverId ?? "").trim(),
       caretakerId: String(rec.caretakerId ?? "").trim(),
       fuelType: String(rec.fuelType ?? "").trim(),
+      trackerToken: String(rec.trackerToken ?? "").trim(),
     });
   }
   return out;
@@ -201,6 +206,7 @@ export function upsertVehicleExtra(
     driverId: (patch.driverId ?? previous?.driverId ?? "").trim(),
     caretakerId: (patch.caretakerId ?? previous?.caretakerId ?? "").trim(),
     fuelType: (patch.fuelType ?? previous?.fuelType ?? "").trim(),
+    trackerToken: (patch.trackerToken ?? previous?.trackerToken ?? "").trim(),
   };
   return [...rows.filter((row) => row.vehicleId !== id), next];
 }
@@ -468,16 +474,44 @@ export async function recordVehiclePing(
   return recorded.ping;
 }
 
+/** A tracker posts here. Staff pings stay on recordVehiclePing. The device route is the caller. */
+export async function recordTrackerPing(input: {
+  campusCode: string;
+  token: string;
+  trackerId: string;
+  lat: number;
+  lng: number;
+  tripId?: string;
+}) {
+  const campus = await prisma.campus.findFirst({
+    where: { code: input.campusCode.trim() },
+  });
+  if (!campus) throw notFound("campus");
+  const trackerId = input.trackerId.trim();
+  const matches = (await listVehicleExtras(campus.id)).filter(
+    (row) => row.trackerId === trackerId && tokenMatches(row.trackerToken, input.token),
+  );
+  if (matches.length !== 1) throw unauthenticated();
+  return recordVehiclePing(campus.id, {
+    vehicleId: matches[0].vehicleId,
+    lat: input.lat,
+    lng: input.lng,
+    tripId: input.tripId,
+  });
+}
+
 export async function studentTransportTrack(campusId: string, studentId: string) {
   const assignment = await prisma.studentTransport.findFirst({
     where: { studentId, student: { campusId } },
     include: {
       route: { include: { vehicles: true } },
+      pickup: true,
       outRoute: { include: { vehicles: true } },
+      outPickup: true,
     },
   });
   if (!assignment) {
-    return { last: null, trip: [] as VehiclePing[], vehicles: [] as string[] };
+    return { last: null, trip: [] as VehiclePing[], vehicles: [] as string[], legs: [] };
   }
   const vehicles = [
     ...assignment.route.vehicles,
@@ -490,10 +524,35 @@ export async function studentTransportTrack(campusId: string, studentId: string)
       .map((id) => lastPingForVehicle(pings, id))
       .filter((row): row is VehiclePing => Boolean(row))
       .sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
+  const stops = await listRouteStopExtras(campusId);
+  const legFor = (
+    leg: "in" | "out",
+    routeId: string | null | undefined,
+    name: string | null | undefined,
+  ) => {
+    if (!routeId || !name) return null;
+    const stop = stops.find(
+      (row) => row.routeId === routeId && row.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (!stop || stop.lat == null || stop.lng == null) {
+      return { leg, ...etaFromPing({ ping: last, stop: null }) };
+    }
+    return {
+      leg,
+      ...etaFromPing({
+        ping: last,
+        stop: { name: stop.name, lat: stop.lat, lng: stop.lng },
+      }),
+    };
+  };
   return {
     last,
     trip: last ? tripPlayback(pings, last.tripId) : [],
     vehicles: ids,
+    legs: [
+      legFor("in", assignment.routeId, assignment.pickup.name),
+      legFor("out", assignment.outRouteId, assignment.outPickup?.name),
+    ].filter((row) => row),
   };
 }
 

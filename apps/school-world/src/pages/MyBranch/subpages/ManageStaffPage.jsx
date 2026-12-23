@@ -18,7 +18,7 @@ const EMPTY_FORM = {
   caste: "", category: "", voterId: "", maritalStatus: "Unmarried",
   staffBankName: "", employerEpfNumber: "", schoolBankName: "",
   bankAccountNumber: "", ifscCode: "", pfNumber: "", staffCategory: "",
-  biometricIds: [""], aadharNumber: "", panNumber: "", fatherName: "",
+  biometricIds: [""], faceIds: [""], aadharNumber: "", panNumber: "", fatherName: "",
   husbandWifeName: "", role: "staff", esiNumber: "", officeTimingsFrom: "",
   officeTimingsTo: "", experience: "", roleCategories: [], photoDataUrl: ""
 };
@@ -48,6 +48,7 @@ const CSV_FIELDS = [
   ["Staff Bank Name", "staffBankName"], ["Employer EPF Number", "employerEpfNumber"],
   ["School Bank Name", "schoolBankName"], ["Bank Account Number", "bankAccountNumber"],
   ["IFSC Code", "ifscCode"], ["PF Number", "pfNumber"], ["Biometric IDs", "biometricIds"],
+  ["Face IDs", "faceIds"],
   ["Aadhaar Number", "aadharNumber"], ["PAN Number", "panNumber"], ["Father Name", "fatherName"],
   ["Husband/Wife Name", "husbandWifeName"], ["Role", "role"], ["ESI Number", "esiNumber"],
   ["Office Timings From", "officeTimingsFrom"], ["Office Timings To", "officeTimingsTo"],
@@ -101,6 +102,7 @@ function formFromPerson(person, account, categoryAssignments = {}) {
     staffCategory: categoryAssignments[String(person?.id)]?.categoryId || "",
     role: account?.role ?? details.role ?? (person?.personType === "teacher" ? "teacher" : "staff"),
     biometricIds: Array.isArray(details.biometricIds) && details.biometricIds.length ? details.biometricIds : [""],
+    faceIds: Array.isArray(details.faceIds) && details.faceIds.length ? details.faceIds : [""],
     roleCategories: Array.isArray(details.roleCategories) ? details.roleCategories : [],
     photoDataUrl: details.photoDataUrl || ""
   };
@@ -515,7 +517,7 @@ export default function ManageStaffPage({ onBack, notify, t }) {
   function openAddForm() {
     clearNotices();
     setEditingPerson(null);
-    setForm({ ...EMPTY_FORM, employeeCode: generateEmployeeCode(staff), biometricIds: [""], roleCategories: [] });
+    setForm({ ...EMPTY_FORM, employeeCode: generateEmployeeCode(staff), biometricIds: [""], faceIds: [""], roleCategories: [] });
     setFormOpen(true);
     window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
@@ -976,7 +978,7 @@ export default function ManageStaffPage({ onBack, notify, t }) {
             </section>
 
             <section className="manage-staff-form-section">
-              <div className="manage-staff-section-heading"><div><h3>{text("Banking and Identity Details")}</h3><p>{text("Bank account, statutory, national ID, and biometric details.")}</p></div></div>
+              <div className="manage-staff-section-heading"><div><h3>{text("Banking and Identity Details")}</h3><p>{text("Bank account, statutory, national ID, fingerprint, and face-terminal pins.")}</p></div></div>
               <div className="manage-staff-form-grid">
                 {renderField({ key: "staffBankName", label: "Staff Bank Name", suggestions: BANK_SUGGESTIONS, placeholder: "Type or pick a bank" })}
                 {renderField({ key: "schoolBankName", label: "School Bank Name", suggestions: BANK_SUGGESTIONS, placeholder: "Type or pick a bank" })}
@@ -993,6 +995,18 @@ export default function ManageStaffPage({ onBack, notify, t }) {
                         <input aria-label={text("Biometric ID") + " " + (index + 1)} value={value} onChange={event => updateForm("biometricIds", form.biometricIds.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={text("Enter biometric ID")} />
                         {form.biometricIds.length > 1 && <button type="button" className="manage-staff-icon-button danger" onClick={() => updateForm("biometricIds", form.biometricIds.filter((_, itemIndex) => itemIndex !== index))} title={text("Remove biometric ID")} aria-label={text("Remove biometric ID")}><Trash2 size={14} /></button>}
                         {index === form.biometricIds.length - 1 && <button type="button" className="manage-staff-icon-button" onClick={() => updateForm("biometricIds", [...form.biometricIds, ""])} title={text("Add biometric ID")} aria-label={text("Add biometric ID")}><Plus size={16} /></button>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="manage-staff-field">
+                  <span>{text("Face ID")}</span>
+                  <div className="manage-staff-biometric-list">
+                    {(Array.isArray(form.faceIds) && form.faceIds.length ? form.faceIds : [""]).map((value, index) => (
+                      <div className="manage-staff-biometric-row" key={"face-" + index}>
+                        <input aria-label={text("Face ID") + " " + (index + 1)} value={value} onChange={event => updateForm("faceIds", (form.faceIds || [""]).map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={text("Pin enrolled on the face terminal")} />
+                        {(form.faceIds || []).length > 1 && <button type="button" className="manage-staff-icon-button danger" onClick={() => updateForm("faceIds", form.faceIds.filter((_, itemIndex) => itemIndex !== index))} title={text("Remove face ID")} aria-label={text("Remove face ID")}><Trash2 size={14} /></button>}
+                        {index === (form.faceIds || [""]).length - 1 && <button type="button" className="manage-staff-icon-button" onClick={() => updateForm("faceIds", [...(form.faceIds || [""]), ""])} title={text("Add face ID")} aria-label={text("Add face ID")}><Plus size={16} /></button>}
                       </div>
                     ))}
                   </div>

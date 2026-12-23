@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   Button, DataTable, Field, Form, Notice, Panel, RemoveButton, Screen,
-  apiDelete, apiGet, apiPost, dateOnly, formObject, lineProblem, rowsOf, useList, useStatus
+  apiDelete, apiGet, apiPost, apiPut, dateOnly, formObject, lineProblem, rowsOf, useList, useStatus
 } from "../kit.jsx";
 import { schoolToday } from "../../../school-locale.js";
 
@@ -255,7 +255,19 @@ const STAFF_STATUSES = ["PRESENT", "ABSENT", "LATE", "HALFDAY", "LEAVE"];
 export function StaffAttendance() {
   const [date, setDate] = useState(() => schoolToday());
   const [rows, setRows] = useState([]);
+  const [deviceSet, setDeviceSet] = useState(false);
   const [status, run] = useStatus();
+
+  useEffect(() => {
+    apiGet("/v1/attendance/device").then((row) => setDeviceSet(Boolean(row?.configured))).catch(() => {});
+  }, []);
+
+  async function saveDevice(event) {
+    event.preventDefault();
+    const token = String(formObject(event).token || "").trim();
+    const { ok } = await run(() => apiPut("/v1/attendance/device", { token }), "Device token saved");
+    if (ok) { setDeviceSet(true); event.currentTarget.reset(); }
+  }
 
   async function load(event) {
     event?.preventDefault();
@@ -290,8 +302,16 @@ export function StaffAttendance() {
   }
 
   return (
-    <Screen title="Staff attendance" hint="Mark the day's attendance for every staff member.">
+    <Screen title="Staff attendance" hint="Mark the day's attendance for every staff member. Fingerprint, card, and face terminals share the device token below.">
       <Notice status={status} />
+      <Panel title="Attendance device">
+        <p>{deviceSet ? "A device token is saved. The machine sends it as x-device-token." : "No device token yet."}</p>
+        <p>Fingerprint and card terminals post biometricId. A face terminal posts faceId. The pin must match the staff profile.</p>
+        <Form onSubmit={saveDevice}>
+          <Field label="Device token"><input name="token" type="password" autoComplete="new-password" minLength={8} required /></Field>
+          <Button type="submit">{deviceSet ? "Replace token" : "Save token"}</Button>
+        </Form>
+      </Panel>
       <Panel>
         <Form onSubmit={load}>
           <Field label="Date"><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></Field>

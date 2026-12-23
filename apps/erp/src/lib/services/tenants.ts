@@ -4,6 +4,8 @@ import { OPTIONAL_MODULES } from "@/lib/catalog/nav-permissions";
 import { ensureSchoolClasses } from "@/lib/school-classes";
 import { prisma } from "@/lib/db";
 import { conflict, forbidden, notFound, validationError } from "@/lib/errors";
+import type { InstituteBoard } from "@/lib/reports/institute-board";
+import { writeInstituteBoard } from "@/lib/reports/institute-board-store";
 import { NAAC_CRITERIA } from "@/lib/naac-criteria";
 import {
   PERMISSION_CATALOG,
@@ -715,6 +717,7 @@ export async function provisionCampusTenant(input: {
   demoUsers?: boolean;
   enableMultiCampus?: boolean;
   platformAdmin?: boolean;
+  board?: InstituteBoard;
 }) {
   const code = normalizeCampusCode(input.code);
   const existing = await prisma.campus.findFirst({ where: { code } });
@@ -795,5 +798,6 @@ export async function provisionCampusTenant(input: {
       roles,
     );
   }
+  if (input.board) await writeInstituteBoard(campus.id, input.board);
   return { campus, adminUsername };
 }

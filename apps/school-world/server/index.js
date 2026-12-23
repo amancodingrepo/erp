@@ -419,6 +419,27 @@ app.get('/api/my-template-assignments', authenticate, requireRole('school_admin'
   res.json(assigned);
 }));
 
+const NAMED_INSTITUTE_BOARDS = {
+  cbse: 'Central Board of Secondary Education',
+  icse: 'Council for the Indian School Certificate Examinations',
+  mpbse: 'Madhya Pradesh Board of Secondary Education',
+};
+
+/** Writes board, official or state board name, and affiliation onto a school config. An empty board is ignored unless required. */
+function assignInstituteBoard(config, body, required) {
+  const code = clean(body?.board).toLowerCase().slice(0, 20);
+  if (!code) {
+    if (required) throw fail(400, 'Choose the institute board: CBSE, ICSE, MP Board, or a state board.');
+    return;
+  }
+  if (code !== 'state' && !NAMED_INSTITUTE_BOARDS[code]) throw fail(400, 'Board must be cbse, icse, mpbse, or state.');
+  const boardName = code === 'state' ? clean(body?.boardName).slice(0, 160) : NAMED_INSTITUTE_BOARDS[code];
+  if (!boardName) throw fail(400, 'Enter the state board name.');
+  config.board = code;
+  config.boardName = boardName;
+  config.affiliationNo = clean(body?.affiliationNo).slice(0, 60);
+}
+
 function validateSuperAdminLogoDataUrl(value) {
   const dataUrl = String(value || '');
   if (!dataUrl) return '';
@@ -451,6 +472,7 @@ app.patch('/api/superadmin/schools/:schoolId/profile', authenticate, requireRole
   if (email !== null && email.length > 254) throw fail(400,'School email must be 254 characters or fewer.');
   if (timezone !== null && timezone.length > 80) throw fail(400,'Timezone must be 80 characters or fewer.');
   const config = current.config && typeof current.config === 'object' && !Array.isArray(current.config) ? {...current.config} : {};
+  assignInstituteBoard(config, body, false);
   config.schoolName = name;
   if (address !== null) config.address = address;
   if (phone !== null) config.phone = phone;
@@ -487,6 +509,7 @@ app.post('/api/superadmin/schools', authenticate, requireRole('super_admin'), as
   if (name.length < 2 || !/^[A-Z0-9_-]{3,24}$/.test(code) || !adminEmail.includes('@') || adminPassword.length < 10) throw fail(400, 'Provide a school name, a code of 3–24 letters/numbers, a valid admin email, and a password of at least 10 characters.');
   if (address.length > 800 || phone.length > 80 || schoolEmail.length > 254 || (schoolEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(schoolEmail))) throw fail(400,'Check the school address, phone, and contact email fields.');
   const initialConfig = { schoolName:name, address, phone, email:schoolEmail, timezone, classes:[] };
+  assignInstituteBoard(initialConfig, req.body, true);
   if (logoDataUrl) { initialConfig.logoDataUrl=logoDataUrl; initialConfig.logoFileName=logoFileName || 'school-logo.jpg'; initialConfig.logoMimeType='image/jpeg'; }
   const client = await pool.connect();
   try {

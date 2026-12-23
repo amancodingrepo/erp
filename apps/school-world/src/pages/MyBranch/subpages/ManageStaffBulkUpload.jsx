@@ -42,6 +42,7 @@ const BULK_UPLOAD_FIELDS = [
   ["IFSC Code", "ifscCode"],
   ["PF Number", "pfNumber"],
   ["Biometric IDs (separate with semicolons)", "biometricIds"],
+  ["Face IDs (separate with semicolons)", "faceIds"],
   ["Aadhaar Number", "aadharNumber"],
   ["PAN Number", "panNumber"],
   ["Father Name", "fatherName"],
@@ -75,6 +76,7 @@ const FIELD_ALIASES = {
   gender: ["sex"],
   staffCategory: ["employeecategory", "categoryofstaff"],
   biometricIds: ["biometricid", "biometricidnumbers"],
+  faceIds: ["faceid", "faceids", "facerecognitionid"],
   aadharNumber: ["aadhaarnumber", "aadharnumber"],
   roleCategories: ["rolecategory", "permissions"],
   status: ["staffstatus", "employeestatus"]
@@ -202,6 +204,7 @@ function parseImportRows(matrix) {
       row.role = normalizeRole(row.role);
       row.status = normalizeStatus(row.status);
       row.biometricIds = splitList(row.biometricIds);
+      row.faceIds = splitList(row.faceIds);
       row.roleCategories = splitList(row.roleCategories);
       row.rowNumber = rowNumber;
       return row;
@@ -323,6 +326,7 @@ export default function ManageStaffBulkUpload({ existingStaff = [], existingAcco
         delete staffDetails.status;
         delete staffDetails.staffCategory;
         staffDetails.biometricIds = Array.isArray(row.biometricIds) && row.biometricIds.length ? row.biometricIds : [""];
+        staffDetails.faceIds = Array.isArray(row.faceIds) && row.faceIds.length ? row.faceIds : [""];
         staffDetails.roleCategories = Array.isArray(row.roleCategories) ? row.roleCategories : [];
         staffDetails.photoDataUrl = "";
 

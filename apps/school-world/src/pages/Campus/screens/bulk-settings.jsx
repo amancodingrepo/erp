@@ -460,7 +460,7 @@ export function Branches() {
     event.preventDefault();
     const form = event.currentTarget;
     const v = formObject(event);
-    const { ok, result } = await run(() => apiCall("POST", "/v1/branches", { name: v.name.trim(), code: v.code.trim().toUpperCase(), adminUsername: v.adminUsername.trim() || "admin", demoUsers: v.demoUsers === "on" }), (j) => "Campus " + j.code + " created");
+    const { ok, result } = await run(() => apiCall("POST", "/v1/branches", { name: v.name.trim(), code: v.code.trim().toUpperCase(), adminUsername: v.adminUsername.trim() || "admin", demoUsers: v.demoUsers === "on", board: v.board, boardName: (v.boardName || "").trim(), affiliationNo: (v.affiliationNo || "").trim() }), (j) => "Campus " + j.code + " created");
     if (ok) { setIssued(result); form.reset(); reload(); }
   }
   async function patch(event) {
@@ -495,6 +495,17 @@ export function Branches() {
               <Field label="Campus name"><input name="name" required minLength={2} placeholder="West Campus" /></Field>
               <Field label="Campus code"><input name="code" required minLength={2} placeholder="WEST" /></Field>
               <Field label="First admin username"><input name="adminUsername" placeholder="admin" /></Field>
+              <Field label="Board">
+                <select name="board" required defaultValue="">
+                  <option value="" disabled>Choose a board</option>
+                  <option value="cbse">CBSE</option>
+                  <option value="icse">ICSE</option>
+                  <option value="mpbse">Madhya Pradesh Board</option>
+                  <option value="state">Another state board</option>
+                </select>
+              </Field>
+              <Field label="State board name"><input name="boardName" placeholder="Required for another state board" /></Field>
+              <Field label="Affiliation number"><input name="affiliationNo" /></Field>
               <Check name="demoUsers" label="Add demo teacher, student and parent" />
               <Button type="submit">Add campus</Button>
             </Form>

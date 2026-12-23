@@ -77,6 +77,7 @@ export function GeneralSettings() {
       timezone: v.timezone.trim(),
       startWeek: Number(v.startWeek),
       attendanceMode: v.attendanceMode,
+      ...(v.board ? { board: v.board, boardName: v.boardName.trim(), affiliationNo: v.affiliationNo.trim() } : {}),
     }, "General settings saved");
   }
   return (
@@ -107,6 +108,17 @@ export function GeneralSettings() {
                 <option value="subject">Per subject / period</option>
               </select>
             </Field>
+            <Field label="Board">
+              <select name="board" defaultValue={settings.board || ""}>
+                <option value="">Not set</option>
+                <option value="cbse">CBSE</option>
+                <option value="icse">ICSE</option>
+                <option value="mpbse">Madhya Pradesh Board</option>
+                <option value="state">Another state board</option>
+              </select>
+            </Field>
+            <Field label="State board name" wide><input name="boardName" defaultValue={settings.board === "state" ? (settings.boardName || "") : ""} placeholder="Required when the board is another state board" /></Field>
+            <Field label="Affiliation number"><input name="affiliationNo" defaultValue={settings.affiliationNo || ""} /></Field>
             <Button type="submit">Save</Button>
           </Form>
           <p style={{ margin: "8px 0 0" }}>Current session: <strong>{sessions.find((row) => row.id === settings.sessionId)?.name || "not set"}</strong>. Change it on the Session Setting screen.</p>

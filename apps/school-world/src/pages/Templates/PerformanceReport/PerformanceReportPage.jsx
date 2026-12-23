@@ -10,6 +10,7 @@ import { getClassSubjectClassification, getClassSubjectOptions, summarizeSubject
 import { studentOptionalSubjectContextKey } from "./optionalSubjectSelection.js";
 import StudentOptionalSubjectsPanel from "./StudentOptionalSubjectsPanel.jsx";
 import { getNavigationHref } from "../../../navigation.js";
+import ProgressCardsPanel from "./ProgressCardsPanel.jsx";
 import { academicYearNow, currentAcademicYear } from "../../../school-options.js";
 import "./PerformanceReportPage.css";
 
@@ -118,7 +119,7 @@ export default function PerformanceReportPage({ students = [], t }) {
   const [message, setMessage] = useState("");
   const [activeTab, setActiveTab] = useState(() => {
     const requested = new URLSearchParams(window.location.search).get("performanceTab");
-    return requested === "templates" ? "templates" : requested === "subjects" ? "subjects" : requested === "student-subjects" ? "studentSubjects" : requested === "studio" ? "studio" : "overview";
+    return requested === "templates" ? "templates" : requested === "subjects" ? "subjects" : requested === "student-subjects" ? "studentSubjects" : requested === "studio" ? "studio" : requested === "progress" ? "progress" : "overview";
   });
   const [selectedExamId, setSelectedExamId] = useState("");
   const [editingExamId, setEditingExamId] = useState("");
@@ -675,11 +676,12 @@ export default function PerformanceReportPage({ students = [], t }) {
     { id: "subjects", label: "Subject Configuration", Icon: BookOpen },
     { id: "studentSubjects", label: "Student Optional Subjects", Icon: Users },
     { id: "templates", label: "Report Templates", Icon: FileText },
+    { id: "progress", label: "Progress cards", Icon: Award },
     { id: "studio", label: "Proforma Studio Preview", Icon: ExternalLink }
   ];
 
   return (
-    <section className="performance-report-workspace">
+    <section className={"performance-report-workspace" + (activeTab === "progress" ? " printing-progress-cards" : "")}>
       <div className="pr-intro">
         <div className="pr-intro-copy">
           <p className="pr-eyebrow">{text("ACADEMICS · STUDENT OUTCOMES")}</p>
@@ -1004,6 +1006,9 @@ export default function PerformanceReportPage({ students = [], t }) {
                 )}
               </div>
             </section>
+          )}
+          {activeTab === "progress" && (
+            <ProgressCardsPanel text={text} classNames={availableClasses} years={yearOptions} />
           )}
           {activeTab === "studio" && (
             <section className="pr-panel pr-studio-preview">

@@ -122,6 +122,7 @@ describe("multi-tenant campuses", () => {
         req("POST", "/api/v1/tenants", admin.token!, {
           name: `Test ${code}`,
           code,
+          board: "cbse",
         }),
       ),
     );

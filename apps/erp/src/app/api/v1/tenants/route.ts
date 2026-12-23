@@ -4,6 +4,7 @@ import { requestIp, writeAudit } from "@/lib/audit";
 import { hashPassword } from "@/lib/password";
 import { created, fail, ok, readJson } from "@/lib/http";
 import { requireApiPermission } from "@/lib/principal";
+import { requireInstituteBoard } from "@/lib/reports/institute-board";
 import {
   assertPlatformAdmin,
   homeCampusForUser,
@@ -17,6 +18,9 @@ const createSchema = z.object({
   adminUsername: z.string().min(1).optional(),
   adminPassword: z.string().min(8).optional(),
   demoUsers: z.boolean().optional(),
+  board: z.enum(["cbse", "icse", "mpbse", "state"]),
+  boardName: z.string().max(160).optional(),
+  affiliationNo: z.string().max(60).optional(),
 });
 
 export async function GET(request: Request) {
@@ -60,6 +64,7 @@ export async function POST(request: Request) {
       adminUsername: body.adminUsername ?? "admin",
       adminPasswordHash: await hashPassword(generated),
       demoUsers: Boolean(body.demoUsers),
+      board: requireInstituteBoard(body),
     });
     await writeAudit({
       userId: user.id,

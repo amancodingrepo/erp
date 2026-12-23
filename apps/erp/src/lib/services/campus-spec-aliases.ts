@@ -895,6 +895,10 @@ function vehicleExtraFields(rec: Record<string, unknown>) {
     driverId: firstId(rec, ["driverId", "driver_id"]) || undefined,
     caretakerId: firstId(rec, ["caretakerId", "caretaker_id"]) || undefined,
     fuelType: firstId(rec, ["fuelType", "fuel_type"]) || undefined,
+    trackerToken:
+      rec.trackerToken === undefined && rec.tracker_token === undefined
+        ? undefined
+        : trim(rec.trackerToken ?? rec.tracker_token).slice(0, 80),
   };
 }
 

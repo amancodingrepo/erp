@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { notFound } from "@/lib/errors";
 import { fail, ok, readJson } from "@/lib/http";
 import { requireApiPermission } from "@/lib/principal";
+import { readCampusInstituteBoard, saveInstituteBoardPatch } from "@/lib/reports/institute-board-store";
 
 const EXTRA_KEYS = [
   "attendanceMode",
@@ -29,6 +30,9 @@ const patchSchema = z.object({
   printHeader: z.string().optional(),
   printFooter: z.string().optional(),
   uploadTypes: z.string().optional(),
+  board: z.enum(["cbse", "icse", "mpbse", "state"]).optional(),
+  boardName: z.string().max(160).optional(),
+  affiliationNo: z.string().max(60).optional(),
 });
 
 async function extras(campusId: string) {
@@ -81,6 +85,19 @@ function campusPayload(
   };
 }
 
+async function withBoard(
+  campusId: string,
+  payload: ReturnType<typeof campusPayload>,
+) {
+  const board = await readCampusInstituteBoard(campusId);
+  return {
+    ...payload,
+    board: board?.code ?? "",
+    boardName: board?.boardName ?? "",
+    affiliationNo: board?.affiliationNo ?? "",
+  };
+}
+
 export async function GET(request: Request) {
   try {
     const user = await requireApiPermission(
@@ -93,7 +110,7 @@ export async function GET(request: Request) {
       where: { id: user.campusId },
     });
     if (!campus) throw notFound("campus");
-    return ok(campusPayload(campus, await extras(user.campusId)));
+    return ok(await withBoard(user.campusId, campusPayload(campus, await extras(user.campusId))));
   } catch (error) {
     return fail(error);
   }
@@ -146,7 +163,14 @@ export async function PATCH(request: Request) {
         },
       });
     }
-    return ok(campusPayload(campus, await extras(user.campusId)));
+    if (body.board || body.boardName !== undefined || body.affiliationNo !== undefined) {
+      await saveInstituteBoardPatch(user.campusId, {
+        board: body.board,
+        boardName: body.boardName,
+        affiliationNo: body.affiliationNo,
+      });
+    }
+    return ok(await withBoard(user.campusId, campusPayload(campus, await extras(user.campusId))));
   } catch (error) {
     return fail(error);
   }

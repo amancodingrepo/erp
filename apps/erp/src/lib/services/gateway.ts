@@ -1,5 +1,4 @@
 import { PaymentMethod } from "@prisma/client";
-import { randomBytes } from "crypto";
 import { prisma } from "@/lib/db";
 import { decryptField, encryptField } from "@/lib/crypto";
 import { forbidden, notFound, validationError } from "@/lib/errors";
@@ -16,6 +15,7 @@ import {
   payStoreOrderByGateway,
 } from "@/lib/services/engagement";
 import { dec } from "@/lib/money";
+import { issueProviderOrder } from "@/lib/services/gateway-provider-order";
 
 export type GatewayProvider = "razorpay" | "cashfree";
 
@@ -122,6 +122,26 @@ export async function pickMerchant(
   return rows.find((r) => r.isDefault) ?? rows[0];
 }
 
+async function placeProviderOrder(
+  merchant: MerchantRow,
+  amount: { toString(): string },
+  receipt: string,
+) {
+  const provider = merchant.provider === "cashfree" ? "cashfree" : "razorpay";
+  try {
+    return await issueProviderOrder({
+      provider,
+      keyId: merchant.keyId,
+      keySecret: decryptField(merchant.keySecretEnc) ?? "",
+      amountPaise: amountPaise(amount),
+      amountRupees: Number(amount),
+      receipt,
+    });
+  } catch {
+    throw validationError({ gateway: "the payment provider did not create an order" });
+  }
+}
+
 export async function createFeeOrder(input: {
   campusId: string;
   studentId: string;
@@ -143,12 +163,13 @@ export async function createFeeOrder(input: {
     provider,
     invoice.lines[0]?.feeTypeId,
   );
+  const issued = await placeProviderOrder(merchant, due, invoice.id);
   const order = await prisma.gatewayOrder.create({
     data: {
       campusId: input.campusId,
       merchantId: merchant.id.startsWith("env-") ? null : merchant.id,
       provider,
-      providerOrderId: `order_${randomBytes(8).toString("hex")}`,
+      providerOrderId: issued.providerOrderId,
       amount: due,
       purpose: "FEE",
       invoiceId: invoice.id,
@@ -163,6 +184,9 @@ export async function createFeeOrder(input: {
     amountPaise: amountPaise(due),
     currency: "INR",
     provider,
+    live: issued.live,
+    paymentSessionId: issued.paymentSessionId,
+    mode: issued.mode,
   };
 }
 
@@ -184,12 +208,13 @@ export async function createStoreCheckout(input: {
   }
   const provider = input.provider ?? "razorpay";
   const merchant = await pickMerchant(input.campusId, provider);
+  const issued = await placeProviderOrder(merchant, dec(order.amount), order.id);
   const gateway = await prisma.gatewayOrder.create({
     data: {
       campusId: input.campusId,
       merchantId: merchant.id.startsWith("env-") ? null : merchant.id,
       provider,
-      providerOrderId: `order_${randomBytes(8).toString("hex")}`,
+      providerOrderId: issued.providerOrderId,
       amount: dec(order.amount),
       purpose: "STORE",
       studentId: input.studentId,
@@ -209,6 +234,9 @@ export async function createStoreCheckout(input: {
       amountPaise: amountPaise(order.amount),
       currency: "INR",
       provider,
+      live: issued.live,
+      paymentSessionId: issued.paymentSessionId,
+      mode: issued.mode,
     },
   };
 }
@@ -228,12 +256,13 @@ export async function createApplicationOrder(input: {
   const due = dec(row.feeAmount).minus(row.feePaid);
   const provider = input.provider ?? "razorpay";
   const merchant = await pickMerchant(input.campusId, provider);
+  const issued = await placeProviderOrder(merchant, due, row.id);
   const order = await prisma.gatewayOrder.create({
     data: {
       campusId: input.campusId,
       merchantId: merchant.id.startsWith("env-") ? null : merchant.id,
       provider,
-      providerOrderId: `order_${randomBytes(8).toString("hex")}`,
+      providerOrderId: issued.providerOrderId,
       amount: due,
       purpose: "APPLICATION",
       applicationId: row.id,
@@ -246,6 +275,9 @@ export async function createApplicationOrder(input: {
     amountPaise: amountPaise(due),
     currency: "INR",
     provider,
+    live: issued.live,
+    paymentSessionId: issued.paymentSessionId,
+    mode: issued.mode,
   };
 }
 

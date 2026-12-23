@@ -82,6 +82,7 @@ export async function PATCH(
       ...(body.driverId !== undefined ? { driverId: body.driverId } : {}),
       ...(body.caretakerId !== undefined ? { caretakerId: body.caretakerId } : {}),
       ...(body.fuelType !== undefined ? { fuelType: body.fuelType } : {}),
+      ...(body.trackerToken !== undefined ? { trackerToken: body.trackerToken } : {}),
     };
     const extras = Object.keys(extraPatch).length
       ? await writeVehicleExtras(user.campusId, vehicle.id, extraPatch)

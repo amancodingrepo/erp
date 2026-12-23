@@ -96,6 +96,74 @@ export function ProfileView() {
   );
 }
 
+type CheckoutPay = {
+  live?: boolean;
+  provider?: string;
+  keyId?: string;
+  orderId?: string;
+  amount?: string;
+  amountPaise?: number;
+  currency?: string;
+  paymentSessionId?: string;
+  mode?: "sandbox" | "production";
+};
+
+function openCheckout(pay: CheckoutPay, onDone: (message: string) => void) {
+  if (!pay.live) {
+    onDone(
+      `Order ${pay.orderId} · ₹${pay.amount}. Set GATEWAY_LIVE=1 to open the payment window.`,
+    );
+    return;
+  }
+  if (pay.provider === "cashfree" && pay.paymentSessionId) {
+    const start = () => {
+      const factory = (window as unknown as { Cashfree?: (options: { mode: string }) => { checkout: (options: { paymentSessionId: string; redirectTarget: string }) => void } }).Cashfree;
+      if (!factory) {
+        onDone("Cashfree checkout did not load.");
+        return;
+      }
+      factory({ mode: pay.mode === "sandbox" ? "sandbox" : "production" }).checkout({
+        paymentSessionId: pay.paymentSessionId!,
+        redirectTarget: "_modal",
+      });
+      onDone("Complete the Cashfree window. The webhook marks the order paid.");
+    };
+    if ((window as unknown as { Cashfree?: unknown }).Cashfree) start();
+    else {
+      const script = document.createElement("script");
+      script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+      script.onload = start;
+      document.body.appendChild(script);
+    }
+    return;
+  }
+  const start = () => {
+    const Razorpay = (window as unknown as { Razorpay?: new (options: Record<string, unknown>) => { open: () => void } }).Razorpay;
+    if (!Razorpay) {
+      onDone("Razorpay checkout did not load.");
+      return;
+    }
+    const checkout = new Razorpay({
+      key: pay.keyId,
+      amount: pay.amountPaise,
+      currency: pay.currency || "INR",
+      order_id: pay.orderId,
+      name: "School",
+      handler() {
+        onDone("Payment received. The order is marked paid when the webhook arrives.");
+      },
+    });
+    checkout.open();
+  };
+  if ((window as unknown as { Razorpay?: unknown }).Razorpay) start();
+  else {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = start;
+    document.body.appendChild(script);
+  }
+}
+
 export function FeesView() {
   const { data, error } = usePortal();
   const [orderMsg, setOrderMsg] = useState<string | null>(null);
@@ -123,11 +191,11 @@ export function FeesView() {
       }),
     });
     const json = await res.json();
-    setOrderMsg(
-      res.ok
-        ? `Razorpay order ${json.orderId} · ₹${json.amount}. Complete checkout; webhook will post the receipt.`
-        : json.message ?? json.error ?? "Could not start payment",
-    );
+    if (!res.ok) {
+      setOrderMsg(json.message ?? json.error ?? "Could not start payment");
+      return;
+    }
+    openCheckout(json, setOrderMsg);
   }
 
   return (
@@ -434,13 +502,12 @@ export function StoreView() {
       body: JSON.stringify({ studentId, itemId, qty: 1 }),
     });
     const json = await res.json();
-    setMessage(
-      res.ok
-        ? json.pay
-          ? `Razorpay order ${json.pay.orderId} · ₹${json.pay.amount}. Complete checkout; webhook marks the kit paid.`
-          : `Ordered · ₹${json.order?.amount ?? 0}`
-        : json.message ?? json.error,
-    );
+    if (!res.ok) {
+      setMessage(json.message ?? json.error);
+      return;
+    }
+    if (json.pay) openCheckout(json.pay, setMessage);
+    else setMessage(`Ordered · ₹${json.order?.amount ?? 0}`);
     const next = await fetch(`/api/v1/portal/store?studentId=${studentId}`).then((r) =>
       r.json(),
     );
@@ -488,13 +555,26 @@ export function TransportView() {
   const [track, setTrack] = useState<{
     last: { lat: number; lng: number; at: string; tripId: string } | null;
     trip: Array<{ lat: number; lng: number; at: string }>;
+    legs: Array<{ leg: string; stopName: string; minutes: number | null; stale: boolean; note: string }>;
   } | null>(null);
   const studentId = data?.student.id;
   useEffect(() => {
     if (!studentId) return;
-    fetch(`/api/v1/portal/transport?studentId=${studentId}`)
-      .then((r) => r.json())
-      .then((json) => setTrack({ last: json.last ?? null, trip: json.trip ?? [] }));
+    let stopped = false;
+    const load = () => {
+      fetch(`/api/v1/portal/transport?studentId=${studentId}`)
+        .then((r) => r.json())
+        .then((json) => {
+          if (stopped) return;
+          setTrack({ last: json.last ?? null, trip: json.trip ?? [], legs: json.legs ?? [] });
+        });
+    };
+    load();
+    const timer = window.setInterval(load, 20000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
   }, [studentId]);
   if (error) return <Status>{error}</Status>;
   if (!data || !track) return <Status>Loading…</Status>;
@@ -503,11 +583,24 @@ export function TransportView() {
       <Card>
         {track.last ? (
           <p className="text-sm">
-            Last ping {track.last.lat}, {track.last.lng} at {track.last.at}
+            Last position {track.last.lat}, {track.last.lng} at {track.last.at}.{" "}
+            <a href={`https://www.openstreetmap.org/?mlat=${track.last.lat}&mlon=${track.last.lng}#map=16/${track.last.lat}/${track.last.lng}`}>
+              Map
+            </a>
           </p>
         ) : (
           <p className="text-sm text-[var(--muted)]">No ping for this route yet.</p>
         )}
+        <ul className="mt-3 space-y-1 text-sm">
+          {track.legs.map((leg) => (
+            <li key={leg.leg}>
+              {leg.leg === "out" ? "Drop" : "Pickup"}
+              {leg.stopName ? ` · ${leg.stopName}` : ""}
+              {leg.minutes != null ? ` · about ${leg.minutes} min` : ""}
+              {leg.note ? ` · ${leg.note}` : ""}
+            </li>
+          ))}
+        </ul>
         <ul className="mt-3 space-y-1 text-sm">
           {track.trip.map((p, i) => (
             <li key={`${p.at}-${i}`}>
