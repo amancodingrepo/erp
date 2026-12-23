@@ -71,8 +71,8 @@ export default function ContactsModule({
   const [directoryError, setDirectoryError] = useState("");
 
   function notify(message) {
-    setFeedback(message);
-    onNotify?.(message);
+    if (onNotify) onNotify(message);
+    else setFeedback(message);
   }
 
   useEffect(() => { setPage(1); }, [mode, year, selectedClass, query, gender, activeBroadcastId]);
@@ -135,7 +135,7 @@ export default function ContactsModule({
           }
         }
       } catch (e) {
-        if (!cancelled) setFeedback("Broadcast lists could not be loaded: " + (e.message || "Please refresh."));
+        if (!cancelled) notify("Broadcast lists could not be loaded: " + (e.message || "Please refresh."));
       } finally {
         if (!cancelled) setBroadcastLoaded(true);
       }
@@ -152,7 +152,7 @@ export default function ContactsModule({
           broadcastLists,
           tableSettings: { columnOrder, visibleColumnKeys, columnWidths, pageSize }
         }
-      }).catch(e => setFeedback("Contacts settings could not be saved: " + (e.message || "Please try again.")));
+      }).catch(e => notify("Contacts settings could not be saved: " + (e.message || "Please try again.")));
     }, 350);
     return () => window.clearTimeout(timer);
   }, [broadcastLists, broadcastLoaded, columnOrder, visibleColumnKeys, columnWidths, pageSize]);
@@ -498,7 +498,7 @@ export default function ContactsModule({
   }
   function saveBroadcast() {
     const name = broadcastName.trim();
-    if (!name) { setFeedback("Enter a name for the broadcast list."); return; }
+    if (!name) { notify("Enter a name for the broadcast list."); return; }
     const id = "broadcast-" + Date.now().toString(36);
     const memberIds = selectedKeys.slice();
     setBroadcastLists(prev => [...prev, { id, name, memberIds, createdAt: new Date().toISOString() }]);
@@ -510,7 +510,7 @@ export default function ContactsModule({
   }
   function addSelectedToActiveBroadcast() {
     if (!activeBroadcastId) return;
-    if (!selectedKeys.length) { setFeedback("Select one or more contacts first."); return; }
+    if (!selectedKeys.length) { notify("Select one or more contacts first."); return; }
     setBroadcastLists(prev => prev.map(item => String(item.id) === String(activeBroadcastId)
       ? { ...item, memberIds: [...new Set([...(item.memberIds || []), ...selectedKeys])] }
       : item));
@@ -519,7 +519,7 @@ export default function ContactsModule({
   }
   function openAddMembersModal() {
     if (!activeBroadcastId || !activeBroadcast) {
-      setFeedback("Select a broadcast list first.");
+      notify("Select a broadcast list first.");
       return;
     }
     setMemberSearch("");
@@ -536,7 +536,7 @@ export default function ContactsModule({
     const targetId = String(modal?.broadcastId || activeBroadcastId);
     if (!targetId) return;
     if (!memberSelectionKeys.length) {
-      setFeedback("Select at least one new contact to add to this broadcast list.");
+      notify("Select at least one new contact to add to this broadcast list.");
       return;
     }
     setBroadcastLists(previous => previous.map(item => String(item.id) === targetId
@@ -597,7 +597,7 @@ export default function ContactsModule({
 
   async function saveSibling() {
     const row = modal?.contact;
-    if (!row || !siblingName.trim()) { setFeedback("Enter the sibling's name first."); return; }
+    if (!row || !siblingName.trim()) { notify("Enter the sibling's name first."); return; }
     setSaving(true);
     try {
       const result = await apiPost("/students", {
@@ -620,7 +620,7 @@ export default function ContactsModule({
       setModal(null);
       notify("Sibling student record created with ID " + newId + ".");
     } catch (e) {
-      setFeedback("Sibling could not be saved: " + (e.message || "Please try again."));
+      notify("Sibling could not be saved: " + (e.message || "Please try again."));
     } finally {
       setSaving(false);
     }
@@ -659,7 +659,7 @@ export default function ContactsModule({
       setModal(null);
       notify("Contact details updated.");
     } catch (e) {
-      setFeedback("Contact details could not be saved: " + (e.message || "Please try again."));
+      notify("Contact details could not be saved: " + (e.message || "Please try again."));
     } finally { setSaving(false); }
   }
 
@@ -682,7 +682,7 @@ export default function ContactsModule({
 
   function exportRows(kind) {
     const rows = sortedContacts;
-    if (kind === "selected" && !selectedKeys.length) { setFeedback("Select contacts to export first."); return; }
+    if (kind === "selected" && !selectedKeys.length) { notify("Select contacts to export first."); return; }
     const data = kind === "selected" ? contactRows.filter(row => selectedKeys.includes(row.key)) : rows;
     csvDownload("school-contacts-" + (mode || "all") + ".csv", [
       ["Name", "Contact Type", "Student ID / External ID", "Class", "Section", "Parent / Guardian", "Email", "Phone", "Gender", "Status"],
@@ -752,7 +752,7 @@ export default function ContactsModule({
   }
 
   return <div className="contacts-page">
-    {(directoryError || feedback) && <div className={"contacts-feedback" + (directoryError ? " is-error" : "")}>{directoryError ? <AlertCircle size={15}/> : <CheckCircle2 size={15}/>}<span>{directoryError || feedback}</span><button type="button" onClick={()=>{setFeedback("");}} aria-label="Dismiss"><X size={13}/></button></div>}
+    {(directoryError || (!onNotify && feedback)) && <div className={"contacts-feedback" + (directoryError ? " is-error" : "")}>{directoryError ? <AlertCircle size={15}/> : <CheckCircle2 size={15}/>}<span>{directoryError || feedback}</span><button type="button" onClick={()=>{setFeedback("");}} aria-label="Dismiss"><X size={13}/></button></div>}
     <div className="contacts-two-column">
       <ContactsSidebar context={{ year, setYear, years, showColumnManager, setShowColumnManager, orderedColumnSettings, draggingColumnKey, setDraggingColumnKey, dropColumnOn, visibleColumnKeys, setVisibleColumnKeys, columnWidths, setColumnWidths, setColumnWidthInputs, columnWidthInputs, moveColumn, mode, setMode, activeBroadcastId, setActiveBroadcastId, setSelectedClass, broadcastLists, setSelectedKeys, removeBroadcast, classSearch, setClassSearch, classRows, selectedClass }} />
 

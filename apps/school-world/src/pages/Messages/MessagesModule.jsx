@@ -39,19 +39,33 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   const [scheduledAt, setScheduledAt] = useState("");
 
   function notify(message) {
-    setFeedback(message);
-    setError("");
-    onNotify?.(message);
+    if (onNotify) onNotify(message);
+    else {
+      setError("");
+      setFeedback(message);
+    }
+  }
+
+  function fail(message) {
+    if (!message) {
+      setError("");
+      return;
+    }
+    if (onNotify) onNotify(message);
+    else {
+      setFeedback("");
+      setError(message);
+    }
   }
 
   async function loadMessages(targetFolder = folder) {
     setLoading(true);
-    setError("");
+    fail("");
     try {
       const result = await apiGet("/messages?folder=" + encodeURIComponent(targetFolder));
       setMessages(Array.isArray(result.messages) ? result.messages : []);
     } catch (e) {
-      setError(e.message || "Messages could not be loaded.");
+      fail(e.message || "Messages could not be loaded.");
       setMessages([]);
     } finally {
       setLoading(false);
@@ -61,13 +75,13 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   async function loadRecipients(force = false) {
     if (contacts.length && !force) return;
     setContactsLoading(true);
-    setError("");
+    fail("");
     try {
       const result = await apiGet("/messages/recipients");
       setContacts(Array.isArray(result.people) ? result.people : []);
       setBroadcastLists(Array.isArray(result.broadcastLists) ? result.broadcastLists : []);
     } catch (e) {
-      setError(e.message || "Recipient contacts could not be loaded.");
+      fail(e.message || "Recipient contacts could not be loaded.");
     } finally {
       setContactsLoading(false);
     }
@@ -120,9 +134,9 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
       if (combined.length > MAX_ATTACHMENTS) throw new Error("Choose up to 5 files in total.");
       if (combined.reduce((sum, file) => sum + Number(file.size || 0), 0) > MAX_ATTACHMENT_BYTES) throw new Error("Attachments must total 5 MB or less.");
       setUploadDraft(previous => [...previous, ...newFiles]);
-      setError("");
+      fail("");
     } catch (e) {
-      setError(e.message || "Files could not be attached.");
+      fail(e.message || "Files could not be attached.");
     }
   }
   async function onChooseFiles(event) {
@@ -133,13 +147,13 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   function saveUploadDraft() {
     const combined = [...attachments, ...uploadDraft];
     if (combined.length > MAX_ATTACHMENTS || combined.reduce((sum, file) => sum + Number(file.size || 0), 0) > MAX_ATTACHMENT_BYTES) {
-      setError("Attachments are limited to 5 files and 5 MB total.");
+      fail("Attachments are limited to 5 files and 5 MB total.");
       return;
     }
     setAttachments(combined);
     setUploadDraft([]);
     setUploadModalOpen(false);
-    setError("");
+    fail("");
   }
   function openScheduleModal() {
     setScheduleDraft(scheduledAt || localDateTimeValue(new Date(Date.now() + 5 * 60000)));
@@ -148,13 +162,13 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   function saveScheduleDraft() {
     const timestamp = new Date(scheduleDraft).getTime();
     if (!scheduleDraft || Number.isNaN(timestamp) || timestamp <= Date.now()) {
-      setError("Choose a future date and time for the message.");
+      fail("Choose a future date and time for the message.");
       return;
     }
     setScheduledAt(scheduleDraft);
     setScheduleModalOpen(false);
-    setError("");
-    setFeedback("Message scheduled for " + formatWhen(new Date(scheduleDraft).toISOString()) + ".");
+    fail("");
+    notify("Message scheduled for " + formatWhen(new Date(scheduleDraft).toISOString()) + ".");
   }
   function clearSchedule() {
     setScheduledAt("");
@@ -165,17 +179,17 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   async function postMessage() {
     if (posting) return;
     if (!body.trim() && !attachments.length) {
-      setError("Write a quick message or attach a file before posting.");
+      fail("Write a quick message or attach a file before posting.");
       return;
     }
     if (!selectedPersonIds.length && !broadcastList) {
-      setError("Choose contacts or a broadcast list before posting.");
+      fail("Choose contacts or a broadcast list before posting.");
       setRecipientModalOpen(true);
       loadRecipients();
       return;
     }
     setPosting(true);
-    setError("");
+    fail("");
     try {
       const result = await apiPost("/messages", {
         body: body.trim(),
@@ -196,7 +210,7 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
       if (wasAlreadySentFolder) await loadMessages("sent");
       notify(result.message || "Message posted.");
     } catch (e) {
-      setError(e.message || "Message could not be posted.");
+      fail(e.message || "Message could not be posted.");
     } finally {
       setPosting(false);
     }
@@ -210,7 +224,7 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
       setMessages(previous => previous.filter(item => item.id !== message.id));
       notify("Message deleted.");
     } catch (e) {
-      setError(e.message || "Message could not be deleted.");
+      fail(e.message || "Message could not be deleted.");
     }
   }
 
@@ -222,7 +236,7 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
         await apiPost("/messages/" + encodeURIComponent(message.id) + "/read", {});
         setMessages(previous => previous.map(item => item.id === message.id ? { ...item, readAt: new Date().toISOString() } : item));
       } catch (e) {
-        if (e.status !== 404) setError(e.message || "Message could not be marked as read.");
+        if (e.status !== 404) fail(e.message || "Message could not be marked as read.");
       }
     }
   }
@@ -233,8 +247,8 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   return <div className="messages-page">
     <MessagesComposer context={{ scheduledAt, clearSchedule, formatWhen, body, setBody, attachments, setAttachments, setUploadDraft, setUploadModalOpen, openScheduleModal, selectedPersonIds, broadcastList, openRecipientModal, selectedContacts, chosenList, postMessage, posting }} />
 
-    {error && <div className="messages-alert messages-alert-error"><AlertCircle size={15}/><span>{error}</span><button type="button" onClick={()=>setError("")} aria-label="Dismiss error"><X size={13}/></button></div>}
-    {feedback && !error && <div className="messages-alert messages-alert-success"><CheckCircle2 size={15}/><span>{feedback}</span><button type="button" onClick={()=>setFeedback("")} aria-label="Dismiss message"><X size={13}/></button></div>}
+    {!onNotify && error && <div className="messages-alert messages-alert-error"><AlertCircle size={15}/><span>{error}</span><button type="button" onClick={()=>fail("")} aria-label="Dismiss error"><X size={13}/></button></div>}
+    {!onNotify && feedback && !error && <div className="messages-alert messages-alert-success"><CheckCircle2 size={15}/><span>{feedback}</span><button type="button" onClick={()=>setFeedback("")} aria-label="Dismiss message"><X size={13}/></button></div>}
 
     <MessagesListPanel context={{ folder, setFolder, filter, setFilter, moreOpen, setMoreOpen, loadMessages, canSend, loadRecipients, visibleMessages, loading, expanded, toggleExpanded, formatWhen, timeAgo, removeMessage }} />
 

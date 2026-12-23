@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Building2, LogOut, RefreshCw } from "lucide-react";
 import { apiGet, apiPatch, apiPost, apiPut, downloadApiFile } from "../../api.js";
 import { ORG_MODULE_ROWS } from "../../org-modules.js";
+import { showToast } from "../../notify.js";
 
 const TABS = [
   ["overview", "Overview"],
@@ -44,42 +45,58 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
   const [templateId, setTemplateId] = useState("");
   const [templateBody, setTemplateBody] = useState("");
   const [restoreFor, setRestoreFor] = useState(null);
+  const [orgQuery, setOrgQuery] = useState("");
+  const [studentSearched, setStudentSearched] = useState(false);
+  const hasOrgs = useRef(false);
+  const loadGen = useRef(0);
 
   useEffect(() => {
-    document.title = "Organisations · School World";
-  }, []);
+    const label = TABS.find(([id]) => id === tab)?.[1] || "Organisations";
+    document.title = label + " · School World";
+  }, [tab]);
 
-  async function loadOrgs() {
+  useEffect(() => {
+    if (!notice) return;
+    const credential = /temporary password| \/ /.test(notice);
+    showToast(notice, { tone: credential ? "info" : "success", persistent: credential });
+  }, [notice]);
+
+  useEffect(() => {
+    if (!error) return;
+    showToast(error, { tone: "error", persistent: true });
+  }, [error]);
+
+  async function fetchOrgs() {
     const listed = await apiGet("/v1/orgs" + (showArchived ? "?includeArchived=1" : ""));
-    const rows = Array.isArray(listed.data) ? listed.data : [];
-    const withBranches = await Promise.all(rows.map(async (org) => {
-      const branches = await apiGet("/v1/orgs/" + encodeURIComponent(org.id) + "/branches");
-      return { ...org, branches: Array.isArray(branches.data) ? branches.data : [] };
-    }));
-    setOrgs(withBranches);
+    const withBranches = Array.isArray(listed.data) ? listed.data : [];
     const created = Array.isArray(listed.provisionedPrincipals) ? listed.provisionedPrincipals : [];
-    if (created.length) {
-      setNotice(created.map((row) => row.campusCode + " principal " + row.username + " / " + row.password).join(". "));
-    }
-    return withBranches;
+    return { withBranches, created };
   }
 
   async function load() {
-    setLoading(true);
+    const gen = ++loadGen.current;
+    const first = !hasOrgs.current;
+    if (first) setLoading(true);
     setError("");
     try {
       const [listed, summary, modules] = await Promise.all([
-        loadOrgs(),
+        fetchOrgs(),
         apiGet("/v1/platform/overview"),
         apiGet("/v1/platform/modules"),
       ]);
+      if (gen !== loadGen.current) return;
+      setOrgs(listed.withBranches);
+      if (listed.created.length) {
+        setNotice(listed.created.map((row) => row.campusCode + " principal " + row.username + " / " + row.password).join(". "));
+      }
       setOverview(summary);
       setPlatformModules(modules.modules || {});
-      if (!roleCampus && listed[0]?.campuses?.[0]) setRoleCampus(listed[0].campuses[0].id);
+      hasOrgs.current = true;
+      if (!roleCampus && listed.withBranches[0]?.campuses?.[0]) setRoleCampus(listed.withBranches[0].campuses[0].id);
     } catch (err) {
-      setError(err.message);
+      if (gen === loadGen.current) setError(err.message);
     } finally {
-      setLoading(false);
+      if (first && gen === loadGen.current) setLoading(false);
     }
   }
 
@@ -126,7 +143,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       setNotice(created.name + " principal " + created.principalUsername + " / " + created.principalPassword);
       setName("");
       setCode("");
-      await load();
+      void load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -139,7 +156,8 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     setError("");
     try {
       await apiPatch("/v1/orgs/" + encodeURIComponent(org.id), { isActive: active });
-      await load();
+      setOrgs((rows) => rows.map((row) => row.id === org.id ? { ...row, active } : row));
+      setNotice(active ? org.name + " is active again." : org.name + " is suspended. Its people cannot sign in until you reactivate it.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -152,7 +170,8 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     setError("");
     try {
       await apiPatch("/v1/orgs/" + encodeURIComponent(org.id), { modules: { [id]: enabled } });
-      await load();
+      setOrgs((rows) => rows.map((row) => row.id === org.id ? { ...row, modules: { ...row.modules, [id]: enabled } } : row));
+      setNotice(org.name + ": " + id + (enabled ? " is on." : " is off."));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -220,8 +239,11 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
         timezone: profile.timezone,
       });
       setNotice("Campus profile saved.");
+      setOrgs((rows) => rows.map((row) => ({
+        ...row,
+        campuses: (row.campuses || []).map((campus) => campus.id === profile.id ? { ...campus, name: profile.name } : campus),
+      })));
       setProfile(null);
-      await load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -235,6 +257,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     try {
       await apiPatch("/v1/platform/accounts/" + encodeURIComponent(account.id), { isActive });
       setAccounts((rows) => rows.map((row) => row.id === account.id ? { ...row, isActive } : row));
+      setNotice(account.username + (isActive ? " can sign in again." : " cannot sign in until you activate the account."));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -268,8 +291,10 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     setError("");
     try {
       await apiPatch("/v1/orgs/" + encodeURIComponent(org.id), { name: String(data.get("name") || ""), code: String(data.get("code") || "") });
+      const nextName = String(data.get("name") || "");
+      const nextCode = String(data.get("code") || "");
+      setOrgs((rows) => rows.map((row) => row.id === org.id ? { ...row, name: nextName, code: nextCode } : row));
       setNotice(org.code + " renamed.");
-      await load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -287,7 +312,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       const created = await apiPost("/v1/orgs/" + encodeURIComponent(org.id) + "/campuses", { name: String(data.get("name") || ""), code: String(data.get("code") || "") });
       setNotice(created.campus.code + " principal " + created.principalUsername + " / " + created.principalPassword);
       form.reset();
-      await load();
+      void load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -300,8 +325,12 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     setError("");
     try {
       await apiPost("/v1/orgs/" + encodeURIComponent(org.id) + "/archive", { archived: !org.archived });
+      setOrgs((rows) => rows.flatMap((row) => {
+        if (row.id !== org.id) return [row];
+        if (!org.archived && !showArchived) return [];
+        return [{ ...row, archived: !org.archived }];
+      }));
       setNotice(org.archived ? org.name + " is back on the list." : org.name + " is archived.");
-      await load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -321,6 +350,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       link.download = org.code + "-backup.json";
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setNotice(org.code + " backup downloaded.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -354,7 +384,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       await apiPost("/v1/orgs/" + encodeURIComponent(restoreFor.orgId) + "/restore", { confirm, fixture: restoreFor.fixture });
       setNotice("Restored " + restoreFor.preview.students + " students.");
       setRestoreFor(null);
-      await load();
+      void load();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -368,10 +398,18 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     try {
       if (kind === "maintenance") {
         await apiPatch("/v1/orgs/" + encodeURIComponent(org.id) + "/campuses/" + encodeURIComponent(campus.id) + "/maintenance", { readOnly: value });
+        setNotice(campus.name + (value ? " is read-only until you turn maintenance off." : " is open for edits again."));
       } else {
         await apiPatch("/v1/orgs/" + encodeURIComponent(org.id) + "/campuses/" + encodeURIComponent(campus.id) + "/modules", { modules: { [kind]: value } });
+        setNotice(campus.name + ": " + kind + (value ? " is on." : " is off."));
       }
-      await load();
+      setOrgs((rows) => rows.map((row) => row.id !== org.id ? row : {
+        ...row,
+        campuses: (row.campuses || []).map((item) => item.id !== campus.id ? item : {
+          ...item,
+          ...(kind === "maintenance" ? { maintenance: value } : { modules: { ...item.modules, [kind]: value } }),
+        }),
+      }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -430,6 +468,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     try {
       const found = await apiGet("/v1/platform/students?q=" + encodeURIComponent(studentQuery.trim()));
       setStudents(found.data || []);
+      setStudentSearched(true);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -483,7 +522,14 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     }
   }
 
+  const orgNeedle = orgQuery.trim().toLowerCase();
+  const visibleOrgs = orgs.filter((org) => {
+    if (!orgNeedle) return true;
+    const campusText = (org.campuses || []).map((campus) => campus.name + " " + (campus.code || "")).join(" ");
+    return (org.name + " " + org.code + " " + campusText).toLowerCase().includes(orgNeedle);
+  });
   const campuses = orgs.flatMap((org) => (org.campuses || []).map((campus) => ({ ...campus, orgName: org.name })));
+  const tabLabel = TABS.find(([id]) => id === tab)?.[1] || "Organisations";
   const visibleAccounts = accounts.filter((row) => {
     const haystack = (row.username + " " + (row.email || "") + " " + row.firstName + " " + row.lastName).toLowerCase();
     return haystack.includes(accountQuery.trim().toLowerCase());
@@ -498,7 +544,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     <main>
       <div className="db-superadmin-title">
         <div>
-          <h1>Organisations</h1>
+          <h1>{tabLabel}</h1>
           <p>One platform god for every organisation and campus, including Main Campus.</p>
         </div>
         <button type="button" className="db-superadmin-refresh" onClick={load} disabled={loading}><RefreshCw size={15} /> Refresh</button>
@@ -507,18 +553,15 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       <nav className="db-org-tabs" aria-label="Platform sections">
         {TABS.map(([id, label]) => <button type="button" key={id} className={tab === id ? "is-selected" : ""} onClick={() => setTab(id)}>{label}</button>)}
       </nav>
-      {error && <div className="db-auth-error">{error}</div>}
-      {notice && <div className="db-auth-success">{notice}</div>}
-
       {tab === "overview" && <section className="db-org-stats">
         {[["Schools", overview?.schools], ["Campuses", overview?.campuses], ["Active campuses", overview?.activeCampuses], ["Students", overview?.students], ["Active accounts", overview?.accounts], ["Outstanding", overview?.outstanding], ["Collected", overview?.collected]].map(([label, value]) => <article key={label}><span>{label}</span><strong>{loading && !overview ? "…" : value ?? 0}</strong></article>)}
       </section>}
       {tab === "overview" && <form className="db-org-create" onSubmit={findStudents}>
-        <label>Student across every organisation<input value={studentQuery} onChange={(event) => setStudentQuery(event.target.value)} minLength={2} required /></label>
+        <label>Student across every organisation<input value={studentQuery} onChange={(event) => { setStudentQuery(event.target.value); setStudentSearched(false); }} minLength={2} required /></label>
         <button type="submit" disabled={busy}>Search</button>
       </form>}
       {tab === "overview" && students.map((row) => <p key={row.id}>{row.admissionNo} · {row.firstName} {row.lastName || ""} · {row.orgName} · {row.campusCode || row.campusName}</p>)}
-      {tab === "overview" && studentQuery && !students.length && <p>No students match.</p>}
+      {tab === "overview" && studentSearched && !students.length && <p>No students match.</p>}
 
       {(tab === "overview" || tab === "schools") && <>
         <form className="db-org-create" onSubmit={createOrg}>
@@ -526,8 +569,24 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
           <label>Code<input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} required minLength={2} /></label>
           <button type="submit" className="primary-button" disabled={busy}>Create organisation</button>
         </form>
-        {loading ? <p>Loading organisations…</p> : <div className="db-org-list">
-          {orgs.map((org) => <article key={org.id}>
+        <form className="db-org-create" onSubmit={(event) => event.preventDefault()}>
+          <label>Find a school<input value={orgQuery} onChange={(event) => setOrgQuery(event.target.value)} placeholder="Name or code" /></label>
+        </form>
+        {loading && !orgs.length ? <p>Loading organisations…</p> : <div className="db-org-list">
+          {!visibleOrgs.length && <p>No organisations match.</p>}
+          {visibleOrgs.map((org) => {
+            const studentTotal = (org.campuses || []).reduce((sum, campus) => {
+              const branch = (org.branches || []).find((row) => row.id === campus.id);
+              return sum + (branch?.studentCount ?? campus.studentCount ?? 0);
+            }, 0);
+            const mainOrg = org.code === "MAIN" || (org.campuses || []).some((campus) => campus.code === "MAIN");
+            const archiveBlocked = mainOrg || (!org.archived && studentTotal > 0);
+            const archiveTitle = mainOrg
+              ? "The main organisation stays on the platform."
+              : !org.archived && studentTotal > 0
+                ? "Move its students before archiving."
+                : "";
+            return <article key={org.id}>
             <header>
               <div>
                 <strong>{org.name}</strong>
@@ -547,18 +606,22 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
                 <label>Code<input name="code" required minLength={2} placeholder="CODE" /></label>
                 <button type="submit" disabled={busy || org.archived}>Add campus</button>
               </form>
-              <span>
+              <span className="db-org-actions">
                 <button type="button" disabled={busy} onClick={() => downloadBackup(org)}>Download backup</button>
                 <label>Restore<input type="file" accept="application/json" disabled={busy} onChange={(event) => previewRestore(event, org)} /></label>
-                <button type="button" disabled={busy || org.code === "MAIN" || (org.campuses || []).some((campus) => campus.code === "MAIN")} onClick={() => archiveOrg(org)}>{org.archived ? "Unarchive" : "Archive"}</button>
+                <button type="button" disabled={busy || archiveBlocked} title={archiveTitle} onClick={() => archiveOrg(org)}>{org.archived ? "Unarchive" : "Archive"}</button>
               </span>
+              {archiveBlocked && archiveTitle && <p className="db-org-note">{archiveTitle}</p>}
             </>}
-            {tab === "schools" && <div className="db-org-modules">
-              {ORG_MODULE_ROWS.map(([id, label]) => <label key={id}>
-                <input type="checkbox" checked={org.modules?.[id] !== false} disabled={busy} onChange={(event) => setModule(org, id, event.target.checked)} />
-                {label}
-              </label>)}
-            </div>}
+            {tab === "schools" && <details>
+              <summary>Organisation modules</summary>
+              <div className="db-org-modules">
+                {ORG_MODULE_ROWS.map(([id, label]) => <label key={id}>
+                  <input type="checkbox" checked={org.modules?.[id] !== false} disabled={busy} onChange={(event) => setModule(org, id, event.target.checked)} />
+                  {label}
+                </label>)}
+              </div>
+            </details>}
             <ul>
               {(org.campuses || []).map((campus) => {
                 const branch = (org.branches || []).find((row) => row.id === campus.id);
@@ -583,7 +646,8 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
                 </li>;
               })}
             </ul>
-          </article>)}
+          </article>;
+          })}
         </div>}
       </>}
 
@@ -686,6 +750,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
         {!activity.length && <p>No audited changes yet.</p>}
       </section>}
 
+      {(restoreFor || profile) && <div className="db-org-dialog" role="dialog" aria-modal="true" aria-label={profile ? "Campus profile" : "Restore preview"}>
       {restoreFor && <form className="db-org-profile" onSubmit={confirmRestore}>
         <h2>Restore preview</h2>
         <p>{restoreFor.preview.name} will write {restoreFor.preview.campuses} campuses, {restoreFor.preview.sessions} sessions, and {restoreFor.preview.students} students.</p>
@@ -707,6 +772,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
           <button type="submit" className="primary-button" disabled={busy}>Save profile</button>
         </span>
       </form>}
+      </div>}
     </main>
   </div>;
 }

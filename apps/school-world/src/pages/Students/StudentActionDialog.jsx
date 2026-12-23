@@ -4,7 +4,7 @@ import { CheckCircle2, X, Pencil, UserPlus, KeyRound, Wallet, AlertTriangle, Sea
 import { formatMoney } from "../../school-locale.js";
 
 export default function StudentActionDialog({ context }) {
-  const { toast, t, setModal, modal, actions, actionLabel, openAction, form, setForm, feeDetailsLoading, feeDetailRecords, submitModal } = context;
+  const { t, setModal, modal, actions, actionLabel, openAction, form, setForm, feeDetailsLoading, feeDetailRecords, submitModal } = context;
   return (
     <>
     {modal && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(null)}}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Bell, Newspaper, ShieldCheck, AlertCircle, X } from "lucide-react";
 import { apiGet, apiPost } from "../../api.js";
+import { showToast } from "../../notify.js";
 import { useDatabaseSession } from "../../DatabaseSession.jsx";
 import RecipientPortalHeader from "./RecipientPortalHeader.jsx";
 import RecipientPortalToolbar from "./RecipientPortalToolbar.jsx";
@@ -14,7 +15,6 @@ export default function NoticeRecipientPortal() {
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [portalView, setPortalView] = useState("notices");
@@ -94,7 +94,7 @@ export default function NoticeRecipientPortal() {
 
   return (
     <div className="recipient-portal">
-      <RecipientPortalHeader schoolName={user?.school?.name || ""} onNotify={setStatus}/>
+      <RecipientPortalHeader schoolName={user?.school?.name || ""} onNotify={showToast}/>
       <main className="recipient-portal-main">
         <div className="recipient-portal-title">
           <div>
@@ -104,7 +104,6 @@ export default function NoticeRecipientPortal() {
           </div>
           <div className="recipient-portal-shield"><ShieldCheck size={18}/> Recipient access</div>
         </div>
-        {status && <div className="recipient-portal-status" role="status">{status}<button type="button" onClick={() => setStatus("")} aria-label="Dismiss"><X size={14}/></button></div>}
         {error && <div className="db-auth-error"><AlertCircle size={16}/>{error}<button type="button" onClick={() => setError("")}><X size={14}/></button></div>}
         <div className="recipient-portal-view-tabs" role="tablist" aria-label="School communication">
           <button type="button" role="tab" aria-selected={portalView === "notices"} className={portalView === "notices" ? "selected" : ""} onClick={() => setPortalView("notices")}><Newspaper size={15}/> Notice Board</button>

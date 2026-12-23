@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { t } from "../i18n.jsx";
 import NoticeBoardModule from "../pages/NoticeBoard/NoticeBoardModule.jsx";
 import MessagesModule from "../pages/Messages/MessagesModule.jsx";
@@ -22,7 +22,7 @@ import StoreInventoryPage from "../pages/ManageStore/StoreInventoryPage.jsx";
 import StoreVendorPage from "../pages/StoreVendor/StoreVendorPage.jsx";
 import GenericModulePage from "../pages/Shared/GenericModulePage.jsx";
 import CampusDeskPage from "../pages/CampusDesk/CampusDeskPage.jsx";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 
 const moduleDescriptions = {
@@ -49,11 +49,6 @@ const moduleDescriptions = {
 
 
 export function SidebarModulePage({ moduleName, userRole = "staff", students = [], onBack, onSelectModule, onOpenBranchLinkedModule, onOpenDuesTillDate, initialDueThroughToday = false, onOpenAdmission, onNotify, onOpenStudent, onUpdateStudent, onRefreshStudents, backLabel = "Back to Edit Student" }) {
-  const [localToast, setLocalToast] = useState("");
-  const localToastTimeoutRef = useRef(null);
-  useEffect(() => () => {
-    if (localToastTimeoutRef.current) window.clearTimeout(localToastTimeoutRef.current);
-  }, []);
   const [isMyBranchSubpage, setIsMyBranchSubpage] = useState(() =>
     (moduleName === "My Branch" || backLabel === "Back to My Branch") &&
     Boolean(new URLSearchParams(window.location.search).get("branchPage"))
@@ -61,18 +56,7 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
 
 
   const notify = useCallback((message, options = {}) => {
-    if (localToastTimeoutRef.current) {
-      window.clearTimeout(localToastTimeoutRef.current);
-      localToastTimeoutRef.current = null;
-    }
-    setLocalToast(t(message));
     onNotify?.(message, options);
-    if (!options?.persistent) {
-      localToastTimeoutRef.current = window.setTimeout(() => {
-        setLocalToast("");
-        localToastTimeoutRef.current = null;
-      }, 3200);
-    }
   }, [onNotify]);
   let content;
   switch (moduleName) {
@@ -182,7 +166,6 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
       {!isMyBranchSubpage && <div className={"module-page-heading" + (backLabel === "Back to Notice Board" || backLabel === "Back to Manage Students" ? " no-back" : "")}><div>{backLabel !== "Back to Notice Board" && backLabel !== "Back to Manage Students" && <button type="button" className="edit-back-button" onClick={onBack}><ArrowLeft size={15}/> {t(backLabel)}</button>}<h1>{t(moduleName)}</h1><p>{t(moduleDescriptions[moduleName] || "School World module")}</p></div></div>}
       
       {content}
-      {localToast && <div className="legacy-local-toast" role="alert" aria-live="assertive"><CheckCircle2 size={17}/><span className="legacy-local-toast-message">{localToast}</span><button type="button" className="legacy-toast-close" aria-label="Close notification" title="Close notification" onClick={() => setLocalToast("")}>×</button></div>}
       <div className="module-footer-note">{t("Changes on this module are saved to the school database.")}</div>
     </main>
   </div>;
