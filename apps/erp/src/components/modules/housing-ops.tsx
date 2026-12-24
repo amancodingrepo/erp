@@ -360,6 +360,7 @@ function VehiclesPanel() {
     }>
   >([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [fleettrackReady, setFleettrackReady] = useState(false);
   async function load() {
     const [fleet, routeJson] = await Promise.all([
       fetch("/api/v1/vehicles").then((r) => r.json()),
@@ -367,6 +368,10 @@ function VehiclesPanel() {
     ]);
     setVehicles(fleet.data ?? []);
     setRoutes(routeJson.data ?? []);
+    const fleettrack = await fetch("/api/v1/transport/fleettrack").then((r) =>
+      r.ok ? r.json() : null,
+    );
+    setFleettrackReady(Boolean(fleettrack?.configured));
   }
   useEffect(() => {
     load();
@@ -399,6 +404,50 @@ function VehiclesPanel() {
     <div className="max-w-xl space-y-4">
       <h1 className="font-display text-4xl">Vehicles</h1>
       <p className="text-sm text-[var(--muted)]">{message}</p>
+      <form
+        className="grid gap-3 rounded-md border border-[var(--rule)] p-3"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const res = await fetch("/api/v1/transport/fleettrack", {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ webhookKey: String(form.get("webhookKey") ?? "") }),
+          });
+          const body = await res.json().catch(() => ({}));
+          const webhookKey = String(form.get("webhookKey") ?? "").trim();
+          setFleettrackReady(Boolean(body.configured));
+          const reason = body.fields?.webhookKey || body.message;
+          setMessage(
+            res.ok
+              ? webhookKey
+                ? "Fleettrack key saved"
+                : "Fleettrack key cleared"
+              : reason || "Could not save the Fleettrack key",
+          );
+          if (res.ok) event.currentTarget.reset();
+        }}
+      >
+        <h2 className="text-lg font-semibold">Fleettrack bus tracker</h2>
+        <p className="text-sm text-[var(--muted)]">
+          Put the Fleettrack device id in Tracker id. Give Fleettrack this address and the API
+          key. Parents then see the bus on the Bus page.
+        </p>
+        <p className="break-all text-sm">
+          {typeof window === "undefined" ? "" : `${window.location.origin}/api/v1/transport/fleettrack`}
+        </p>
+        <p className="text-sm text-[var(--muted)]">
+          Header <span className="font-mono">X-Sovereign-Api-Key</span>.{" "}
+          {fleettrackReady ? "A key is saved for this campus." : "No key saved yet."}
+        </p>
+        <Input
+          name="webhookKey"
+          type="password"
+          autoComplete="new-password"
+          placeholder={fleettrackReady ? "Replace key" : "Paste Fleettrack API key"}
+        />
+        <Button type="submit">Save Fleettrack key</Button>
+      </form>
       <form className="grid gap-3" onSubmit={onSubmit}>
         <Input name="registrationNo" placeholder="MP-09-AB-1234" required />
         <select name="routeId" className={SELECT}>
@@ -413,7 +462,7 @@ function VehiclesPanel() {
         <Input name="fitnessDue" type="date" />
         <Input name="pucDue" type="date" />
         <Input name="capacity" type="number" min="0" placeholder="Capacity" />
-        <Input name="trackerId" placeholder="Tracker id" />
+        <Input name="trackerId" placeholder="Fleettrack device id" />
         <Input name="fuelType" placeholder="Fuel type" />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="cctv" />

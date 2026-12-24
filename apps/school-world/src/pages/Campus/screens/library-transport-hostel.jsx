@@ -306,6 +306,43 @@ function dueBadge(label, value) {
   return <span key={label} className={"ck-badge" + (soon ? " ck-badge-warn" : "")} title={soon ? "Due within 30 days or overdue" : ""}>{label} {date}</span>;
 }
 
+function FleettrackPanel() {
+  const [configured, setConfigured] = useState(false);
+  const [status, run] = useStatus();
+  useEffect(() => {
+    apiCall("GET", "/v1/transport/fleettrack")
+      .then((row) => setConfigured(Boolean(row?.configured)))
+      .catch(() => setConfigured(false));
+  }, []);
+  async function save(event) {
+    event.preventDefault();
+    const webhookKey = String(formObject(event).webhookKey || "");
+    const { ok, result } = await run(
+      () => apiCall("PUT", "/v1/transport/fleettrack", { webhookKey }),
+      webhookKey.trim() ? "Fleettrack key saved" : "Fleettrack key cleared",
+    );
+    if (ok) {
+      setConfigured(Boolean(result?.configured));
+      event.currentTarget.reset();
+    }
+  }
+  const endpoint = (typeof window !== "undefined" ? window.location.origin : "") + "/api/v1/transport/fleettrack";
+  return (
+    <Panel title="Fleettrack bus tracker">
+      <p>Put the Fleettrack device id on the vehicle. Give Fleettrack this address and the API key. Parents then see the bus on the Bus page.</p>
+      <p style={{ wordBreak: "break-all" }}>{endpoint}</p>
+      <p>Header X-Sovereign-Api-Key. {configured ? "A key is saved for this campus." : "No key saved yet."}</p>
+      <Notice status={status} />
+      <Form onSubmit={save}>
+        <Field label="Fleettrack API key">
+          <input name="webhookKey" type="password" autoComplete="new-password" placeholder={configured ? "Replace key" : "Paste key"} />
+        </Field>
+        <Button type="submit">Save key</Button>
+      </Form>
+    </Panel>
+  );
+}
+
 function VehiclesScreen({ assignOnly }) {
   const { data, error, reload, loaded } = useLoad(["/v1/vehicles", "/v1/routes"]);
   const vehicles = rowsOf(data["/v1/vehicles"]);
@@ -345,6 +382,7 @@ function VehiclesScreen({ assignOnly }) {
   return (
     <Screen title={assignOnly ? "Assign vehicle" : "Vehicles"} hint={assignOnly ? "Put each vehicle on a route." : "The fleet, its route, and when insurance, fitness and PUC certificates are due."}>
       <Notice status={{ error: error || status.error, message: status.message }} />
+      {!assignOnly && <FleettrackPanel />}
       {!assignOnly && (
         <Panel title="Add vehicle">
           <Form onSubmit={add}>
@@ -360,7 +398,7 @@ function VehiclesScreen({ assignOnly }) {
             <Field label="Insurance due"><input name="insuranceDue" type="date" /></Field>
             <Field label="Fitness due"><input name="fitnessDue" type="date" /></Field>
             <Field label="PUC due"><input name="pucDue" type="date" /></Field>
-            <Field label="GPS tracker id"><input name="trackerId" /></Field>
+            <Field label="Fleettrack device id"><input name="trackerId" placeholder="From the Fleettrack device" /></Field>
             <Field label="GPS tracker token"><input name="trackerToken" type="password" autoComplete="new-password" /></Field>
             <Check name="cctv" label="CCTV fitted" />
             <Button type="submit">Add vehicle</Button>

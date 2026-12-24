@@ -405,7 +405,7 @@ export async function saveVehicleExtras(campusId: string, rows: VehicleExtra[]) 
   return rows;
 }
 
-async function saveVehiclePings(campusId: string, rows: VehiclePing[]) {
+export async function writeVehiclePings(campusId: string, rows: VehiclePing[]) {
   await prisma.setting.upsert({
     where: { campusId_key: { campusId, key: VEHICLE_PINGS_KEY } },
     update: { value: rows as Prisma.InputJsonValue },
@@ -424,7 +424,7 @@ export async function purgeVehicleSettings(campusId: string, vehicleId: string) 
   await Promise.all([
     saveVehicleExtras(campusId, dropVehicleRows(extras, id)),
     saveVehicleCompliance(campusId, dropVehicleRows(compliance, id)),
-    saveVehiclePings(campusId, dropVehicleRows(pings, id)),
+    writeVehiclePings(campusId, dropVehicleRows(pings, id)),
   ]);
 }
 
