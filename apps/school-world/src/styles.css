@@ -9313,6 +9313,30 @@ html[data-sd-theme] .db-auth-secondary{background:var(--sd-surface)!important;co
 .db-org-list ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .db-org-modules { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 12px; }
 .db-org-modules label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.db-org-modules input[type="checkbox"] {
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  margin: 0;
+  border-radius: 999px;
+  background: #c5d0de;
+  position: relative;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.db-org-modules input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+.db-org-modules input[type="checkbox"]:checked { background: #173b68; }
+.db-org-modules input[type="checkbox"]:checked::after { left: 18px; }
+.db-org-modules input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.55; }
 .db-org-list button, .db-org-back { border: 1px solid #c5d4e6; background: #fff; border-radius: 8px; padding: 7px 10px; font-weight: 700; }
 .db-org-back { position: fixed; top: 76px; left: 232px; z-index: 40; margin: 0; box-shadow: 0 2px 8px #0002; }
 @media(max-width:760px){.db-org-back { top: 64px; left: 8px; }}

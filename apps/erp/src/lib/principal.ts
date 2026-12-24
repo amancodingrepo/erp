@@ -9,7 +9,7 @@ import {
   verifyPassword,
 } from "./password";
 import { assertCsrf } from "./csrf";
-import { assertOrgModule, requestAsksForFeeModule } from "./org-modules";
+import { assertOrgModule, orgModuleForPath, requestAsksForFeeModule } from "./org-modules";
 import { clearTenant } from "./tenant-context";
 import { bindRequestTenant } from "./tenant-request";
 
@@ -187,7 +187,9 @@ export async function principalFromRequest(
   const epoch = await sessionEpochSeconds(user.id);
   if (epoch != null && parsed.issuedAt != null && parsed.issuedAt < epoch) throw unauthenticated();
   await bindRequestTenant(user, request);
-  if (requestAsksForFeeModule(request.url)) await assertOrgModule(user, "fees");
+  const pathModule = orgModuleForPath(request.url);
+  if (pathModule) await assertOrgModule(user, pathModule);
+  else if (requestAsksForFeeModule(request.url)) await assertOrgModule(user, "fees");
   return user;
 }
 
@@ -200,7 +202,7 @@ export async function requireApiPermission(
   const user = await principalFromRequest(request);
   const { requirePermission } = await import("./permissions");
   requirePermission(user, module, feature, action);
-  await assertOrgModule(user, module);
+  await assertOrgModule(user, orgModuleForPath(request.url) ?? module);
   await assertCampusWritable(user, action);
   return user;
 }

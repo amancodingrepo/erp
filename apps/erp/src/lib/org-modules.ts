@@ -17,6 +17,9 @@ export const ORG_MODULES = [
   "communicate",
   "transport",
   "store",
+  "library",
+  "payroll",
+  "reports",
 ] as const;
 
 export type OrgModuleId = (typeof ORG_MODULES)[number];
@@ -180,6 +183,23 @@ export async function assertCampusModule(campusId: string, moduleId: string) {
   const flags = await schoolModulesForCampus(campusId);
   if (flags[moduleId as OrgModuleId] === false) {
     throw forbidden("this module is off for the organisation");
+  }
+}
+
+/** These calls follow their own institute switch, separate from students and fees. */
+export function orgModuleForPath(url: string): OrgModuleId | null {
+  try {
+    const path = new URL(url).pathname;
+    if (/\/payroll(\/|$)/.test(path)) return "payroll";
+    if (/\/library(\/|$)/.test(path)) return "library";
+    if (/\/transport(\/|$)/.test(path)) return "transport";
+    if (/\/attendance(\/|$)/.test(path)) return "attendance";
+    // Progress cards stay on the exams switch. The report runner is the reports switch.
+    if (/\/reports\/progress-cards(\/|$)/.test(path)) return null;
+    if (/\/reports(\/|$)/.test(path)) return "reports";
+    return null;
+  } catch {
+    return null;
   }
 }
 

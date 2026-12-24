@@ -19,24 +19,28 @@ export const NAV_MODULE = {
   Transport: "transport",
   "Manage Store": "store",
   "Store Vendor": "store",
+  "Library Management": "library",
+  "Employee Payroll": "payroll",
   "My Branch": "students",
   Contacts: "students",
   "Day Care": "students",
   "Search Users": "students",
-  Reports: "students",
   "Admission/Enquiry Form": "students",
+  Reports: "reports",
 };
 
 /** Campus desk groups that follow the same organisation switches. */
 export const DESK_GROUP_MODULE = {
   "Fees Collection": "fees",
-  Payroll: "fees",
+  Payroll: "payroll",
+  Library: "library",
   Attendance: "attendance",
   Academics: "academics",
   Examinations: "exams",
   "Human Resource": "hr",
   Communicate: "communicate",
   Transport: "transport",
+  Reports: "reports",
 };
 
 export const ORG_MODULE_ROWS = [
@@ -49,6 +53,9 @@ export const ORG_MODULE_ROWS = [
   ["communicate", "Messages"],
   ["transport", "Transport"],
   ["store", "Store"],
+  ["library", "Library"],
+  ["payroll", "Employee Payroll"],
+  ["reports", "Reports"],
 ];
 
 export function moduleAllowed(moduleId, modules, role) {
