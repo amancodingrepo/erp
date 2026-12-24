@@ -1,15 +1,15 @@
 import { ActorType } from "@prisma/client";
 import { afterAll, describe, expect, it } from "vitest";
-import { prisma } from "./db";
-import { hashPassword } from "./password";
+import { prisma } from "@/lib/db";
+import { hashPassword } from "@/lib/password";
 import {
   platformAccounts,
   platformOverview,
   replacePlatformRolePermissions,
   resetPlatformAccountPassword,
   setPlatformAccountActive,
-} from "./platform-desk";
-import { clearTenant } from "./tenant-context";
+} from "@/lib/platform-desk";
+import { clearTenant } from "@/lib/tenant-context";
 
 describe("platform desk", () => {
   const created: string[] = [];

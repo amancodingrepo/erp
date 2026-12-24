@@ -23,7 +23,19 @@ describe("create organisation", () => {
   it("keeps Main Campus and gives the new principal no platform access", async () => {
     const main = await prisma.campus.findFirst({ where: { code: "MAIN" } });
     if (!main) throw new Error("MAIN campus missing");
-    const studentsBefore = await prisma.student.count({ where: { campusId: main.id } });
+    const mainId = main.id;
+    const mainStudentIds = (
+      await prisma.student.findMany({ where: { campusId: mainId }, select: { id: true } })
+    ).map((row) => row.id);
+    async function mainStudentsStay() {
+      if (!mainStudentIds.length) return;
+      const rows = await prisma.student.findMany({
+        where: { id: { in: mainStudentIds } },
+        select: { campusId: true },
+      });
+      expect(rows).toHaveLength(mainStudentIds.length);
+      expect(rows.every((row) => row.campusId === mainId)).toBe(true);
+    }
 
     const token = await godToken();
 
@@ -37,7 +49,7 @@ describe("create organisation", () => {
 
     const mainAfterList = await prisma.campus.findUnique({ where: { id: main.id } });
     expect(mainAfterList?.currentSessionId).toBe(main.currentSessionId);
-    expect(await prisma.student.count({ where: { campusId: main.id } })).toBe(studentsBefore);
+    await mainStudentsStay();
 
     const code = `O${Date.now().toString(36).slice(-6).toUpperCase()}`;
     const created = await json(
@@ -61,7 +73,7 @@ describe("create organisation", () => {
     expect(mainAfterCreate?.id).toBe(main.id);
     expect(mainAfterCreate?.orgId).toBe(main.orgId);
     expect(mainAfterCreate?.currentSessionId).toBe(main.currentSessionId);
-    expect(await prisma.student.count({ where: { campusId: main.id } })).toBe(studentsBefore);
+    await mainStudentsStay();
 
     const again = await json(await orgsGet(req("GET", "/api/v1/orgs", token)));
     const againOrgs = again.body.data as OrgRow[];
