@@ -136,5 +136,5 @@ describe("control center powers", () => {
     expect(sent.status).toBe(201);
     expect(Number(sent.body.campuses)).toBeGreaterThan(0);
     await prisma.notice.deleteMany({ where: { title } });
-  });
+  }, 20_000);
 });

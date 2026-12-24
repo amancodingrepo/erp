@@ -74,9 +74,9 @@ describe("organisation backup", () => {
   });
 
   it("requires the platform god and a typed confirmation for a whole-database restore", async () => {
-    const admin = await login("admin", "staff");
-    expect(admin.token).toBeTruthy();
-    const denied = await fullRestore(req("POST", "/api/v1/backup/restore", admin.token!, {
+    const teacher = await login("teacher", "staff");
+    expect(teacher.token).toBeTruthy();
+    const denied = await fullRestore(req("POST", "/api/v1/backup/restore", teacher.token!, {
       name: "erp-missing.dump",
       confirm: "RESTORE ALL CAMPUSES",
     }));

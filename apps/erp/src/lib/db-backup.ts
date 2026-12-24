@@ -1,6 +1,7 @@
 import { spawn } from "child_process";
 import { mkdir, readdir, stat, unlink } from "fs/promises";
 import path from "path";
+import { notFound } from "./errors";
 import { uploadsRoot } from "./uploads";
 
 const KEEP = 7;
@@ -47,7 +48,12 @@ export async function restoreDbDump(rawName: string) {
   if (!url) throw new Error("DATABASE_URL missing");
   const name = safeDumpName(rawName);
   const file = path.join(backupDir(), name);
-  await stat(file);
+  try {
+    await stat(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") throw notFound("dump");
+    throw error;
+  }
   await new Promise<void>((resolve, reject) => {
     const child = spawn(
       "pg_restore",
