@@ -256,11 +256,40 @@ export function StaffAttendance() {
   const [date, setDate] = useState(() => schoolToday());
   const [rows, setRows] = useState([]);
   const [deviceSet, setDeviceSet] = useState(false);
+  const [fence, setFence] = useState(null);
+  const [locationMessage, setLocationMessage] = useState("");
   const [status, run] = useStatus();
 
   useEffect(() => {
     apiGet("/v1/attendance/device").then((row) => setDeviceSet(Boolean(row?.configured))).catch(() => {});
+    apiGet("/v1/attendance/geofence").then((row) => setFence(row)).catch(() => setFence(null));
   }, []);
+
+  function checkInHere() {
+    setLocationMessage("");
+    if (!fence?.configured) {
+      setLocationMessage("The campus location is not set yet.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      setLocationMessage("This browser cannot read your location.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        await run(() => apiPost("/v1/attendance/geofence", {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        }), (result) => {
+          if (result?.action === "out") return "Checked out.";
+          if (result?.action === "already" || result?.action === "replay") return "Already checked in.";
+          return "Checked in.";
+        });
+      },
+      () => setLocationMessage("Allow location access to check in."),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  }
 
   async function saveDevice(event) {
     event.preventDefault();
@@ -304,6 +333,11 @@ export function StaffAttendance() {
   return (
     <Screen title="Staff attendance" hint="Mark the day's attendance for every staff member. Fingerprint, card, and face terminals share the device token below.">
       <Notice status={status} />
+      {fence?.enabled && <Panel title="Location check-in">
+        <p>{fence.configured ? "Use your phone location. You must be inside the campus radius (" + fence.radiusMeters + " m)." : "The campus location is not set yet."}</p>
+        <Button type="button" onClick={checkInHere} disabled={!fence.configured}>Check in with my location</Button>
+        {locationMessage ? <p>{locationMessage}</p> : null}
+      </Panel>}
       <Panel title="Attendance device">
         <p>{deviceSet ? "A device token is saved. The machine sends it as x-device-token." : "No device token yet."}</p>
         <p>Fingerprint and card terminals post biometricId. A face terminal posts faceId. The pin must match the staff profile.</p>

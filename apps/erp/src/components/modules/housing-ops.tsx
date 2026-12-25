@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -508,31 +508,64 @@ function VehiclesPanel() {
   );
 }
 
+type BusPing = { lat: number; lng: number; at: string; tripId: string };
+
+type ShareSession = {
+  vehicleId: string;
+  tripId: string;
+  watchId: number;
+  timer: number;
+  latest: { lat: number; lng: number } | null;
+  stopped: boolean;
+  posting: boolean;
+  sentFirst: boolean;
+};
+
+function clearShare(session: ShareSession) {
+  session.stopped = true;
+  if (session.watchId >= 0) navigator.geolocation.clearWatch(session.watchId);
+  window.clearInterval(session.timer);
+}
+
 function GpsPanel() {
   const [vehicles, setVehicles] = useState<
     Array<{ id: string; registrationNo: string }>
   >([]);
-  const [last, setLast] = useState<{
-    lat: number;
-    lng: number;
-    at: string;
-    tripId: string;
-  } | null>(null);
+  const [vehicleId, setVehicleId] = useState("");
+  const [sharing, setSharing] = useState(false);
+  const [last, setLast] = useState<BusPing | null>(null);
   const [trip, setTrip] = useState<Array<{ lat: number; lng: number; at: string }>>(
     [],
   );
   const [message, setMessage] = useState<string | null>(null);
-  async function loadVehicles() {
-    const j = await fetch("/api/v1/vehicles").then((r) => r.json());
-    setVehicles(j.data ?? []);
-  }
+  const shareRef = useRef<ShareSession | null>(null);
+
   useEffect(() => {
-    loadVehicles();
+    fetch("/api/v1/vehicles")
+      .then((r) => r.json())
+      .then((j) => setVehicles(j.data ?? []));
+    return () => {
+      const session = shareRef.current;
+      if (session) clearShare(session);
+      shareRef.current = null;
+    };
   }, []);
+
+  async function showTrip(id: string, tripId: string) {
+    const playback = await fetch(
+      `/api/v1/transport/trips?trip_id=${encodeURIComponent(tripId)}`,
+    ).then((r) => r.json());
+    const live = await fetch("/api/v1/transport/live").then((r) => r.json());
+    const row = (live.data ?? []).find(
+      (item: { id: string; last?: BusPing | null }) => item.id === id,
+    );
+    if (row?.last) setLast(row.last);
+    setTrip(playback.data ?? []);
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const vehicleId = String(form.get("vehicleId") ?? "");
     const res = await fetch("/api/v1/transport/pings", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -544,30 +577,114 @@ function GpsPanel() {
       }),
     });
     setMessage(res.ok ? "Ping saved" : "Could not save ping");
-    if (!res.ok) return;
-    const live = await fetch("/api/v1/transport/live").then((r) => r.json());
-    const row = (live.data ?? []).find(
-      (item: { id: string; last?: { lat: number; lng: number; at: string; tripId: string } | null }) =>
-        item.id === vehicleId,
-    );
-    setLast(row?.last ?? null);
-    const tripId = row?.last?.tripId;
-    if (tripId) {
-      const playback = await fetch(
-        `/api/v1/transport/trips?trip_id=${encodeURIComponent(tripId)}`,
-      ).then((r) => r.json());
-      setTrip(playback.data ?? []);
-    }
+    if (!res.ok || !vehicleId) return;
+    const saved = (await res.json()) as BusPing;
+    setLast(saved);
+    if (saved.tripId) await showTrip(vehicleId, saved.tripId);
   }
+
+  function endTrip(note: string) {
+    const session = shareRef.current;
+    if (session) clearShare(session);
+    shareRef.current = null;
+    setSharing(false);
+    setMessage(note);
+  }
+
+  function shareLocation() {
+    if (shareRef.current) return;
+    if (!vehicleId) {
+      setMessage("Choose a vehicle.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      setMessage("This browser cannot read your location.");
+      return;
+    }
+    const session: ShareSession = {
+      vehicleId,
+      tripId: "",
+      watchId: -1,
+      timer: 0,
+      latest: null,
+      stopped: false,
+      posting: false,
+      sentFirst: false,
+    };
+    shareRef.current = session;
+    setSharing(true);
+    setMessage("Waiting for the phone location…");
+
+    async function send() {
+      if (session.stopped || session.posting || !session.latest) return;
+      session.posting = true;
+      try {
+        const res = await fetch("/api/v1/transport/pings", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            vehicleId: session.vehicleId,
+            lat: session.latest.lat,
+            lng: session.latest.lng,
+            tripId: session.tripId || undefined,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (session.stopped) return;
+        if (!res.ok) {
+          setMessage(typeof body.message === "string" ? body.message : "Could not send the phone location.");
+          return;
+        }
+        const saved = body as BusPing;
+        session.tripId = saved.tripId;
+        setLast(saved);
+        setMessage("Sharing this phone's location. A point is sent every 20 seconds.");
+        if (saved.tripId) await showTrip(session.vehicleId, saved.tripId);
+      } catch {
+        if (!session.stopped) setMessage("Could not send the phone location.");
+      } finally {
+        session.posting = false;
+      }
+    }
+
+    session.watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        session.latest = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        };
+        if (!session.sentFirst) {
+          session.sentFirst = true;
+          void send();
+        }
+      },
+      () => {
+        if (shareRef.current !== session) return;
+        endTrip("Allow location access to share the bus position.");
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
+    );
+    session.timer = window.setInterval(() => {
+      void send();
+    }, 20000);
+  }
+
   return (
     <div className="max-w-xl space-y-4">
       <h1 className="font-display text-4xl">Bus location</h1>
       <p className="text-sm text-[var(--muted)]">
-        Staff posts the last ping. Parents see that ping and the trip points — no live GPS vendor.
+        Share this phone&apos;s location, or type one point. Parents see the latest ping and the trip.
       </p>
-      <p className="text-sm text-[var(--muted)]">{message}</p>
+      <p className="text-sm text-[var(--muted)]" role="status">{message}</p>
       <form className="grid gap-3" onSubmit={onSubmit}>
-        <select name="vehicleId" className={SELECT} required>
+        <select
+          name="vehicleId"
+          className={SELECT}
+          required
+          value={vehicleId}
+          disabled={sharing}
+          onChange={(event) => setVehicleId(event.target.value)}
+        >
           <option value="">Vehicle</option>
           {vehicles.map((v) => (
             <option key={v.id} value={v.id}>
@@ -575,10 +692,20 @@ function GpsPanel() {
             </option>
           ))}
         </select>
-        <Input name="lat" placeholder="Latitude" required />
-        <Input name="lng" placeholder="Longitude" required />
-        <Input name="tripId" placeholder="Trip id (optional)" />
-        <Button type="submit">Post ping</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" disabled={sharing} onClick={shareLocation}>
+            Share this phone&apos;s location
+          </Button>
+          {sharing ? (
+            <Button type="button" variant="ghost" onClick={() => endTrip("Trip ended.")}>
+              End trip
+            </Button>
+          ) : null}
+        </div>
+        <Input name="lat" placeholder="Latitude" required disabled={sharing} />
+        <Input name="lng" placeholder="Longitude" required disabled={sharing} />
+        <Input name="tripId" placeholder="Trip id (optional)" disabled={sharing} />
+        <Button type="submit" variant="ghost" disabled={sharing}>Post ping</Button>
       </form>
       {last ? (
         <p className="text-sm">

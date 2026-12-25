@@ -42,6 +42,10 @@ export async function loadPrincipal(
     throw unauthenticated();
   }
   const roles = user.roles.map((r) => r.role.name);
+  // A paused school: every request and sign-in stops here. The platform admin still gets in.
+  if (user.campus.isActive === false && !roles.includes("PlatformAdmin")) {
+    throw forbidden("This school's service is paused. Contact School World to resume it.");
+  }
   const permissions = [
     ...new Set(
       user.roles.flatMap((r) =>

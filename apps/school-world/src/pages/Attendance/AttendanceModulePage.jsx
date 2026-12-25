@@ -33,6 +33,9 @@ export default function AttendanceModulePage({ students = [], t = value => value
   const [selectedSummaryCard, setSelectedSummaryCard] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [summaryRefresh, setSummaryRefresh] = useState(0);
+  const [fence, setFence] = useState(null);
+  const [locationMessage, setLocationMessage] = useState("");
+  const [locating, setLocating] = useState(false);
 
   const yearOptions = useMemo(function () {
     const fromStudents = (students || []).map(student => String(student.academicYear || "").trim());
@@ -75,6 +78,11 @@ export default function AttendanceModulePage({ students = [], t = value => value
       }
     }
     loadPeopleAndModuleData();
+    apiGet("/v1/attendance/geofence").then(function (row) {
+      if (!cancelled) setFence(row);
+    }).catch(function () {
+      if (!cancelled) setFence(null);
+    });
     return function () { cancelled = true; };
   }, []);
 
@@ -252,6 +260,40 @@ export default function AttendanceModulePage({ students = [], t = value => value
     }
   }
 
+  function checkInHere() {
+    setLocationMessage("");
+    if (!fence?.configured) {
+      setLocationMessage(t("The campus location is not set yet."));
+      return;
+    }
+    if (!navigator.geolocation) {
+      setLocationMessage(t("This browser cannot read your location."));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        apiPost("/v1/attendance/geofence", {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        }).then(function (result) {
+          if (result?.action === "out") setLocationMessage(t("Checked out."));
+          else if (result?.action === "already" || result?.action === "replay") setLocationMessage(t("Already checked in."));
+          else setLocationMessage(t("Checked in."));
+        }).catch(function (error) {
+          setLocationMessage(error.message || t("Could not check in."));
+        }).finally(function () {
+          setLocating(false);
+        });
+      },
+      function () {
+        setLocating(false);
+        setLocationMessage(t("Allow location access to check in."));
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  }
+
   const tabLabel = activeTab === "class" ? t("Class Attendance") :
     activeTab === "teacher" ? t("Teacher Attendance") : t("Staff Attendance");
   const countCards = [
@@ -273,6 +315,16 @@ export default function AttendanceModulePage({ students = [], t = value => value
         activeTab={activeTab}
         chooseTab={chooseTab}
       />
+      {fence?.enabled ? <div className="attendance-location">
+        <strong>{t("Location check-in")}</strong>
+        <p>{fence.configured
+          ? t("Use your phone location. You must be within the campus radius.") + " (" + fence.radiusMeters + " m)"
+          : t("The campus location is not set yet.")}</p>
+        <button type="button" className="attendance-action-button is-primary" disabled={!fence.configured || locating} onClick={checkInHere}>
+          {locating ? t("Checking location…") : t("Check in with my location")}
+        </button>
+        {locationMessage ? <p className="attendance-location-message">{locationMessage}</p> : null}
+      </div> : null}
       <AttendanceFilters
         t={t}
         activeTab={activeTab}

@@ -9337,9 +9337,7 @@ html[data-sd-theme] .db-auth-secondary{background:var(--sd-surface)!important;co
 .db-org-modules input[type="checkbox"]:checked { background: #173b68; }
 .db-org-modules input[type="checkbox"]:checked::after { left: 18px; }
 .db-org-modules input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.55; }
-.db-org-list button, .db-org-back { border: 1px solid #c5d4e6; background: #fff; border-radius: 8px; padding: 7px 10px; font-weight: 700; }
-.db-org-back { position: fixed; top: 76px; left: 232px; z-index: 40; margin: 0; box-shadow: 0 2px 8px #0002; }
-@media(max-width:760px){.db-org-back { top: 64px; left: 8px; }}
+.db-org-list button { border: 1px solid #c5d4e6; background: #fff; border-radius: 8px; padding: 7px 10px; font-weight: 700; }
 .db-org-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .db-org-tabs button { border: 1px solid #c5d4e6; background: #fff; border-radius: 999px; padding: 8px 12px; font-weight: 700; }
 .db-org-tabs button.is-selected { background: #173b68; color: #fff; border-color: #173b68; }

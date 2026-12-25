@@ -3,6 +3,7 @@ import { useSchoolName } from "./school-config.js";
 import { t } from "./i18n.jsx";
 import { useDatabaseSession } from "./DatabaseSession.jsx";
 import TopbarActions from "./components/topbar/TopbarActions.jsx";
+import AllOrganisations from "./components/topbar/AllOrganisations.jsx";
 import SchoolLogo from "./components/topbar/SchoolLogo.jsx";
 import { getNavigationHref, getModuleNavigationTarget, handleNavigationClick } from "./navigation.js";
 import { navLabelVisible } from "./org-modules.js";
@@ -12,7 +13,7 @@ import { schoolNavItems } from "./schoolNavItems.jsx";
 export function LegacyHeader({ onBack, isAdmission = false, onNotify, navToggle = null }) {
   const schoolName = useSchoolName();
   return <header className="legacy-topbar">
-    <div className="legacy-brand">{navToggle}<BookOpen size={20}/><span>School World</span></div>
+    <div className="legacy-brand">{navToggle}<BookOpen size={20}/><span>School World</span><AllOrganisations /></div>
     <div className="legacy-school-name">{schoolName}</div>
     <TopbarActions onNotify={onNotify} />
   </header>;

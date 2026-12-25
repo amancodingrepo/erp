@@ -2,6 +2,16 @@
 .tb-actions-bar{display:flex;align-items:center;gap:10px;font-size:12px;white-space:nowrap}
 .tb-actions-bar .app-theme-control{align-self:center}
 .tb-menu{position:relative;display:flex}
+/* Platform operator only: back to every organisation, beside the product name. */
+.legacy-topbar .legacy-brand,.topbar .brand{flex:none;white-space:nowrap}
+.legacy-topbar .legacy-school-name,.topbar .school-name{min-width:0}
+.tb-divider{color:#ffffff66;font-size:18px;font-weight:300;line-height:1}
+.tb-all-orgs{display:inline-flex;align-items:center;gap:7px;margin-left:-8px;min-height:36px;padding:0 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#fff;font-size:14px;font-weight:600;letter-spacing:0;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease}
+.legacy-brand .tb-all-orgs svg,.brand .tb-all-orgs svg{display:block;flex:none;color:#91c8ff}
+.tb-all-orgs:hover{background:#ffffff1a;border-color:#ffffff2e}
+.tb-all-orgs:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
+@media(max-width:900px){.tb-all-orgs{min-width:36px;padding:0 8px;justify-content:center}.tb-all-orgs span{display:none}}
+@media(max-width:380px){.legacy-brand,.brand{gap:4px!important}.tb-divider{display:none}.tb-all-orgs{min-width:32px;padding:0 6px}}
 .tb-trigger{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:36px;min-width:36px;justify-content:center;padding:0 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:inherit;font-weight:600}
 .tb-trigger:hover,.tb-trigger.open{background:#ffffff1a;border-color:#ffffff2e}
 .tb-trigger:focus-visible,.tb-item:focus-visible,.tb-notification:focus-visible,.tb-link:focus-visible,.tb-btn:focus-visible,.tb-icon-btn:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}

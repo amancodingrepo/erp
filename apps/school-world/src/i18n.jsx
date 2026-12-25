@@ -74,6 +74,7 @@ const HI = {
   "Fee data is currently unavailable.": "शुल्क डेटा अभी उपलब्ध नहीं है।",
   "Attendance data is currently unavailable.": "उपस्थिति डेटा अभी उपलब्ध नहीं है।",
   "School World": "स्कूल वर्ल्ड",
+  "All organisations": "सभी संस्थाएँ",
   "STUDENT ADMINISTRATION": "विद्यार्थी प्रशासन",
   "Student directory and account management.": "विद्यार्थियों की सूची और खाते का प्रबंधन।",
   "Notice Board": "सूचना पट्ट",

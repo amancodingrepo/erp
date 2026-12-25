@@ -3,6 +3,7 @@ import { BookOpen } from "lucide-react";
 import { t } from "../../i18n.jsx";
 import { getNavigationHref, getModuleNavigationTarget, handleNavigationClick } from "../../navigation.js";
 import TopbarActions from "../../components/topbar/TopbarActions.jsx";
+import AllOrganisations from "../../components/topbar/AllOrganisations.jsx";
 import SchoolLogo from "../../components/topbar/SchoolLogo.jsx";
 
 export default function ManageStudentsHeader({ context }) {
@@ -10,7 +11,7 @@ export default function ManageStudentsHeader({ context }) {
   return (
     <>
     <header className="topbar">
-          <div className="brand"><BookOpen size={27}/><span>School World</span></div>
+          <div className="brand"><BookOpen size={27}/><span>School World</span><AllOrganisations /></div>
           <div className="school-name">{schoolName}</div>
           <TopbarActions onNotify={notify} />
         </header>

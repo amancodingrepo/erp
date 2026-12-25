@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { GeofenceCheckIn } from "@/components/attendance/geofence-check-in";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
 import { usePortal } from "@/lib/use-portal";
@@ -53,6 +54,7 @@ export function DashboardView() {
           </p>
         </Card>
       </div>
+      <GeofenceCheckIn />
       <Card>
         <p className="text-sm font-semibold">{t("Notices")}</p>
         <ul className="mt-2 space-y-1 text-sm">

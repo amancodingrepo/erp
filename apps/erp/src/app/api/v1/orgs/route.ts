@@ -2,6 +2,7 @@ import { requestIp, writeAudit } from "@/lib/audit";
 import { created, fail, ok, readJson } from "@/lib/http";
 import { requireApiPermission } from "@/lib/principal";
 import { requireInstituteBoard } from "@/lib/reports/institute-board";
+import { requireOrgBilling } from "@/lib/services/org-billing";
 import {
   assertPlatformAdmin,
   createOrg,
@@ -33,8 +34,10 @@ export async function POST(request: Request) {
     const raw = await readJson(request);
     const body = parseOrgCreate(raw);
     const record = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
+    const billing = record.billing != null ? requireOrgBilling(record.billing) : undefined;
     const org = await createOrg({
       ...body,
+      ...(billing ? { billing } : {}),
       ...(record.board ? { board: requireInstituteBoard(record) } : {}),
     });
     await writeAudit({
@@ -50,6 +53,7 @@ export async function POST(request: Request) {
         campusId: org.campus.id,
         academicYear: org.campus.academicYear,
         principalUsername: org.principalUsername,
+        ...(billing ? { billing } : {}),
       },
       ip: requestIp(request),
     });

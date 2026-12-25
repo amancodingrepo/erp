@@ -16,6 +16,12 @@ import {
 } from "@/lib/permission-catalog";
 import type { AuthPrincipal } from "@/lib/permissions";
 import {
+  ATTENDANCE_GEOFENCE_KEY,
+  type AttendanceGeofence,
+  parseAttendanceGeofence,
+} from "@/lib/services/attendance-geofence";
+import { ORG_BILLING_KEY, type OrgBilling, parseOrgBilling } from "@/lib/services/org-billing";
+import {
   CAMPUS_MODULES_KEY,
   loadOrgModules,
   ORG_MODULES_KEY,
@@ -323,9 +329,11 @@ export type OrgCampusRow = {
   currentSessionId: string | null;
   academicYear: string | null;
   studentCount: number;
+  userCount: number;
   principalUsername: string | null;
   maintenance: boolean;
   modules: Record<OrgModuleId, boolean>;
+  geofence: AttendanceGeofence;
 };
 
 export type OrgListRow = {
@@ -335,6 +343,8 @@ export type OrgListRow = {
   active: boolean;
   archived: boolean;
   modules: Record<OrgModuleId, boolean>;
+  geofenceEnabled: boolean;
+  billing: OrgBilling | null;
   campuses: OrgCampusRow[];
 };
 
@@ -470,7 +480,7 @@ export async function listOrgs(options?: { includeArchived?: boolean }): Promise
           code: true,
           isActive: true,
           currentSessionId: true,
-          _count: { select: { students: true } },
+          _count: { select: { students: true, users: true } },
           sessions: { select: { id: true, name: true } },
         },
       },
@@ -514,7 +524,7 @@ export async function listOrgs(options?: { includeArchived?: boolean }): Promise
     ? await prisma.setting.findMany({
         where: {
           campusId: { in: campusIds },
-          key: { in: ["org.archived", "campus.maintenance", CAMPUS_MODULES_KEY] },
+          key: { in: ["org.archived", "campus.maintenance", CAMPUS_MODULES_KEY, ATTENDANCE_GEOFENCE_KEY, ORG_BILLING_KEY] },
         },
         select: { campusId: true, key: true, value: true },
       })
@@ -527,6 +537,24 @@ export async function listOrgs(options?: { includeArchived?: boolean }): Promise
   }
   const listed = orgs.map((org) => {
     const archived = org.campuses.some((campus) => flagOn(flagByCampus.get(campus.id)?.get("org.archived"), "archived"));
+    const campuses = org.campuses.map((campus) => {
+      const session = campus.sessions.find((row) => row.id === campus.currentSessionId);
+      const flags = flagByCampus.get(campus.id);
+      return {
+        id: campus.id,
+        name: campus.name,
+        code: campus.code,
+        isActive: campus.isActive,
+        currentSessionId: campus.currentSessionId,
+        academicYear: session?.name ?? null,
+        studentCount: campus._count.students,
+        userCount: campus._count.users,
+        principalUsername: principalByCampus.get(campus.id) ?? null,
+        maintenance: flagOn(flags?.get("campus.maintenance"), "readOnly"),
+        modules: parseOrgModules(flags?.get(CAMPUS_MODULES_KEY)),
+        geofence: parseAttendanceGeofence(flags?.get(ATTENDANCE_GEOFENCE_KEY)),
+      };
+    });
     return {
       id: org.id,
       name: org.name,
@@ -534,22 +562,11 @@ export async function listOrgs(options?: { includeArchived?: boolean }): Promise
       active: org.campuses.length > 0 && org.campuses.every((campus) => campus.isActive),
       archived,
       modules: parseOrgModules(org.campuses.map((campus) => modulesByCampus.get(campus.id)).find((value) => value != null)),
-      campuses: org.campuses.map((campus) => {
-        const session = campus.sessions.find((row) => row.id === campus.currentSessionId);
-        const flags = flagByCampus.get(campus.id);
-        return {
-          id: campus.id,
-          name: campus.name,
-          code: campus.code,
-          isActive: campus.isActive,
-          currentSessionId: campus.currentSessionId,
-          academicYear: session?.name ?? null,
-          studentCount: campus._count.students,
-          principalUsername: principalByCampus.get(campus.id) ?? null,
-          maintenance: flagOn(flags?.get("campus.maintenance"), "readOnly"),
-          modules: parseOrgModules(flags?.get(CAMPUS_MODULES_KEY)),
-        };
-      }),
+      geofenceEnabled: campuses.length > 0 && campuses.every((campus) => campus.geofence.enabled),
+      billing: org.campuses
+        .map((campus) => parseOrgBilling(flagByCampus.get(campus.id)?.get(ORG_BILLING_KEY)))
+        .find((value) => value != null) ?? null,
+      campuses,
     };
   });
   return {
@@ -564,7 +581,7 @@ export async function getOrg(orgId: string) {
   return toOrgAlias(org);
 }
 
-export async function createOrg(input: { name: string; code: string; board?: InstituteBoard }) {
+export async function createOrg(input: { name: string; code: string; board?: InstituteBoard; billing?: OrgBilling }) {
   const parsed = parseOrgCreate(input);
   const [orgClash, campusClash] = await Promise.all([
     prisma.organization.findFirst({ where: { code: parsed.code }, select: { id: true } }),
@@ -635,6 +652,11 @@ export async function createOrg(input: { name: string; code: string; board?: Ins
     await tx.userRole.create({
       data: { userId: user.id, roleId: principalRole.id },
     });
+    if (input.billing) {
+      await tx.setting.create({
+        data: { campusId: campus.id, key: ORG_BILLING_KEY, value: { ...input.billing } },
+      });
+    }
     return {
       id: org.id,
       name: org.name,
@@ -732,6 +754,16 @@ export async function addCampus(orgId: string, input: { name: string; code: stri
       },
     });
     await tx.userRole.create({ data: { userId: user.id, roleId: principalRole.id } });
+    const billingRows = await tx.setting.findMany({
+      where: { campusId: { in: org.campuses.map((row) => row.id) }, key: ORG_BILLING_KEY },
+      select: { value: true },
+    });
+    const billing = billingRows.map((row) => parseOrgBilling(row.value)).find((value) => value != null);
+    if (billing) {
+      await tx.setting.create({
+        data: { campusId: campus.id, key: ORG_BILLING_KEY, value: { ...billing } },
+      });
+    }
     return {
       id: campus.id,
       name: campus.name,
@@ -799,6 +831,13 @@ export async function patchOrg(orgId: string, value: unknown) {
   const patch = parseOrgPatch(value);
   const org = await prisma.organization.findUnique({ where: { id: orgId } });
   if (!org) throw notFound("org");
+  if (patch.isActive === false) {
+    const main = await prisma.campus.findFirst({
+      where: { orgId, code: DEFAULT_CAMPUS_CODE },
+      select: { id: true },
+    });
+    if (main) throw conflict("the main organisation cannot be paused");
+  }
   if (patch.code && patch.code !== org.code) {
     const clash = await prisma.organization.findFirst({ where: { code: patch.code } });
     if (clash) throw conflict("org code already used");

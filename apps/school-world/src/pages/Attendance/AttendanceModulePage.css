@@ -38,6 +38,15 @@
   background: linear-gradient(135deg, #ffffff 0%, #f7fbff 100%);
   box-shadow: 0 5px 18px rgba(32, 63, 101, .05);
 }
+.attendance-location {
+  margin-top: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--att-border);
+  border-radius: 16px;
+  background: #fff;
+}
+.attendance-location p { margin: 6px 0 10px; color: var(--att-muted); }
+.attendance-location-message { margin-bottom: 0; color: var(--att-ink); }
 .attendance-eyebrow {
   display: inline-flex;
   align-items: center;

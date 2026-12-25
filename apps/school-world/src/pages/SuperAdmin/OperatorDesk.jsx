@@ -1,16 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Building2, LogOut, RefreshCw } from "lucide-react";
+import { Activity, Building2, FileText, LayoutDashboard, LayoutGrid, LogOut, RefreshCw, School, Users } from "lucide-react";
 import { apiGet, apiPatch, apiPost, apiPut, downloadApiFile } from "../../api.js";
 import { ORG_MODULE_ROWS } from "../../org-modules.js";
 import { showToast } from "../../notify.js";
+import OperatorOverview from "./OperatorOverview.jsx";
+import OperatorSchools from "./OperatorSchools.jsx";
+import { BillingDialog, BillingFields, BoardOptions, PauseDialog, ProfileDialog, QuickEditDialog, RestoreDialog } from "./OrgDialogs.jsx";
+import { billingForm, billingPayload } from "./org-billing.js";
+import "./OperatorOverview.css";
 
 const TABS = [
-  ["overview", "Overview"],
-  ["schools", "Schools"],
-  ["modules", "Modules"],
-  ["people", "People"],
-  ["templates", "Templates"],
-  ["activity", "Activity"],
+  ["overview", "Overview", LayoutDashboard, "blue"],
+  ["schools", "Schools", School, "violet"],
+  ["modules", "Modules", LayoutGrid, "teal"],
+  ["people", "People", Users, "rose"],
+  ["templates", "Templates", FileText, "amber"],
+  ["activity", "Activity", Activity, "green"],
 ];
 
 export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
@@ -36,6 +41,10 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
   const [orgBoard, setOrgBoard] = useState("");
   const [orgBoardName, setOrgBoardName] = useState("");
   const [orgAffiliation, setOrgAffiliation] = useState("");
+  const [newBilling, setNewBilling] = useState(() => billingForm(null));
+  const [billingFor, setBillingFor] = useState(null);
+  const [pauseFor, setPauseFor] = useState(null);
+  const [editFor, setEditFor] = useState(null);
   const [busy, setBusy] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [activityQuery, setActivityQuery] = useState("");
@@ -145,6 +154,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       const created = await apiPost("/v1/orgs", {
         name,
         code,
+        billing: billingPayload(newBilling),
         ...(orgBoard ? { board: orgBoard, boardName: orgBoardName.trim(), affiliationNo: orgAffiliation.trim() } : {}),
       });
       setNotice(created.name + " principal " + created.principalUsername + " / " + created.principalPassword);
@@ -153,6 +163,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       setOrgBoard("");
       setOrgBoardName("");
       setOrgAffiliation("");
+      setNewBilling(billingForm(null));
       void load();
     } catch (err) {
       setError(err.message);
@@ -161,18 +172,47 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     }
   }
 
+  // Throws on failure, so the pause dialog can stay open and say why.
   async function setActive(org, active) {
+    await apiPatch("/v1/orgs/" + encodeURIComponent(org.id), { isActive: active });
+    setOrgs((rows) => rows.map((row) => row.id === org.id ? { ...row, active } : row));
+    setNotice(active ? org.name + " is running again." : org.name + " is paused. Its people cannot sign in until you resume the service.");
+  }
+
+  async function switchService(org, active) {
     setBusy(true);
     setError("");
     try {
-      await apiPatch("/v1/orgs/" + encodeURIComponent(org.id), { isActive: active });
-      setOrgs((rows) => rows.map((row) => row.id === org.id ? { ...row, active } : row));
-      setNotice(active ? org.name + " is active again." : org.name + " is suspended. Its people cannot sign in until you reactivate it.");
+      await setActive(org, active);
     } catch (err) {
       setError(err.message);
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveBilling(org, billing) {
+    const saved = await apiPut("/v1/orgs/" + encodeURIComponent(org.id) + "/billing", billing);
+    setOrgs((rows) => rows.map((row) => row.id === org.id ? { ...row, billing: saved.billing } : row));
+    showToast("Billing saved for " + org.name + ".", { tone: "success" });
+  }
+
+  // Each part is safe to send again, so a retry after a failure can repeat the whole save.
+  async function saveQuickEdit(org, { name: nextName, contact, billing }) {
+    const only = org.campuses?.length === 1 ? org.campuses[0] : null;
+    if (nextName) await apiPatch("/v1/orgs/" + encodeURIComponent(org.id), { name: nextName });
+    // A one-campus school carries the same name on its campus, so keep the two together.
+    const campusName = nextName && only?.name === org.name ? { name: nextName } : {};
+    const campusPatch = { ...contact, ...campusName };
+    if (only && Object.keys(campusPatch).length) await apiPatch("/v1/branches/" + encodeURIComponent(only.id), campusPatch);
+    const saved = billing && await apiPut("/v1/orgs/" + encodeURIComponent(org.id) + "/billing", billing);
+    setOrgs((rows) => rows.map((row) => row.id !== org.id ? row : {
+      ...row,
+      ...(nextName ? { name: nextName } : {}),
+      ...(saved ? { billing: saved.billing } : {}),
+      campuses: (row.campuses || []).map((campus) => campus.id === only?.id ? { ...campus, ...campusName } : campus),
+    }));
+    if (nextName || contact || billing) showToast("Changes saved for " + (nextName || org.name) + ".", { tone: "success" });
   }
 
   async function setModule(org, id, enabled) {
@@ -217,7 +257,6 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
   }
 
   async function openProfile(campusId) {
-    setBusy(true);
     setError("");
     try {
       const branch = await apiGet("/v1/branches/" + encodeURIComponent(campusId));
@@ -234,40 +273,28 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       });
     } catch (err) {
       setError(err.message);
-    } finally {
-      setBusy(false);
     }
   }
 
-  async function saveProfile(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const payload = {
-        name: profile.name,
-        address: profile.address,
-        phone: profile.phone,
-        email: profile.email,
-        timezone: profile.timezone,
-      };
-      if (profile.board) {
-        payload.board = profile.board;
-        payload.boardName = (profile.boardName || "").trim();
-        payload.affiliationNo = (profile.affiliationNo || "").trim();
-      }
-      await apiPatch("/v1/branches/" + encodeURIComponent(profile.id), payload);
-      setNotice("Campus profile saved.");
-      setOrgs((rows) => rows.map((row) => ({
-        ...row,
-        campuses: (row.campuses || []).map((campus) => campus.id === profile.id ? { ...campus, name: profile.name } : campus),
-      })));
-      setProfile(null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
+  async function saveProfile(profile) {
+    const payload = {
+      name: profile.name,
+      address: profile.address,
+      phone: profile.phone,
+      email: profile.email,
+      timezone: profile.timezone,
+    };
+    if (profile.board) {
+      payload.board = profile.board;
+      payload.boardName = (profile.boardName || "").trim();
+      payload.affiliationNo = (profile.affiliationNo || "").trim();
     }
+    await apiPatch("/v1/branches/" + encodeURIComponent(profile.id), payload);
+    setNotice("Campus profile saved.");
+    setOrgs((rows) => rows.map((row) => ({
+      ...row,
+      campuses: (row.campuses || []).map((campus) => campus.id === profile.id ? { ...campus, name: profile.name } : campus),
+    })));
   }
 
   async function setAccountActive(account, isActive) {
@@ -400,16 +427,51 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     }
   }
 
-  async function confirmRestore(event) {
-    event.preventDefault();
-    const confirm = String(new FormData(event.currentTarget).get("confirm") || "");
+  async function confirmRestore(confirm) {
+    await apiPost("/v1/orgs/" + encodeURIComponent(restoreFor.orgId) + "/restore", { confirm, fixture: restoreFor.fixture });
+    setNotice("Restored " + restoreFor.preview.students + " students.");
+    void load();
+  }
+
+  async function setOrgGeofence(org, enabled) {
     setBusy(true);
     setError("");
     try {
-      await apiPost("/v1/orgs/" + encodeURIComponent(restoreFor.orgId) + "/restore", { confirm, fixture: restoreFor.fixture });
-      setNotice("Restored " + restoreFor.preview.students + " students.");
-      setRestoreFor(null);
-      void load();
+      await apiPatch("/v1/orgs/" + encodeURIComponent(org.id) + "/geofence", { enabled });
+      setNotice(org.name + (enabled ? ": location check-in is on." : ": location check-in is off."));
+      setOrgs((rows) => rows.map((row) => row.id !== org.id ? row : {
+        ...row,
+        geofenceEnabled: enabled,
+        campuses: (row.campuses || []).map((item) => ({
+          ...item,
+          geofence: { ...(item.geofence || {}), enabled, radiusMeters: item.geofence?.radiusMeters ?? 200 },
+        })),
+      }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveCampusGeofence(event, org, campus) {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const latitude = Number(values.latitude);
+    const longitude = Number(values.longitude);
+    const radiusMeters = values.radiusMeters === "" ? 200 : Number(values.radiusMeters);
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await apiPatch(
+        "/v1/orgs/" + encodeURIComponent(org.id) + "/campuses/" + encodeURIComponent(campus.id) + "/geofence",
+        { latitude, longitude, radiusMeters },
+      );
+      setNotice(campus.name + ": location saved.");
+      setOrgs((rows) => rows.map((row) => row.id !== org.id ? row : {
+        ...row,
+        campuses: (row.campuses || []).map((item) => item.id !== campus.id ? item : { ...item, geofence: saved }),
+      }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -561,6 +623,23 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
   });
   const selectedRole = roles?.roles?.find((row) => row.id === roleId);
 
+  const service = {
+    onEdit: setEditFor,
+    onPause: (org) => switchService(org, false),
+    onPauseAssist: setPauseFor,
+    onResume: (org) => switchService(org, true),
+  };
+
+  const createForm = <form className="db-org-create" onSubmit={createOrg}>
+    <label>Name<input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} /></label>
+    <label>Code<input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} required minLength={2} /></label>
+    <label>Board<select value={orgBoard} onChange={(event) => setOrgBoard(event.target.value)} required><BoardOptions empty="Choose a board" /></select></label>
+    {orgBoard === "state" && <label>State board name<input value={orgBoardName} onChange={(event) => setOrgBoardName(event.target.value)} required maxLength={160} /></label>}
+    <label>Affiliation number<input value={orgAffiliation} onChange={(event) => setOrgAffiliation(event.target.value)} maxLength={60} /></label>
+    <BillingFields value={newBilling} onChange={setNewBilling} />
+    <button type="submit" className="ovw-button is-primary" disabled={busy}>Create organisation</button>
+  </form>;
+
   return <div className="db-superadmin db-org-desk">
     <header>
       <div className="db-superadmin-brand"><Building2 size={22} /><div><strong>School World</strong><small>Control center</small></div></div>
@@ -570,129 +649,30 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       <div className="db-superadmin-title">
         <div>
           <h1>{tabLabel}</h1>
-          <p>One platform god for every organisation and campus, including Main Campus.</p>
+          <p>{tab === "overview" ? "Every school on the platform, its fees, and what needs attention." : tab === "schools" ? "Add schools, and manage their campuses, modules and backups." : "One platform god for every organisation and campus, including Main Campus."}</p>
         </div>
         <button type="button" className="db-superadmin-refresh" onClick={load} disabled={loading}><RefreshCw size={15} /> Refresh</button>
-        <label><input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Show archived</label>
+        {tab !== "overview" && <label><input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Show archived</label>}
       </div>
       <nav className="db-org-tabs" aria-label="Platform sections">
-        {TABS.map(([id, label]) => <button type="button" key={id} className={tab === id ? "is-selected" : ""} onClick={() => setTab(id)}>{label}</button>)}
+        {TABS.map(([id, label, Icon, tone]) => <button type="button" key={id} className={tab === id ? "is-selected" : ""} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}><Icon size={17} className={"ovw-tone is-" + tone} aria-hidden="true" />{label}</button>)}
       </nav>
-      {tab === "overview" && <section className="db-org-stats">
-        {[["Schools", overview?.schools], ["Campuses", overview?.campuses], ["Active campuses", overview?.activeCampuses], ["Students", overview?.students], ["Active accounts", overview?.accounts], ["Outstanding", overview?.outstanding], ["Collected", overview?.collected]].map(([label, value]) => <article key={label}><span>{label}</span><strong>{loading && !overview ? "…" : value ?? 0}</strong></article>)}
-      </section>}
-      {tab === "overview" && <form className="db-org-create" onSubmit={findStudents}>
-        <label>Student across every organisation<input value={studentQuery} onChange={(event) => { setStudentQuery(event.target.value); setStudentSearched(false); }} minLength={2} required /></label>
-        <button type="submit" disabled={busy}>Search</button>
-      </form>}
-      {tab === "overview" && students.map((row) => <p key={row.id}>{row.admissionNo} · {row.firstName} {row.lastName || ""} · {row.orgName} · {row.campusCode || row.campusName}</p>)}
-      {tab === "overview" && studentSearched && !students.length && <p>No students match.</p>}
+      {tab === "overview" && <OperatorOverview
+        overview={overview} loading={loading} busy={busy} retry={load}
+        orgs={orgs} visibleOrgs={visibleOrgs} orgQuery={orgQuery} setOrgQuery={setOrgQuery}
+        showArchived={showArchived} setShowArchived={setShowArchived}
+        {...service} onBilling={setBillingFor} openCampus={openCampus} openProfile={openProfile} supportLogin={supportLogin}
+        studentQuery={studentQuery} setStudentQuery={(value) => { setStudentQuery(value); setStudentSearched(false); }}
+        findStudents={findStudents} students={students} studentSearched={studentSearched}
+        createForm={createForm}
+      />}
 
-      {(tab === "overview" || tab === "schools") && <>
-        <form className="db-org-create" onSubmit={createOrg}>
-          <label>Name<input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} /></label>
-          <label>Code<input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} required minLength={2} /></label>
-          <label>Board<select value={orgBoard} onChange={(event) => setOrgBoard(event.target.value)} required>
-            <option value="">Choose a board</option>
-            <option value="cbse">CBSE</option>
-            <option value="icse">ICSE</option>
-            <option value="mpbse">Madhya Pradesh Board</option>
-            <option value="state">Another state board</option>
-          </select></label>
-          {orgBoard === "state" && <label>State board name<input value={orgBoardName} onChange={(event) => setOrgBoardName(event.target.value)} required maxLength={160} /></label>}
-          <label>Affiliation number<input value={orgAffiliation} onChange={(event) => setOrgAffiliation(event.target.value)} maxLength={60} /></label>
-          <button type="submit" className="primary-button" disabled={busy}>Create organisation</button>
-        </form>
-        <form className="db-org-create" onSubmit={(event) => event.preventDefault()}>
-          <label>Find a school<input value={orgQuery} onChange={(event) => setOrgQuery(event.target.value)} placeholder="Name or code" /></label>
-        </form>
-        {loading && !orgs.length ? <p>Loading organisations…</p> : <div className="db-org-list">
-          {!visibleOrgs.length && <p>No organisations match.</p>}
-          {visibleOrgs.map((org) => {
-            const studentTotal = (org.campuses || []).reduce((sum, campus) => {
-              const branch = (org.branches || []).find((row) => row.id === campus.id);
-              return sum + (branch?.studentCount ?? campus.studentCount ?? 0);
-            }, 0);
-            const mainOrg = org.code === "MAIN" || (org.campuses || []).some((campus) => campus.code === "MAIN");
-            const archiveBlocked = mainOrg || (!org.archived && studentTotal > 0);
-            const archiveTitle = mainOrg
-              ? "The main organisation stays on the platform."
-              : !org.archived && studentTotal > 0
-                ? "Move its students before archiving."
-                : "";
-            return <article key={org.id}>
-            <header>
-              <div>
-                <strong>{org.name}</strong>
-                <span>{org.code}</span>
-                <em>{org.active ? "Active" : "Suspended"}</em>
-              </div>
-              <button type="button" disabled={busy} onClick={() => setActive(org, !org.active)}>{org.active ? "Suspend" : "Reactivate"}</button>
-            </header>
-            {tab === "schools" && <>
-              <form className="db-org-create" onSubmit={(event) => renameOrg(event, org)}>
-                <label>Name<input name="name" defaultValue={org.name} key={org.id + org.name} required minLength={2} /></label>
-                <label>Code<input name="code" defaultValue={org.code} key={org.id + org.code} required minLength={2} /></label>
-                <button type="submit" disabled={busy}>Rename</button>
-              </form>
-              <form className="db-org-create" onSubmit={(event) => addCampus(event, org)}>
-                <label>New campus<input name="name" required minLength={2} placeholder="Campus name" /></label>
-                <label>Code<input name="code" required minLength={2} placeholder="CODE" /></label>
-                <label>Board<select name="board" required defaultValue="">
-                  <option value="">Choose a board</option>
-                  <option value="cbse">CBSE</option>
-                  <option value="icse">ICSE</option>
-                  <option value="mpbse">Madhya Pradesh Board</option>
-                  <option value="state">Another state board</option>
-                </select></label>
-                <label>State board name<input name="boardName" maxLength={160} placeholder="Required for another state board" /></label>
-                <label>Affiliation number<input name="affiliationNo" maxLength={60} /></label>
-                <button type="submit" disabled={busy || org.archived}>Add campus</button>
-              </form>
-              <span className="db-org-actions">
-                <button type="button" disabled={busy} onClick={() => downloadBackup(org)}>Download backup</button>
-                <label>Restore<input type="file" accept="application/json" disabled={busy} onChange={(event) => previewRestore(event, org)} /></label>
-                <button type="button" disabled={busy || archiveBlocked} title={archiveTitle} onClick={() => archiveOrg(org)}>{org.archived ? "Unarchive" : "Archive"}</button>
-              </span>
-              {archiveBlocked && archiveTitle && <p className="db-org-note">{archiveTitle}</p>}
-            </>}
-            {tab === "schools" && <details>
-              <summary>Organisation modules</summary>
-              <div className="db-org-modules">
-                {ORG_MODULE_ROWS.map(([id, label]) => <label key={id}>
-                  <input type="checkbox" checked={org.modules?.[id] !== false} disabled={busy} onChange={(event) => setModule(org, id, event.target.checked)} />
-                  {label}
-                </label>)}
-              </div>
-            </details>}
-            <ul>
-              {(org.campuses || []).map((campus) => {
-                const branch = (org.branches || []).find((row) => row.id === campus.id);
-                const students = branch?.studentCount ?? campus.studentCount ?? 0;
-                return <li key={campus.id}>
-                  {tab === "schools" && <details>
-                    <summary>Campus modules</summary>
-                    <div className="db-org-modules">
-                      {ORG_MODULE_ROWS.map(([id, label]) => <label key={id}>
-                        <input type="checkbox" checked={campus.modules?.[id] !== false} disabled={busy} onChange={(event) => setCampusFlag(org, campus, id, event.target.checked)} />
-                        {label}
-                      </label>)}
-                    </div>
-                  </details>}
-                  <span>{campus.name} · {campus.code || "no code"} · {students} students · {campus.principalUsername || "no principal"}</span>
-                  <span>
-                    <button type="button" disabled={busy} onClick={() => openProfile(campus.id)}>Profile</button>
-                    <button type="button" disabled={busy} onClick={() => openCampus(campus.id)}>Open</button>
-                    <button type="button" disabled={busy} onClick={() => supportLogin(campus.id)}>Support</button>
-                    {tab === "schools" && <label><input type="checkbox" checked={campus.maintenance === true} disabled={busy} onChange={(event) => setCampusFlag(org, campus, "maintenance", event.target.checked)} /> Maintenance</label>}
-                  </span>
-                </li>;
-              })}
-            </ul>
-          </article>;
-          })}
-        </div>}
-      </>}
+      {tab === "schools" && <OperatorSchools
+        orgs={orgs} visibleOrgs={visibleOrgs} orgQuery={orgQuery} setOrgQuery={setOrgQuery} loading={loading} busy={busy} createForm={createForm} {...service}
+        renameOrg={renameOrg} addCampus={addCampus} archiveOrg={archiveOrg} downloadBackup={downloadBackup} previewRestore={previewRestore}
+        setModule={setModule} setCampusFlag={setCampusFlag} setOrgGeofence={setOrgGeofence} saveCampusGeofence={saveCampusGeofence}
+        openCampus={openCampus} openProfile={openProfile} supportLogin={supportLogin}
+      />}
 
       {tab === "modules" && <section className="db-org-list">
         <article>
@@ -793,38 +773,11 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
         {!activity.length && <p>No audited changes yet.</p>}
       </section>}
 
-      {(restoreFor || profile) && <div className="db-org-dialog" role="dialog" aria-modal="true" aria-label={profile ? "Campus profile" : "Restore preview"}>
-      {restoreFor && <form className="db-org-profile" onSubmit={confirmRestore}>
-        <h2>Restore preview</h2>
-        <p>{restoreFor.preview.name} will write {restoreFor.preview.campuses} campuses, {restoreFor.preview.sessions} sessions, and {restoreFor.preview.students} students.</p>
-        <label>Type {restoreFor.code} to confirm<input name="confirm" required /></label>
-        <span>
-          <button type="button" disabled={busy} onClick={() => setRestoreFor(null)}>Cancel</button>
-          <button type="submit" className="primary-button" disabled={busy}>Restore</button>
-        </span>
-      </form>}
-      {profile && <form className="db-org-profile" onSubmit={saveProfile}>
-        <h2>Campus profile</h2>
-        <label>Name<input value={profile.name} onChange={(event) => setProfile({ ...profile, name: event.target.value })} required minLength={2} /></label>
-        <label>Address<input value={profile.address} onChange={(event) => setProfile({ ...profile, address: event.target.value })} /></label>
-        <label>Phone<input value={profile.phone} onChange={(event) => setProfile({ ...profile, phone: event.target.value })} /></label>
-        <label>Email<input value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} /></label>
-        <label>Timezone<input value={profile.timezone} onChange={(event) => setProfile({ ...profile, timezone: event.target.value })} required /></label>
-        <label>Board<select value={profile.board || ""} onChange={(event) => setProfile({ ...profile, board: event.target.value })}>
-          <option value="">Not set</option>
-          <option value="cbse">CBSE</option>
-          <option value="icse">ICSE</option>
-          <option value="mpbse">Madhya Pradesh Board</option>
-          <option value="state">Another state board</option>
-        </select></label>
-        <label>State board name<input maxLength={160} required={profile.board === "state"} value={profile.board === "state" ? (profile.boardName || "") : ""} onChange={(event) => setProfile({ ...profile, boardName: event.target.value })} placeholder="Required for another state board" /></label>
-        <label>Affiliation number<input maxLength={60} value={profile.affiliationNo || ""} onChange={(event) => setProfile({ ...profile, affiliationNo: event.target.value })} /></label>
-        <span>
-          <button type="button" disabled={busy} onClick={() => setProfile(null)}>Cancel</button>
-          <button type="submit" className="primary-button" disabled={busy}>Save profile</button>
-        </span>
-      </form>}
-      </div>}
+      {restoreFor && <RestoreDialog restore={restoreFor} onRestore={confirmRestore} onClose={() => setRestoreFor(null)} />}
+      {profile && <ProfileDialog profile={profile} onSave={saveProfile} onClose={() => setProfile(null)} />}
+      {editFor && <QuickEditDialog org={editFor} onSave={saveQuickEdit} onClose={() => setEditFor(null)} />}
+      {billingFor && <BillingDialog org={billingFor} onSave={saveBilling} onClose={() => setBillingFor(null)} />}
+      {pauseFor && <PauseDialog org={pauseFor} onPause={(org) => setActive(org, false)} onClose={() => setPauseFor(null)} />}
     </main>
   </div>;
 }

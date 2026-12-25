@@ -23,6 +23,7 @@ import LoginPage from "./pages/Auth/LoginPage.jsx";
 import ChangePasswordPage from "./pages/Auth/ChangePasswordPage.jsx";
 import NoticeRecipientPortal from "./pages/NoticeBoard/NoticeRecipientPortal.jsx";
 import OperatorDesk from "./pages/SuperAdmin/OperatorDesk.jsx";
+import { LeaveSchoolContext } from "./components/topbar/AllOrganisations.jsx";
 import AppThemeControl from "./AppThemeControl.jsx";
 import { DialogProvider } from "./components/dialogs/DialogProvider.jsx";
 import { Toaster } from "sileo";
@@ -757,10 +758,9 @@ function ApplicationRoot() {
   if (user.role === "super_admin" && !openedSchool) {
     return <OperatorDesk user={user} onLogout={logout} refresh={refresh} onOpened={() => setOpenedSchool(true)} />;
   }
-  return <>
-    {user.role === "super_admin" && <button type="button" className="db-org-back" onClick={() => setOpenedSchool(false)}>All organisations</button>}
+  return <LeaveSchoolContext.Provider value={user.role === "super_admin" ? () => setOpenedSchool(false) : null}>
     <SchoolDiaryApp key={user.school?.id || "school"} user={user} onLogout={logout} />
-  </>;
+  </LeaveSchoolContext.Provider>;
 }
 
 createRoot(document.getElementById("root")).render(<LanguageProvider><DatabaseSessionProvider><SchoolTabIcon /><CanonicalParentLink /><DialogProvider><ApplicationRoot /><Toaster position="top-right" offset={{ top: 76, right: 16 }} options={{ duration: 4500 }} /></DialogProvider></DatabaseSessionProvider></LanguageProvider>);

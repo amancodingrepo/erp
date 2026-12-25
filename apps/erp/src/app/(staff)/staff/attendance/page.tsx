@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { GeofenceCheckIn } from "@/components/attendance/geofence-check-in";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
@@ -76,6 +77,9 @@ export default function AttendancePage() {
     <div>
       <h1 className="font-display text-4xl">Attendance</h1>
       <p className="mt-1 text-sm text-[var(--muted)]">{message}</p>
+      <div className="mt-4 max-w-md">
+        <GeofenceCheckIn />
+      </div>
       <form className="mt-6 flex flex-wrap gap-3" onSubmit={loadRoster}>
         <div>
           <Label>Class</Label>
