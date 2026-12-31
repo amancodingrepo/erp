@@ -4,6 +4,7 @@ import { created, fail, ok, readJson } from "@/lib/http";
 import { principalFromRequest } from "@/lib/principal";
 import { canSeeNotice, noticeViewer } from "@/lib/notice-audience";
 import { assertCampusStaff } from "@/lib/school-world-shape";
+import { canPostToSocial, shareCampusImages, socialSummary } from "@/lib/social-pages";
 
 const NOTICE_TYPES = new Set(["News", "Alert", "Homework - Worksheet", "Homework - Assignment"]);
 const BOARDS = new Set(["school", "class", "route"]);
@@ -97,6 +98,7 @@ export async function POST(request: Request) {
       message?: string;
       author?: string;
       allowReply?: boolean;
+      shareToSocial?: boolean;
       attachments?: { name?: string; dataUrl?: string }[];
     }>(request);
     const year = String(body.year || "").trim();
@@ -145,7 +147,20 @@ export async function POST(request: Request) {
       },
       include: { attachments: true, views: true },
     });
-    return created({ notice: mapNotice(notice) });
+    let socialNote = "";
+    if (body.shareToSocial === true && canPostToSocial(user)) {
+      try {
+        const shared = await shareCampusImages(
+          user.campusId,
+          message,
+          files.map((file) => ({ name: file.name, mime: file.mime, buffer: file.buffer })),
+        );
+        socialNote = socialSummary(shared);
+      } catch {
+        socialNote = "The notice is saved. The social pages could not be reached.";
+      }
+    }
+    return created({ notice: mapNotice(notice), socialNote });
   } catch (error) {
     return fail(error);
   }

@@ -1,9 +1,10 @@
 import React from "react";
 import { FileText, Paperclip, Plus, X } from "lucide-react";
 import { t } from "../../i18n.jsx";
+import SocialShareChoice, { hasImageAttachment } from "../Social/SocialShareChoice.jsx";
 
 export default function NoticeComposer({ context }) {
-  const { composerOpen, setComposerOpen, draft, setDraft, attachments, setAttachments, fileInput, addFiles, enableReply, setEnableReply, postType, setPostType, publishNotice, categoryTitle, currentTargetLabel, academicYear } = context;
+  const { composerOpen, setComposerOpen, draft, setDraft, attachments, setAttachments, fileInput, addFiles, enableReply, setEnableReply, postType, setPostType, publishNotice, categoryTitle, currentTargetLabel, academicYear, socialPages, shareToSocial, setShareToSocial, canShareSocial } = context;
   return (
     composerOpen && <section className="notice-board-composer notice-board-composer-card" aria-label={t("Create notice")}> 
           <div className="notice-board-composer-heading">
@@ -17,6 +18,7 @@ export default function NoticeComposer({ context }) {
             <div className="notice-board-compose-tools">
               <label className="notice-board-attach-button" title={t("Attach files")}><Paperclip size={15}/><span>{t("Attach files")}</span><input ref={fileInput} type="file" multiple onChange={addFiles}/></label>
               <label className="notice-board-enable-reply"><input type="checkbox" checked={enableReply} onChange={event => setEnableReply(event.target.checked)}/>{t("Enable Reply")}</label>
+              {canShareSocial && hasImageAttachment(attachments) ? <SocialShareChoice pages={socialPages} checked={shareToSocial} onChange={setShareToSocial} /> : null}
             </div>
             <div className="notice-board-publish-tools">
               <select value={postType} onChange={event => setPostType(event.target.value)} aria-label={t("Notice type")}>

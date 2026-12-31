@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { t } from "../i18n.jsx";
 import NoticeBoardModule from "../pages/NoticeBoard/NoticeBoardModule.jsx";
 import MessagesModule from "../pages/Messages/MessagesModule.jsx";
+import SocialPagesModule from "../pages/Social/SocialPagesModule.jsx";
 import ContactsModule from "../pages/Contacts/ContactsModule.jsx";
 import EventsCalendar from "../pages/Events/EventsCalendar.jsx";
 import SchoolDashboard from "../pages/Dashboard/SchoolDashboard.jsx";
@@ -33,6 +34,7 @@ const moduleDescriptions = {
   "Notice Board": "Create and review school notices.",
   "Events": "Manage upcoming school events and activities.",
   "Messages": "Review and compose demo messages.",
+  "Social pages": "Link a Facebook, Instagram, or LinkedIn page. A ticked notice or message posts the photo and caption.",
   "My Branch": "Review branch information and contact settings.",
   "Admission/Enquiry Form": "Configure admission and enquiry field groups, required fields, and downloadable form templates.",
   "Contacts": "Find students and their parent contact details.",
@@ -91,6 +93,9 @@ export function SidebarModulePage({ moduleName, userRole = "staff", students = [
       break;
     case "Messages":
       content = <MessagesModule userRole={userRole} onNotify={notify} />;
+      break;
+    case "Social pages":
+      content = <SocialPagesModule onNotify={notify} />;
       break;
     case "My Branch":
       content = <MyBranchModulePage students={students} onOpenAdmission={onOpenAdmission} onOpenBranchLinkedModule={onOpenBranchLinkedModule} onRefreshStudents={onRefreshStudents} onBranchPageChange={setIsMyBranchSubpage} notify={notify} t={t} />;

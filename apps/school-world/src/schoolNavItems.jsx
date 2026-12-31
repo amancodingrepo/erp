@@ -1,5 +1,5 @@
 import {
-  BookOpen, Home, Library, MessageCircle, CalendarDays, Building2, Users, Wallet, Star,
+  BookOpen, Home, Library, MessageCircle, CalendarDays, Building2, Users, Wallet, Star, Share2,
   ChartNoAxesColumn, Search, FileText, Truck, ClipboardList, Package, Store, LayoutGrid,
 } from "lucide-react";
 
@@ -9,6 +9,7 @@ export const schoolNavItems = [
   [MessageCircle, "Notice Board"],
   [CalendarDays, "Events"],
   [MessageCircle, "Messages"],
+  [Share2, "Social pages"],
   [Building2, "My Branch"],
   [Users, "Contacts"],
   [Wallet, "Fees"],

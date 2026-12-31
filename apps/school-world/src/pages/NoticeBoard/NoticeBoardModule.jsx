@@ -21,6 +21,7 @@ import { currentAcademicYear, normalizeClassName, fileToDataUrl, normalizeRecipi
 export default function NoticeBoardModule({ students = [], onNotify }) {
   const schoolName = useSchoolName();
   const sessionUser = useDatabaseSession().user;
+  const canShareSocial = ["school_admin", "principal", "super_admin"].includes(sessionUser?.role);
   const [notices, setNotices] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [noticeDataLoaded, setNoticeDataLoaded] = useState(false);
@@ -46,6 +47,8 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
   const [viewFeedback, setViewFeedback] = useState("");
   const [demoViewerId, setDemoViewerId] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
+  const [socialPages, setSocialPages] = useState([]);
+  const [shareToSocial, setShareToSocial] = useState(false);
   const [feedMode, setFeedMode] = useState("all");
   const [feedView, setFeedView] = useState("cards");
   const [dateFrom, setDateFrom] = useState("");
@@ -69,8 +72,13 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
       } finally { if (!cancelled) setNoticeDataLoaded(true); }
     }
     loadNoticeData();
+    if (["school_admin", "principal", "super_admin"].includes(sessionUser?.role)) {
+      apiGet("/social-pages").then((result) => {
+        if (!cancelled) setSocialPages(Array.isArray(result.pages) ? result.pages : []);
+      }).catch(() => { if (!cancelled) setSocialPages([]); });
+    }
     return () => { cancelled = true; };
-  }, [schoolName]);
+  }, [schoolName, sessionUser?.role]);
 
   // Class notice targets: the school's own classes, plus each class-and-section its students are in.
   const classes = useMemo(() => {
@@ -246,15 +254,16 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
       year: academicYear, board, audience: target, type: postType, message: draft.trim(),
       // Empty lets the server use the signed-in account's name.
       author: displayName(sessionUser) ? `${displayName(sessionUser)} (from ${schoolName} Notice Board)` : "",
-      attachments, allowReply: enableReply
+      attachments, allowReply: enableReply,
+      shareToSocial: shareToSocial && attachments.some((file) => String(file.type || "").startsWith("image/"))
     };
     try {
       const result = await apiPost("/notices", entry);
       const saved = result.notice;
       setNotices(prev => [saved, ...prev.filter(item => item.id !== saved.id)]);
-      setDraft(""); setAttachments([]); setEnableReply(false); setFeedSearch("");
+      setDraft(""); setAttachments([]); setEnableReply(false); setShareToSocial(false); setFeedSearch("");
       setFeedMode("audience"); setActiveTab(postType === "Alert" ? "Alert" : "News"); setComposerOpen(false);
-      notify("Notice saved to the school database and published for the selected academic year and category.");
+      notify("Notice saved to the school database and published for the selected academic year and category." + (result.socialNote ? " " + result.socialNote : ""));
     } catch (error) { notify(`Notice was not saved: ${error.message}`); }
   }
 
@@ -344,7 +353,7 @@ export default function NoticeBoardModule({ students = [], onNotify }) {
   <NoticeBoardAudienceSidebar context={{ board, expanded, toggleBoard, schoolTargets, filterTargets, chooseSchoolTarget, classes, schoolAudience, classAudience, chooseClass, routes, routeAudience, routeBeingEdited, routeNameEdit, setRouteNameEdit, saveRouteName, setRouteBeingEdited, removeRoute, newRoute, setNewRoute, addRoute, listSearchDraft, setListSearchDraft, setListSearch, listSearch }} />
 
       <section className="notice-board-workspace">
-        <NoticeComposer context={{ composerOpen, setComposerOpen, draft, setDraft, attachments, setAttachments, fileInput, addFiles, enableReply, setEnableReply, postType, setPostType, publishNotice, categoryTitle, currentTargetLabel, academicYear }} />
+        <NoticeComposer context={{ composerOpen, setComposerOpen, draft, setDraft, attachments, setAttachments, fileInput, addFiles, enableReply, setEnableReply, postType, setPostType, publishNotice, categoryTitle, currentTargetLabel, academicYear, socialPages, shareToSocial, setShareToSocial, canShareSocial }} />
 
         <NoticeFeed context={{ feedMode, categoryTitle, currentTargetLabel, feedView, setFeedView, activeTab, setFeedMode, setActiveTab, feedSearch, setFeedSearch, dateFrom, setDateFrom, dateTo, setDateTo, filteredNotices, noticeDataLoaded, schoolName, openNotice, exportPost, setNotices, notify, openComposer, academicYear }} />
       </section>

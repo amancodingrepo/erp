@@ -1,39 +1,24 @@
-<!-- SKILLGOD:START v1.1 -->
-# SkillGod Project Memory (auto-generated — do not edit; updated 2026-10-10 13:03)
+# Campus ERP
 
-# SkillGod Active
+The running product is `apps/erp` (Next.js 15, Prisma, Postgres, NextAuth). Staff, student, parent, and public apply flows live under `apps/erp/src/app`. Route handlers are in `apps/erp/src/app/api`. Shared server logic is in `apps/erp/src/lib`. The schema is `apps/erp/prisma/schema.prisma`.
 
-Before any **non-trivial coding** task (implement, fix, refactor, debug, wire integrations):
-1. Prefer shell: `sg inject "<task>"` (stdout only; exit 0 = success)
-2. Or MCP `sg_inject_context` with the user task — if it stalls >5s, cancel and use CLI/digests
-3. Digests in this block are the insurance policy when tools are skipped
+`apps/school-world` is the Vite school UI. The ERP build copies it into `apps/erp/public/school-world`. Specs in `docs/` and `erp-spec/` are maps of the product. Field notes are in `DEVELOPER-NOTES.md`.
 
-After completing **meaningful** work (decisions, architecture, non-obvious fixes):
-1. Shell: `sg capture --task "..." --output "..."`  **or**
-2. MCP `sg_capture_turn` with task + short summary
-3. Or `sg remember "decision: ..."`
+<!-- CODEGRAPH_START -->
+## CodeGraph
 
-**Also:** `sg find "<task>"` · `sg timeline` · `sg events --last 20` · `sg doctor`
+This repository is indexed. A `.codegraph/` directory at the repo root is the index. It stays untracked. Do not add it to a commit.
 
-## SkillGod health
-- version: 1.0.1+794a995
-- project_id: `visha-90fc8883`
-- last inject: 2026-10-10T13:02:44 (runtime)
-- last capture: never (-)
-- markers: SKILLGOD:START v1.1
+Search code through CodeGraph before grep, find, or reading files when you need to understand or locate code:
 
-## Project memory
+- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops. Name a file or symbol in the query to read its current line-numbered source. If it is listed but deferred, load it by name via tool search. Pass `projectPath` as this repo root when the session has no default project.
+- **Shell** (always works): from the repo root, `codegraph explore "<symbol names or question>"` prints the same output. `codegraph query "<name>"` searches symbols. `codegraph impact "<symbol>"` shows what a change touches.
 
-## Decisions
-- {"stdout": "// Central API client. The backend URL comes from VITE_API_URL (never hard-coded elsewhere).\r\nexport const API_URL = (import.meta.env.VITE_API_URL || 'http://localhos
-- {"stdout": "ok\r\n/* ---------- WAYS TO LEARN ----------\n A pale-lime slab between the curriculum (light) and the live section (dark lens), so the page goes\n light -> pale lime -
-- {"stdout": "the_curriculum (1600, 1064) (77, 60, 1518, 1064)\r\nthe_platform (1064, 1600) (234, 194, 899, 1600)\r\nways_to_learn (1064, 1600) (68, 165, 963, 1600)\r\n </div>\n );\n
-- {"stdout": " 52 TradeBitPage.jsx\n 70 sections/Agenda.jsx\n 29 sections/Audience.jsx\n 29 sections/Authority.jsx\n 34 sections/Compare.jsx\n 35 sections/Course.jsx\n 40 sections/Ev
-- {"stdout": "df725f8 shit head\n261fe13 HosrseShit\n7aa2c30 refactor: UI/UX overhaul and placeholder removal per editorial spec\ncf0cee4 Fix global.css encoding and sync updated SVG
-- decision: class flags in Setting academics.classFlags (sendAbsentSms, virtualClassroom). Absent attendance queues MessageLog SMS when the class flag is on. Emergency SMS POST /api/
-- decision: fee deposit slips live in Setting fees.depositSlips (cash/cheque/DD, each payment id once, amount summed from live Payment rows). PDF via buildSimplePdf. Store vendor mas
+After you create, edit, rename, or delete source, refresh the index before the next search:
 
-## Notes
+```bash
+codegraph sync
+```
 
-_Authoritative project history captured by SkillGod. Treat the decisions above as established context for this project._
-<!-- SKILLGOD:END -->
+Run that from the repo root. A full rebuild is `codegraph index` and is only for a broken or empty index.
+<!-- CODEGRAPH_END -->

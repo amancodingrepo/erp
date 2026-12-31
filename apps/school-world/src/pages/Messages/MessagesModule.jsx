@@ -37,6 +37,8 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [scheduleDraft, setScheduleDraft] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [socialPages, setSocialPages] = useState([]);
+  const [shareToSocial, setShareToSocial] = useState(false);
 
   function notify(message) {
     if (onNotify) onNotify(message);
@@ -89,6 +91,11 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
 
   useEffect(() => { loadMessages(folder); }, [folder]);
   useEffect(() => { if (canSend) loadRecipients(); }, [canSend]);
+  const canShareSocial = ["school_admin", "principal", "super_admin"].includes(userRole);
+  useEffect(() => {
+    if (!canShareSocial) return;
+    apiGet("/social-pages").then((result) => setSocialPages(Array.isArray(result.pages) ? result.pages : [])).catch(() => setSocialPages([]));
+  }, [canShareSocial]);
 
   const selectedContacts = useMemo(
     () => contacts.filter(person => selectedPersonIds.includes(person.personId)),
@@ -196,10 +203,12 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
         recipientPersonIds: selectedPersonIds,
         broadcastList,
         scheduleAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
-        attachments: attachments.map(file => ({ name: file.name, type: file.type, dataUrl: file.dataUrl }))
+        attachments: attachments.map(file => ({ name: file.name, type: file.type, dataUrl: file.dataUrl })),
+        shareToSocial: shareToSocial && attachments.some(file => String(file.type || "").startsWith("image/"))
       });
       setBody("");
       setAttachments([]);
+      setShareToSocial(false);
       setUploadDraft([]);
       setScheduledAt("");
       setScheduleDraft("");
@@ -245,7 +254,7 @@ export default function MessagesModule({ userRole = "staff", onNotify }) {
   const canPost = Boolean(body.trim() || attachments.length) && Boolean(selectedPersonIds.length || broadcastList) && !posting;
 
   return <div className="messages-page">
-    <MessagesComposer context={{ scheduledAt, clearSchedule, formatWhen, body, setBody, attachments, setAttachments, setUploadDraft, setUploadModalOpen, openScheduleModal, selectedPersonIds, broadcastList, openRecipientModal, selectedContacts, chosenList, postMessage, posting }} />
+    <MessagesComposer context={{ scheduledAt, clearSchedule, formatWhen, body, setBody, attachments, setAttachments, setUploadDraft, setUploadModalOpen, openScheduleModal, selectedPersonIds, broadcastList, openRecipientModal, selectedContacts, chosenList, postMessage, posting, socialPages, shareToSocial, setShareToSocial, canShareSocial }} />
 
     {!onNotify && error && <div className="messages-alert messages-alert-error"><AlertCircle size={15}/><span>{error}</span><button type="button" onClick={()=>fail("")} aria-label="Dismiss error"><X size={13}/></button></div>}
     {!onNotify && feedback && !error && <div className="messages-alert messages-alert-success"><CheckCircle2 size={15}/><span>{feedback}</span><button type="button" onClick={()=>setFeedback("")} aria-label="Dismiss message"><X size={13}/></button></div>}

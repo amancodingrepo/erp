@@ -26,6 +26,9 @@ erp-crawl/crawl.log
 # graphify knowledge-graph output (local map, rebuilt with /graphify)
 graphify-out/
 
+# CodeGraph index (local). Rebuild with `codegraph sync` from the repo root.
+.codegraph/
+
 # Playwright MCP page snapshots and console logs (local browser checks)
 .playwright-mcp/
 

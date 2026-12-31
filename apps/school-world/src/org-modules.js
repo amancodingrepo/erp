@@ -15,6 +15,7 @@ export const NAV_MODULE = {
   "Notice Board": "communicate",
   Events: "communicate",
   Messages: "communicate",
+  "Social pages": "communicate",
   Questionnaires: "communicate",
   Transport: "transport",
   "Manage Store": "store",
