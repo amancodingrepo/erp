@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { signAuthToken } from "@/lib/auth-token";
 import { campusSummary } from "@/lib/campus";
 import { fail, ok, readJson } from "@/lib/http";
+import type { AuthPrincipal } from "@/lib/permissions";
 import { authenticateAnyCampus, authenticateCredentials } from "@/lib/principal";
 import { prisma } from "@/lib/db";
 import { schoolWorldUser } from "@/lib/school-world-shape";
@@ -28,34 +29,22 @@ export async function POST(request: Request) {
     if (!username || !password) {
       throw new HttpError(401, "unauthenticated", "Username or password is incorrect.");
     }
-    let principal = null;
-    const tryPortal = async (
-      portal: (typeof portals)[number],
-      acrossCampuses: boolean,
-    ) => {
-      try {
-        principal = acrossCampuses
-          ? await authenticateAnyCampus({ username, password, portal })
-          : await authenticateCredentials({ username, password, portal });
-        return true;
-      } catch (error) {
-        if (error instanceof HttpError && error.code === "ambiguous_login") throw error;
-        if (error instanceof HttpError && error.status === 401) {
-          principal = null;
-          return false;
+    const signIn = async (acrossCampuses: boolean): Promise<AuthPrincipal | null> => {
+      for (const portal of portals) {
+        try {
+          return acrossCampuses
+            ? await authenticateAnyCampus({ username, password, portal })
+            : await authenticateCredentials({ username, password, portal });
+        } catch (error) {
+          if (error instanceof HttpError && error.code === "ambiguous_login") throw error;
+          if (error instanceof HttpError && error.status === 401) continue;
+          throw error;
         }
-        throw error;
       }
+      return null;
     };
     // A campus code is not on this form. Try the MAIN campus first, then every school.
-    for (const portal of portals) {
-      if (await tryPortal(portal, false)) break;
-    }
-    if (!principal) {
-      for (const portal of portals) {
-        if (await tryPortal(portal, true)) break;
-      }
-    }
+    const principal = (await signIn(false)) ?? (await signIn(true));
     if (!principal) {
       throw new HttpError(401, "unauthenticated", "Username or password is incorrect.");
     }
