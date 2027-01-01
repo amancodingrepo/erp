@@ -262,6 +262,14 @@
 
 /* Dialogs: title and buttons stay put, the fields scroll between them. */
 .ovw-dialog { margin: auto; width: min(600px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: 16px; background: var(--sd-surface); color: var(--sd-text); box-shadow: 0 24px 64px #102d5247; font-family: var(--ovw-font); font-size: 14px; line-height: 1.45; overflow: hidden; transition: opacity 200ms var(--ovw-ease), transform 200ms var(--ovw-ease); }
+.ovw-credential { width: min(680px, calc(100vw - 32px)); }
+.ovw-credential .ovw-dialog-body { gap: 20px; }
+.ovw-credential-card { display: grid; gap: 14px; }
+.ovw-credential-school { font-size: 16px; font-weight: 700; }
+.ovw-credential-card > div > span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.ovw-credential-row { display: flex; align-items: center; gap: 10px; }
+.ovw-credential-row code { flex: 1; min-width: 0; padding: 16px 18px; border: 1px solid var(--sd-border); border-radius: 12px; background: var(--ovw-inset, #f4f7fb); font-family: ui-monospace, Consolas, monospace; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+.ovw-credential-row .ovw-button { flex: none; min-height: 44px; gap: 6px; }
 .ovw-dialog::backdrop { background: var(--ovw-backdrop); }
 @starting-style { .ovw-dialog[open] { opacity: 0; transform: scale(0.97); } }
 .ovw-dialog form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 48px); }
@@ -318,6 +326,9 @@
   .ovw-figures dl > div:is(:nth-child(2), :nth-child(3), :nth-child(5)) { padding-left: 0; border-left: 0; }
   .ovw-fields { grid-template-columns: minmax(0, 1fr); }
   .ovw-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .ovw-credential-row { flex-wrap: wrap; }
+  .ovw-credential-row code { font-size: 20px; }
+  .ovw-credential-row .ovw-button { flex: 1 1 100%; }
   .ovw-dialog form { max-height: calc(100dvh - 16px); }
   .ovw-dialog footer .ovw-button { flex: 1 1 0; }
   .osc-end { margin-left: 0; }

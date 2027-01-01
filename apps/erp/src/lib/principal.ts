@@ -1,6 +1,6 @@
 import { ActorType } from "@prisma/client";
 import { prisma } from "./db";
-import { forbidden, unauthenticated } from "./errors";
+import { forbidden, HttpError, unauthenticated } from "./errors";
 import type { AuthPrincipal } from "./permissions";
 import { verifyAuthToken } from "./auth-token";
 import {
@@ -112,13 +112,14 @@ export async function findPortalUser(input: {
     !Array.isArray(archived.value) &&
     (archived.value as { archived?: boolean }).archived === true,
   );
+  const username = { equals: input.username, mode: "insensitive" as const };
   let user = await prisma.user.findFirst({
-    where: { username: input.username, actorType, campusId: campus.id },
+    where: { username, actorType, campusId: campus.id },
   });
   if (!user) {
     user = await prisma.user.findFirst({
       where: {
-        username: input.username,
+        username,
         actorType,
         isActive: true,
         roles: { some: { role: { name: "PlatformAdmin" } } },
@@ -155,6 +156,80 @@ export async function authenticateCredentials(input: {
   if (!matches) {
     throw unauthenticated();
   }
+  await prisma.user.update({
+    where: { id: found.id },
+    data: {
+      lastLoginAt: new Date(),
+      ...(passwordNeedsRehash(found.passwordHash)
+        ? { passwordHash: await hashPassword(input.password) }
+        : {}),
+    },
+  });
+  return loadPrincipal(found.id, found.campusId);
+}
+
+function settingIsArchived(value: unknown) {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      (value as { archived?: boolean }).archived === true,
+  );
+}
+
+/**
+ * School World sign-in sends a username and password and no campus.
+ * The same username exists on every new school, so the password decides which campus.
+ */
+export async function authenticateAnyCampus(input: {
+  username: string;
+  password: string;
+  portal: string;
+}): Promise<AuthPrincipal> {
+  clearTenant();
+  const actorType = PORTAL_ACTOR[input.portal];
+  if (!actorType) throw unauthenticated();
+  const username = input.username.trim();
+  const candidates = await prisma.user.findMany({
+    where: {
+      actorType,
+      isActive: true,
+      username: { equals: username, mode: "insensitive" },
+    },
+    select: {
+      id: true,
+      campusId: true,
+      passwordHash: true,
+      roles: { select: { role: { select: { name: true } } } },
+    },
+  });
+  const archivedRows = candidates.length
+    ? await prisma.setting.findMany({
+        where: {
+          campusId: { in: candidates.map((row) => row.campusId) },
+          key: "org.archived",
+        },
+        select: { campusId: true, value: true },
+      })
+    : [];
+  const archived = new Set(
+    archivedRows.filter((row) => settingIsArchived(row.value)).map((row) => row.campusId),
+  );
+  const matches: typeof candidates = [];
+  for (const candidate of candidates) {
+    const god = candidate.roles.some((row) => row.role.name === "PlatformAdmin");
+    if (archived.has(candidate.campusId) && !god) continue;
+    if (await verifyPassword(input.password, candidate.passwordHash)) matches.push(candidate);
+  }
+  if (matches.length > 1) {
+    throw new HttpError(
+      401,
+      "ambiguous_login",
+      "This username and password match more than one school. Open that school with Support.",
+    );
+  }
+  const found = matches[0];
+  if (!found) throw unauthenticated();
   await prisma.user.update({
     where: { id: found.id },
     data: {

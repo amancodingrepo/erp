@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { apiGet, apiPost, apiRequest } from "../../api.js";
+import { useDatabaseSession } from "../../DatabaseSession.jsx";
 
 function rowsFrom(result) {
   if (Array.isArray(result?.data)) return result.data;
@@ -21,7 +22,7 @@ export function NotConnected({ name }) {
   );
 }
 
-export function ErpListScreen({ title, listPath, createPath, fields, columns, activatePath, buildBody }) {
+export function ErpListScreen({ title, listPath, createPath, fields, columns, activatePath, buildBody, hint, renderActions }) {
   const [rows, setRows] = useState([]);
   const [draft, setDraft] = useState({});
   const [message, setMessage] = useState("");
@@ -67,6 +68,7 @@ export function ErpListScreen({ title, listPath, createPath, fields, columns, ac
   return (
     <section className="module-card">
       <div className="module-card-title"><h3>{title}</h3></div>
+      {hint && <p>{hint}</p>}
       {error && <p className="fees-settings-warning">{error}</p>}
       {message && <p>{message}</p>}
       <form className="module-form-grid" onSubmit={save}>
@@ -79,12 +81,15 @@ export function ErpListScreen({ title, listPath, createPath, fields, columns, ac
       </form>
       <div className="fees-table-scroll">
         <table className="fees-table">
-          <thead><tr>{columns.map((column) => <th key={column.key}>{column.label}</th>)}{activatePath && <th>Action</th>}</tr></thead>
+          <thead><tr>{columns.map((column) => <th key={column.key}>{column.label}</th>)}{(activatePath || renderActions) && <th>Action</th>}</tr></thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
                 {columns.map((column) => <td key={column.key}>{cellText(row[column.key])}</td>)}
-                {activatePath && <td>{row.isCurrent ? "Current" : <button type="button" onClick={() => activate(row.id)}>Make current</button>}</td>}
+                {(activatePath || renderActions) && <td>
+                  {activatePath && (row.isCurrent ? "Current" : <button type="button" onClick={() => activate(row.id)}>Make current</button>)}
+                  {renderActions?.(row)}
+                </td>}
               </tr>
             ))}
           </tbody>
@@ -123,8 +128,113 @@ export function StaffScreen() {
 export function RolesScreen() {
   return <ErpListScreen title="Roles" listPath="/v1/roles" fields={[{ name: "name", label: "Role name", required: true }]} columns={[{ key: "name", label: "Role" }, { key: "isSystem", label: "System" }]} />;
 }
+const PASSWORD_RESET_ROLES = new Set(["school_admin", "principal", "super_admin"]);
+
+async function copyText(value) {
+  const text = String(value || "");
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+}
+
+function UserPasswordDialog({ account, onClose }) {
+  const ref = useRef(null);
+  const [copied, setCopied] = useState("");
+  useEffect(() => {
+    const dialog = ref.current;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => { dialog.close(); opener?.focus?.(); };
+  }, []);
+  async function copy(key, value) {
+    await copyText(value);
+    setCopied(key);
+  }
+  const login = "Username: " + account.username + "\nPassword: " + account.password;
+  return (
+    <dialog
+      ref={ref}
+      className="user-password-dialog"
+      aria-labelledby="user-password-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClose={(event) => { if (!event.currentTarget.open) onClose(); }}
+    >
+      <header>
+        <h2 id="user-password-title">New password</h2>
+        <p>Copy this now. It replaces the previous password and is not shown again.</p>
+      </header>
+      <div className="user-password-body">
+        <div>
+          <span>Username</span>
+          <code>{account.username}</code>
+        </div>
+        <div>
+          <span>Password</span>
+          <code>{account.password}</code>
+        </div>
+        {account.email && <p>Email on the account: {account.email}</p>}
+        <p>Sign in with this username and password. The first sign-in asks for a new password of at least 12 characters. Type this password as the current one.</p>
+      </div>
+      <footer>
+        <button type="button" className="module-secondary-button" onClick={() => copy("user", account.username)}>{copied === "user" ? "Username copied" : "Copy username"}</button>
+        <button type="button" className="module-secondary-button" onClick={() => copy("pass", account.password)}>{copied === "pass" ? "Password copied" : "Copy password"}</button>
+        <button type="button" className="primary-button" onClick={() => copy("all", login)}>{copied === "all" ? "Copied" : "Copy login"}</button>
+        <button type="button" className="primary-button" onClick={onClose}>Done</button>
+      </footer>
+    </dialog>
+  );
+}
+
 export function UsersScreen() {
-  return <ErpListScreen title="Users" listPath="/v1/users" fields={[{ name: "username", label: "Username", required: true }, { name: "email", label: "Email" }]} columns={[{ key: "username", label: "Username" }, { key: "email", label: "Email" }]} />;
+  const { user } = useDatabaseSession();
+  const canReset = PASSWORD_RESET_ROLES.has(user?.role);
+  const [issued, setIssued] = useState(null);
+  const [busyId, setBusyId] = useState("");
+  const [resetError, setResetError] = useState("");
+
+  async function resetPassword(row) {
+    const username = row.username || "this account";
+    if (!window.confirm("Reset the password for " + username + "? The current password stops working.")) return;
+    setResetError("");
+    setBusyId(row.id);
+    try {
+      const result = await apiPost("/users/" + encodeURIComponent(row.id) + "/reset-password", {});
+      if (!result?.temporaryPassword) throw new Error("The new password was not returned.");
+      setIssued({ username, email: row.email || "", password: result.temporaryPassword });
+    } catch (reason) {
+      setResetError(reason.message || "Password could not be reset.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return (
+    <>
+      {resetError && <p className="fees-settings-warning">{resetError}</p>}
+      <ErpListScreen
+        title="Users"
+        listPath="/v1/users"
+        hint="Save adds a sign-in name. Reset password sets a one-time password for that row, including the principal."
+        fields={[{ name: "username", label: "Username", required: true }, { name: "email", label: "Email" }]}
+        columns={[{ key: "username", label: "Username" }, { key: "email", label: "Email" }]}
+        renderActions={canReset ? (row) => (
+          <button type="button" className="module-secondary-button" disabled={!row.id || busyId === row.id} onClick={() => resetPassword(row)}>
+            {busyId === row.id ? "Resetting…" : "Reset password"}
+          </button>
+        ) : null}
+      />
+      {issued && <UserPasswordDialog account={issued} onClose={() => setIssued(null)} />}
+    </>
+  );
 }
 
 export function MarksheetScreen() {

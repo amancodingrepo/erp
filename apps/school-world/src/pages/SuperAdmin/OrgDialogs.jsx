@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Copy, X } from "lucide-react";
 import { apiGet } from "../../api.js";
 import { formatNumber, moneyLabel } from "../../school-locale.js";
 import {
@@ -79,6 +79,87 @@ function ModalDialog({ title, subtitle, action, submitLabel, danger = false, onC
         <button type="submit" className={"ovw-button " + (danger ? "is-danger-fill" : "is-primary")} disabled={busy}>{busy ? "Saving…" : submitLabel}</button>
       </footer>
     </form>
+  </dialog>;
+}
+
+async function copyText(value) {
+  const text = String(value || "");
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+}
+
+function loginLines(account) {
+  return [
+    account.school ? "School: " + account.school : "",
+    account.campusCode ? "Campus code: " + account.campusCode : "",
+    "Username: " + account.username,
+    "Password: " + account.password,
+  ].filter(Boolean).join("\n");
+}
+
+/** One-time username and password. The value is not stored for a later lookup. */
+export function CredentialDialog({ accounts, onClose }) {
+  const ref = useRef(null);
+  const [copied, setCopied] = useState("");
+  useEffect(() => {
+    const dialog = ref.current;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => { dialog.close(); opener?.focus?.(); };
+  }, []);
+  async function copy(key, value) {
+    await copyText(value);
+    setCopied(key);
+  }
+  const all = accounts.map(loginLines).join("\n\n");
+  return <dialog
+    ref={ref}
+    className="ovw-dialog ovw-credential"
+    aria-labelledby="ovw-credential-title"
+    onCancel={(event) => { event.preventDefault(); onClose(); }}
+    onClose={(event) => { if (!event.currentTarget.open) onClose(); }}
+  >
+    <header>
+      <div>
+        <h2 id="ovw-credential-title">Sign-in details</h2>
+        <p>Copy this now. The password is not shown again.</p>
+      </div>
+      <button type="button" className="ovw-icon-button" aria-label="Close" onClick={onClose}><X size={18} aria-hidden="true" /></button>
+    </header>
+    <div className="ovw-dialog-body">
+      {accounts.map((account, index) => <section key={account.campusCode + "-" + account.username + "-" + index} className="ovw-credential-card">
+        {(account.school || account.campusCode) && <p className="ovw-credential-school">{account.school}{account.campusCode ? " · " + account.campusCode : ""}</p>}
+        <div>
+          <span>Username</span>
+          <div className="ovw-credential-row">
+            <code>{account.username}</code>
+            <button type="button" className="ovw-button" onClick={() => copy("user-" + index, account.username)}><Copy size={15} aria-hidden="true" />{copied === "user-" + index ? "Copied" : "Copy"}</button>
+          </div>
+        </div>
+        <div>
+          <span>Password</span>
+          <div className="ovw-credential-row">
+            <code>{account.password}</code>
+            <button type="button" className="ovw-button" onClick={() => copy("pass-" + index, account.password)}><Copy size={15} aria-hidden="true" />{copied === "pass-" + index ? "Copied" : "Copy"}</button>
+          </div>
+        </div>
+      </section>)}
+      <p className="ovw-hint">Sign in with this username and password. The first sign-in asks for a new password of at least 12 characters. Type this password as the current one.</p>
+    </div>
+    <footer>
+      <button type="button" className="ovw-button" onClick={() => copy("all", all)}><Copy size={15} aria-hidden="true" />{copied === "all" ? "Copied" : "Copy login"}</button>
+      <button type="button" className="ovw-button is-primary" onClick={onClose}>Done</button>
+    </footer>
   </dialog>;
 }
 

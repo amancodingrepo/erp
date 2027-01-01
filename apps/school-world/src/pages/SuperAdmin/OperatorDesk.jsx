@@ -5,7 +5,7 @@ import { ORG_MODULE_ROWS } from "../../org-modules.js";
 import { showToast } from "../../notify.js";
 import OperatorOverview from "./OperatorOverview.jsx";
 import OperatorSchools from "./OperatorSchools.jsx";
-import { BillingDialog, BillingFields, BoardOptions, PauseDialog, ProfileDialog, QuickEditDialog, RestoreDialog } from "./OrgDialogs.jsx";
+import { BillingDialog, BillingFields, BoardOptions, CredentialDialog, PauseDialog, ProfileDialog, QuickEditDialog, RestoreDialog } from "./OrgDialogs.jsx";
 import { billingForm, billingPayload } from "./org-billing.js";
 import "./OperatorOverview.css";
 
@@ -36,6 +36,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [issued, setIssued] = useState(null);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [orgBoard, setOrgBoard] = useState("");
@@ -99,7 +100,12 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
       if (gen !== loadGen.current) return;
       setOrgs(listed.withBranches);
       if (listed.created.length) {
-        setNotice(listed.created.map((row) => row.campusCode + " principal " + row.username + " / " + row.password).join(". "));
+        setIssued(listed.created.map((row) => ({
+          school: row.campusCode,
+          campusCode: row.campusCode,
+          username: row.username,
+          password: row.password,
+        })));
       }
       setOverview(summary);
       setPlatformModules(modules.modules || {});
@@ -157,7 +163,12 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
         billing: billingPayload(newBilling),
         ...(orgBoard ? { board: orgBoard, boardName: orgBoardName.trim(), affiliationNo: orgAffiliation.trim() } : {}),
       });
-      setNotice(created.name + " principal " + created.principalUsername + " / " + created.principalPassword);
+      setIssued([{
+        school: created.name,
+        campusCode: created.campus?.code || created.code,
+        username: created.principalUsername,
+        password: created.principalPassword,
+      }]);
       setName("");
       setCode("");
       setOrgBoard("");
@@ -316,7 +327,12 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     setError("");
     try {
       const reset = await apiPost("/v1/platform/accounts/" + encodeURIComponent(account.id) + "/reset-password", {});
-      setNotice(reset.username + " temporary password " + reset.temporaryPassword);
+      setIssued([{
+        school: account.orgName || account.campusName || "Platform account",
+        campusCode: account.campusCode || "",
+        username: reset.username,
+        password: reset.temporaryPassword,
+      }]);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -362,7 +378,12 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
         boardName: String(data.get("boardName") || "").trim(),
         affiliationNo: String(data.get("affiliationNo") || "").trim(),
       });
-      setNotice(created.campus.code + " principal " + created.principalUsername + " / " + created.principalPassword);
+      setIssued([{
+        school: created.campus?.name || created.campus?.code,
+        campusCode: created.campus?.code,
+        username: created.principalUsername,
+        password: created.principalPassword,
+      }]);
       form.reset();
       void load();
     } catch (err) {
@@ -523,7 +544,12 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
     setError("");
     try {
       const invited = await apiPost("/v1/platform/admins", { username: godName });
-      setNotice(invited.username + " temporary password " + invited.temporaryPassword);
+      setIssued([{
+        school: "Platform",
+        campusCode: "",
+        username: invited.username,
+        password: invited.temporaryPassword,
+      }]);
       setGodName("");
       const query = accountOrg ? "?orgId=" + encodeURIComponent(accountOrg) : "";
       setAccounts((await apiGet("/v1/platform/accounts" + query)).data || []);
@@ -773,6 +799,7 @@ export default function OperatorDesk({ user, onLogout, refresh, onOpened }) {
         {!activity.length && <p>No audited changes yet.</p>}
       </section>}
 
+      {issued && <CredentialDialog accounts={issued} onClose={() => setIssued(null)} />}
       {restoreFor && <RestoreDialog restore={restoreFor} onRestore={confirmRestore} onClose={() => setRestoreFor(null)} />}
       {profile && <ProfileDialog profile={profile} onSave={saveProfile} onClose={() => setProfile(null)} />}
       {editFor && <QuickEditDialog org={editFor} onSave={saveQuickEdit} onClose={() => setEditFor(null)} />}

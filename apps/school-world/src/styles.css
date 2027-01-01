@@ -9373,3 +9373,17 @@ html[data-sd-theme] .db-auth-secondary{background:var(--sd-surface)!important;co
 .db-org-dialog .db-org-profile { width: min(520px, 100%); max-height: min(84vh, 720px); overflow: auto; }
 .db-org-list details { margin-top: 10px; }
 .db-org-list summary { cursor: pointer; font-size: 12px; font-weight: 800; }
+.user-password-dialog { margin: auto; width: min(640px, calc(100vw - 32px)); max-width: none; padding: 0; border: 0; border-radius: 16px; background: #fff; color: #173055; box-shadow: 0 24px 64px #102d5247; }
+.user-password-dialog::backdrop { background: #102d5280; }
+.user-password-dialog header, .user-password-dialog .user-password-body, .user-password-dialog footer { padding: 20px 24px; }
+.user-password-dialog h2 { margin: 0 0 6px; font-size: 22px; }
+.user-password-dialog p { margin: 0; color: #5d7190; }
+.user-password-dialog .user-password-body { display: grid; gap: 16px; }
+.user-password-dialog .user-password-body span { display: block; font-size: 13px; font-weight: 700; }
+.user-password-dialog code { display: block; margin-top: 8px; padding: 14px 16px; border: 1px solid #d7e1ec; border-radius: 12px; background: #f4f7fb; font-family: ui-monospace, Consolas, monospace; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+.user-password-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; border-top: 1px solid #e4eaf3; }
+@media (max-width: 560px) {
+  .user-password-dialog { width: calc(100vw - 16px); }
+  .user-password-dialog code { font-size: 18px; }
+  .user-password-dialog footer .module-secondary-button, .user-password-dialog footer .primary-button { flex: 1 1 100%; }
+}
